@@ -1,4 +1,4 @@
-<!-- Tämä php-tiedosto sisältää istunnon hallinnan ja kirjautumisen käsittelyn -->
+<!-- Tämä php-tiedosto hallitsee istunnon asetuksia ja varmistaa, että istunto on turvallinen. -->
 
 <!-- Alla olevan koodin parametrit määrittävät istunnon evästeen asetukset, kuten eliniän, polun, turvallisuuden ja HTTP-only-ominaisuuden. -->
 <!-- lifetime = 0 tarkoittaa, että istunto päättyy, kun selain suljetaan. -->
