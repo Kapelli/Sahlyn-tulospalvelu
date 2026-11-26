@@ -1,0 +1,95 @@
+/* Global page colors and base typography */
+:root {
+    color-scheme: light;
+    font-family: "Segoe UI", sans-serif;
+    background: #eef2ed;
+    color: #FFFFFF;
+}
+
+* { box-sizing: border-box; }
+
+/* Center the card on the page and add a subtle dotted background */
+body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background-color: #111318;
+    background-size: 19px 19px;
+}
+
+/* Main card layout and visual framing */
+main {
+    width: min(100%, 430px);
+    padding: clamp(28px, 7vw, 48px);
+    background: #262A33;
+    border: 1px solid #F5F6F9;
+    border-top: 1px solid #F5F6F9;
+}
+
+h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(34px, 9vw, 46px);
+    font-weight: 400;
+    line-height: 1.08;
+}
+
+.description {
+    margin: 16px 0 28px;
+    color: #FFFFFF;
+    line-height: 1.6;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+input {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: 1px solid #aebdb1;
+    border-radius: 3px;
+    background: #fff;
+    color: black;
+    font: inherit;
+}
+
+input:focus-visible, button:focus-visible {
+    outline: 3px solid #C92F3C;
+    outline-offset: 3px;
+}
+
+button {
+    display: block;
+    min-height: 48px;
+    margin: 14px auto 0;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 3px;
+    background: #C11C2F;
+    color: #FFFFFF;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #C92F3C;
+}
+
+.warning {
+    margin: 14px 0 0;
+    color: #C92F3C;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.logout {
+    margin-top: 26px;
+}
