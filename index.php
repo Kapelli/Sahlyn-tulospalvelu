@@ -1,13 +1,13 @@
 <?php
     require_once 'session.php';
-
+// hashattu salasana, joka on asetettu ympäristömuuttujassa SALASANA_HASH
     $passwordHash = getenv("SALASANA_HASH");
-
+// Virheviesti, joka näytetään mikäli salasana on väärin
     $error = "";
 
     if ($_SERVER['REQUEST_METHOD'] === "POST") {
         $password = $_POST["password"] ?? "";
-
+// Jos salasana on oikein, aloitetaan istunto ja lähetetään käyttäjä index.php-sivulle. Muuten näytetään virheviesti.
         if ($passwordHash && password_verify($password, $passwordHash)) {
             session_regenerate_id(true);
             $_SESSION['kirjautunut'] = true;
@@ -17,7 +17,7 @@
         exit;
 
     } else {
-
+// Jos salasana on väärin, näytetään virheviesti ja tyhjennetään salasana-kenttä.
         $error = "Virheellinen salasana.";
 
     }
