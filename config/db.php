@@ -1,22 +1,20 @@
 <?php
 
 $host = "localhost";
-$dbname = " sahlyn_tulospalvelu";
+$dbname = "sahlyn_tulospalvelu";
 $username = "root";
-$password = ""; 
+$password = "";
 
 try {
-    $pdo = new PDO(
-        "mysql:host=$host;dbname=$dbname;charset=utf8mb4",
+    $conn = new mysqli(
+        $host,
         $username,
-        $password
+        $password,
+        $dbname
     );
 
-    $pdo->setAttribute(
-        PDO::ATTR_ERRMODE,
-        PDO::ERRMODE_EXCEPTION
-    );
+    $conn->set_charset("utf8mb4");
 
-} catch (PDOException $e) {
+} catch (mysqli_sql_exception $e) {
     exit("Tietokantayhteys epäonnistui.");
 }
