@@ -1,0 +1,58 @@
+body {
+    margin: 0;
+}
+
+.site-header {
+    --header-title-size-mobile: 20px;
+    --header-title-size-tablet: 30px;
+    --header-brand-size-mobile: 20px;
+    --header-brand-size-tablet: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-sizing: border-box;
+    min-height: 64px;
+    padding: 8px 16px;
+    background: #111318 url("../assets/ylapalkki/mobiili-pohja.svg") left center / 100% 100% no-repeat;
+    color: #fff;
+    font-family: Inter, system-ui, sans-serif;
+    font-weight: 700;
+}
+
+.site-header__title {
+    margin: 0;
+    font-size: var(--header-title-size-mobile);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.site-header__brand {
+    flex-shrink: 0;
+    font-size: var(--header-brand-size-mobile);
+    line-height: 1.2;
+}
+
+@media (min-width: 768px) {
+    .site-header {
+        display: grid;
+        grid-template-columns: minmax(0, 52.35%) minmax(0, 1fr);
+        gap: 0;
+        min-height: 113px;
+        padding: 8px 0;
+        background-image: url("../assets/ylapalkki/tabletti-punainen.svg"),
+            url("../assets/ylapalkki/tabletti-pohja.svg");
+        background-size: 52.35% 100%, 100% 100%;
+    }
+
+    .site-header__title {
+        padding-inline: 31% 16px;
+        font-size: var(--header-title-size-tablet);
+    }
+
+    .site-header__brand {
+        padding-inline-start: 15%;
+        font-size: var(--header-brand-size-tablet);
+    }
+}
