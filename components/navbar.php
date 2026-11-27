@@ -2,7 +2,7 @@
 
 <div id="navbar">
 
-  <h1> SALIBANDY </h1>
+    <h1> SALIBANDY </h1>
 
         <div id="NavButtons">
     
@@ -13,13 +13,15 @@
 
         </div>
 
-  <div id="NavLogout">
-    <button id="Uloskirjautuminen">Kirjaudu ulos</button>
-  </div>
+    <div id="NavLogout">
+        <button id="Uloskirjautuminen">Kirjaudu ulos</button>
+    </div>
 </div>
 
 
 
-<script src="../js/navbar.js">
+
+
+<script src="../js/Navbar.js">
 
 </script>
