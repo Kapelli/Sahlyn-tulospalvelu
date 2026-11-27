@@ -1,13 +1,18 @@
-<?php $pageTitle = 'Tilastot'; ?>
-<!doctype html>
-<html lang="fi">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= htmlspecialchars($pageTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></title>
-    <link rel="stylesheet" href="css/header.css">
-</head>
-<body>
-    <?php require __DIR__ . '/components/header.php'; ?>
-</body>
-</html>
+<?php
+
+// Lisää uusi sivutiedosto sivustot-kansioon ja rekisteröi se tähän taulukkoon.
+$routes = [
+    'pelaajat' => __DIR__ . '/sivustot/pelaajat.php',
+    // 'tilastot' => __DIR__ . '/sivustot/tilastot.php',
+];
+
+// Pelaajat on väliaikainen etusivu.
+$page = $_GET['page'] ?? 'pelaajat';
+
+if (!is_string($page) || !isset($routes[$page])) {
+    http_response_code(404);
+    exit('Sivua ei löytynyt.');
+}
+
+$assetBasePath = '';
+require $routes[$page];
