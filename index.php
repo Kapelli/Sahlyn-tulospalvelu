@@ -9,7 +9,7 @@ $routes = [
 ];
 
 // Pelaajat on väliaikainen etusivu.
-$page = $_GET['page'] ?? 'pelaajat';
+$page = $_GET['page'] ?? 'tilastot';
 
 if (!is_string($page) || !isset($routes[$page])) {
     http_response_code(404);
