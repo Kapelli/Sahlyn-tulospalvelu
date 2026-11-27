@@ -1,7 +1,6 @@
 <?php
 include '../config/db.php';
-
-
+include "../components/navbar.php";
 ?>
 <!DOCTYPE html>
 <html lang="en">
