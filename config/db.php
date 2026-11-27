@@ -15,8 +15,7 @@ try {
 
     $conn->set_charset("utf8mb4");
 
-    echo "Tietokantayhteys onnistui!";
-
+    return $conn;
 } catch (mysqli_sql_exception $e) {
     exit("Tietokantayhteys epäonnistui.");
 }
