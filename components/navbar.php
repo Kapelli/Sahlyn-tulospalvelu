@@ -19,7 +19,7 @@
 </div>
 
 
-<svg id="svgarea" viewBox="0 0 1348 70" width="100%" preserveAspectRatio="xMidYMid slice"
+<svg id="svgarea" viewBox="0 0 1348 80" width="100%" preserveAspectRatio="xMidYMid slice"
      xmlns="http://www.w3.org/2000/svg" role="img" aria-label="header">
 
   <defs>
@@ -44,9 +44,9 @@
   <polygon points="0,0 705,0 626,134 0,134" fill="url(#red)"/>
 
   <!-- texts -->
-  <text id="NavOtsikko1" x="400" y="47"><?= htmlspecialchars($_GET['otsikko'] ?? '???') ?></text>
+  <text id="NavOtsikko1" x="400" y="51"><?= htmlspecialchars($_GET['otsikko'] ?? '???') ?></text>
 
-  <text id="NavOtsikko2" x="880" y="45">SALIBANDY</text>
+  <text id="NavOtsikko2" x="880" y="44">SALIBANDY</text>
 </svg>
 
 
