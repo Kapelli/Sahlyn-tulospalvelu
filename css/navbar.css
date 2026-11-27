@@ -89,11 +89,7 @@ body {
     fill: #fff;
 }
 
-#NavOtsikko2 {
-    text-anchor: middle;
-    font-family:"Segoe UI", sans-serif;
-    font-size: 24px; 
-    font-weight: 700;
-    fill: #fff; 
-    letter-spacing: 1;
+#NavButtons button.aktiivinen {
+    background-color: #C22137;
+    color: white;
 }
