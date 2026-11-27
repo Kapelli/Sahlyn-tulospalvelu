@@ -6,10 +6,10 @@
 
         <div id="NavButtons">
     
-            <button id="button1"><span> Tilastot </span></button><br>
-            <button id="button2"><span> Pelitila </span></button><br>
-            <button id="button3"><span> Pelaajat </span></button><br>
-            <button id="button4"><span> Asetukset </span></button>
+            <button class="nav-nappi" data-href="../sivustot/tilastot.php" data-otsikko="Tilastot"><span> Tilastot </span></button><br>
+            <button class="nav-nappi" data-href="../sivustot/Pelitila.php" data-otsikko="Pelitila"><span> Pelitila </span></button><br>
+            <button class="nav-nappi" data-href="../sivustot/Pelaajat.php" data-otsikko="Pelaajat"><span> Pelaajat </span></button><br>
+            <button class="nav-nappi" data-href="../sivustot/Asetukset.php" data-otsikko="Asetukset"><span> Asetukset </span></button>
 
         </div>
 
@@ -19,8 +19,8 @@
 </div>
 
 
-<svg viewBox="0 0 1348 70" width="100%" preserveAspectRatio="xMidYMid slice"
-     xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pelaajat header">
+<svg id="svgarea" viewBox="0 0 1348 70" width="100%" preserveAspectRatio="xMidYMid slice"
+     xmlns="http://www.w3.org/2000/svg" role="img" aria-label="header">
 
   <defs>
     <!-- red gradient: darker edges, brighter in the middle -->
@@ -44,10 +44,12 @@
   <polygon points="0,0 705,0 626,134 0,134" fill="url(#red)"/>
 
   <!-- texts -->
-  <text id="NavOtsikko1" x="400" y="47">???</text>
+  <text id="NavOtsikko1" x="400" y="47"><?= htmlspecialchars($_GET['otsikko'] ?? '???') ?></text>
 
   <text id="NavOtsikko2" x="880" y="45">SALIBANDY</text>
 </svg>
 
 
-<script src="../js/Redirect.js"></script>
+<script src="../js/navbar.js">
+
+</script>
