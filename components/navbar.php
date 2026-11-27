@@ -6,10 +6,10 @@
 
         <div id="NavButtons">
     
-            <button id="button1"><span> Tilastot </span></button><br>
-            <button id="button2"><span> Pelitila </span></button><br>
-            <button id="button3"><span> Pelaajat </span></button><br>
-            <button id="button4"><span> Asetukset </span></button>
+            <a id="button1" href="../index.php?page=tilastot" <?= ($pageTitle ?? null) === 'Tilastot' ? ' aria-current="page"' : '' ?>><span> Tilastot </span></a><br>
+            <a id="button2" href="../index.php?page=pelitila" <?= ($pageTitle ?? null) === 'Pelitila' ? ' aria-current="page"' : '' ?>><span> Pelitila </span></a><br>
+            <a id="button3" href="../index.php?page=pelaajat" <?= ($pageTitle ?? null) === 'Pelaajat' ? ' aria-current="page"' : '' ?>><span> Pelaajat </span></a><br>
+            <a id="button4" href="../index.php?page=asetukset" <?= ($pageTitle ?? null) === 'Asetukset' ? ' aria-current="page"' : '' ?>><span> Asetukset </span></a>
 
         </div>
 
@@ -48,6 +48,3 @@
 
   <text id="NavOtsikko2" x="880" y="45">SALIBANDY</text>
 </svg>
-
-
-<script src="../js/Redirect.js"></script>
