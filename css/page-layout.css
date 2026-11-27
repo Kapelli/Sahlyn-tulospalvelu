@@ -1,0 +1,76 @@
+.app-shell {
+    --navbar-mobile-height: calc(72px + env(safe-area-inset-bottom, 0px));
+
+    min-height: 100dvh;
+    padding-inline-start: 250px;
+}
+
+.app-shell #navbar {
+    inset: 0 auto 0 0;
+    padding-bottom: 16px;
+    overflow-y: auto;
+}
+
+.app-shell > svg[aria-label="Pelaajat header"] {
+    display: none;
+}
+
+.app-shell #NavButtons a {
+    padding: 15px;
+    border-radius: 5px;
+    color: white;
+    font: 14px "Segoe UI", sans-serif;
+    text-decoration: none;
+}
+
+.app-shell #NavButtons a:hover,
+.app-shell #NavButtons a[aria-current="page"] {
+    background-color: #c22137;
+}
+
+.app-shell #NavLogout {
+    margin-top: auto;
+}
+
+@media (width < 768px) {
+    .app-shell {
+        padding-inline-start: 0;
+        padding-bottom: var(--navbar-mobile-height);
+    }
+
+    .app-shell #navbar {
+        inset: auto 0 0;
+        z-index: 1;
+        width: 100%;
+        height: auto;
+        min-height: var(--navbar-mobile-height);
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .app-shell #navbar h1,
+    .app-shell #NavLogout,
+    .app-shell #NavButtons br {
+        display: none;
+    }
+
+    .app-shell #NavButtons {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        width: auto;
+        margin: 0;
+    }
+
+    .app-shell #NavButtons a {
+        display: grid;
+        place-items: center;
+        min-height: 52px;
+        padding: 6px 2px;
+        font-size: 11px;
+        text-align: center;
+    }
+
+    .app-shell #NavButtons span {
+        margin-left: 0;
+    }
+}

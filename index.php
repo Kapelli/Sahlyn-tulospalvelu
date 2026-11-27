@@ -2,8 +2,10 @@
 
 // Lisää uusi sivutiedosto sivustot-kansioon ja rekisteröi se tähän taulukkoon.
 $routes = [
+    'tilastot' => __DIR__ . '/sivustot/Tilastot.php',
+    'pelitila' => __DIR__ . '/sivustot/Pelitila.php',
     'pelaajat' => __DIR__ . '/sivustot/pelaajat.php',
-    // 'tilastot' => __DIR__ . '/sivustot/tilastot.php',
+    'asetukset' => __DIR__ . '/sivustot/Asetukset.php',
 ];
 
 // Pelaajat on väliaikainen etusivu.
