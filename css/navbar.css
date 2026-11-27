@@ -1,0 +1,98 @@
+* {
+    box-sizing: border-box;
+}
+ 
+html {
+    scroll-behavior: smooth;
+}
+ 
+body {
+    margin: 0;
+    padding: 0;
+}
+
+#navbar {
+    background-color: #111318;
+    color: white;
+    display: flex;
+    justify-self: left;
+    flex-direction: column;
+    height: 100%;
+    width: 250px;
+    position: fixed;
+}
+
+#NavButtons button {
+    background-color: #111318;
+    color: white;
+    border: none;
+    font-size: 14px;
+    padding: 15px;
+    border-radius: 5px;
+    font-family: "segoe UI", sans-serif;
+    text-align: left;
+    cursor: pointer;
+}
+#NavButtons span {
+    margin-left: 20px;
+}
+
+#NavButtons button:hover{
+    background-color: #C22137;
+}
+
+#navbar h1 {
+    font-family: "segoe UI", sans-serif;
+    box-shadow: #2B303A 0px 2px;
+    padding: 15px;
+    text-align: center;
+    height: 70px;
+    width: 85%;
+    margin-left: 15px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+#NavButtons {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 15px;
+    width: 85%;
+    margin-left: 15px;
+}
+
+#NavLogout {
+    margin-top: 200%;
+}
+
+#NavLogout button {
+    background-color: #2B303A;
+    color: white;
+    border: none;
+    padding: 25px;
+    width: 80%;
+    margin-left: 22px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: "segoe UI", sans-serif;
+    font-size: 14px;
+}
+
+#NavOtsikko1 {
+    text-anchor: middle;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 34px;
+    font-weight: 700;
+    fill: #fff;
+}
+
+#NavOtsikko2 {
+    text-anchor: middle;
+    font-family:"Segoe UI", sans-serif;
+    font-size: 24; 
+    font-weight: 700;
+    fill: #fff; 
+    letter-spacing: 1;
+}
+
