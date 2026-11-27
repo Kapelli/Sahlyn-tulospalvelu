@@ -24,14 +24,19 @@ $stylesBasePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES | ENT_SUB
 </head>
 
 <body>
+  
 <div class="app-shell">
     <?php include __DIR__ . '/../components/navbar.php'; ?>
     <?php include __DIR__ . '/../components/header.php'; ?>
+  
     <main>
     
 
 
-<script src="../js/script.js"></script>
+<script src="../js/script.js">
+
+
+</script>
 
 
 </main>

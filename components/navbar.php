@@ -4,14 +4,14 @@
 
   <h1> SALIBANDY </h1>
 
-  <div id="NavButtons">
+        <div id="NavButtons">
+    
+            <button class="nav-nappi" data-href="../sivustot/tilastot.php" data-otsikko="Tilastot"><span> Tilastot </span></button><br>
+            <button class="nav-nappi" data-href="../sivustot/Pelitila.php" data-otsikko="Pelitila"><span> Pelitila </span></button><br>
+            <button class="nav-nappi" data-href="../sivustot/Pelaajat.php" data-otsikko="Pelaajat"><span> Pelaajat </span></button><br>
+            <button class="nav-nappi" data-href="../sivustot/Asetukset.php" data-otsikko="Asetukset"><span> Asetukset </span></button>
 
-    <a id="button1" href="../index.php?page=tilastot" <?= ($pageTitle ?? null) === 'Tilastot' ? ' aria-current="page"' : '' ?>><span> Tilastot </span></a><br>
-    <a id="button2" href="../index.php?page=pelitila" <?= ($pageTitle ?? null) === 'Pelitila' ? ' aria-current="page"' : '' ?>><span> Pelitila </span></a><br>
-    <a id="button3" href="../index.php?page=pelaajat" <?= ($pageTitle ?? null) === 'Pelaajat' ? ' aria-current="page"' : '' ?>><span> Pelaajat </span></a><br>
-    <a id="button4" href="../index.php?page=asetukset" <?= ($pageTitle ?? null) === 'Asetukset' ? ' aria-current="page"' : '' ?>><span> Asetukset </span></a>
-
-  </div>
+        </div>
 
   <div id="NavLogout">
     <button id="Uloskirjautuminen">Kirjaudu ulos</button>
@@ -19,8 +19,8 @@
 </div>
 
 
-<svg viewBox="0 0 1348 70" width="100%" preserveAspectRatio="xMidYMid slice"
-  xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pelaajat header">
+<svg id="svgarea" viewBox="0 0 1348 80" width="100%" preserveAspectRatio="xMidYMid slice"
+     xmlns="http://www.w3.org/2000/svg" role="img" aria-label="header">
 
   <defs>
     <!-- red gradient: darker edges, brighter in the middle -->
@@ -44,7 +44,12 @@
   <polygon points="0,0 705,0 626,134 0,134" fill="url(#red)" />
 
   <!-- texts -->
-  <text id="NavOtsikko1" x="400" y="47">???</text>
+  <text id="NavOtsikko1" x="400" y="51"><?= htmlspecialchars($_GET['otsikko'] ?? '???') ?></text>
 
-  <text id="NavOtsikko2" x="880" y="45">SALIBANDY</text>
+  <text id="NavOtsikko2" x="880" y="44">SALIBANDY</text>
 </svg>
+
+
+<script src="../js/navbar.js">
+
+</script>

@@ -33,3 +33,6 @@
       document.querySelectorAll('.popup.open').forEach(p => p.classList.remove('open'));
     }
   });
+
+// NAVBAR
+
