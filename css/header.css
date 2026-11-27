@@ -1,4 +1,5 @@
 .site-header {
+    /* Font Sizes */
     --header-title-size-mobile: 20px;
     --header-title-size-tablet: 30px;
     --header-brand-size-mobile: 20px;
@@ -29,7 +30,7 @@
     font-size: var(--header-brand-size-mobile);
     line-height: 1.2;
 }
-
+/* Mobile Header */
 @media (min-width: 768px) {
     .site-header {
         display: grid;
