@@ -1,6 +1,8 @@
-body{
+body {
     margin: 0;
-    padding: 0;}
+    padding: 0;
+}
+
 main {
     margin-left: 250px;
     padding: 25px 20px 0;
@@ -96,6 +98,120 @@ main {
     text-align: center;
     font-family: "Segoe UI", sans-serif;
     font-size: 34.856px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+}
+
+
+
+/*
+    PISTEIDEN JAKO
+*/
+
+.PisteidenJako {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 50px;
+    gap: 100px;
+}
+
+
+
+/*
+    PUNAINEN JOUKKUE OTSIKKO
+*/
+
+
+.PunainenJoukkue {
+    background-color: #FFF;
+    border: 1px solid #E1E5EB;
+    border-radius: 18px;
+    flex: 1 1 380px;
+    max-width: 450px;
+    height: 495px;
+
+}
+
+
+.PunainenJoukkueOtsikko {
+    color: #FFF;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+    background-color: #D21D32;
+    width: 100%;
+    padding: 30px;
+    border-radius: 20px;
+    display: flex;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+.PunainenPelaajaPisteet {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 250px;
+    margin-left: 20px;
+}
+
+.PunainenPelaajaPisteet p {
+    color: #9299A6;
+    font-family: Inter;
+    font-size: 14.523px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+}
+
+/*
+    Musta JOUKKUE OTSIKKO
+*/
+
+
+.MustaJoukkue {
+    background-color: #FFF;
+    border: 1px solid #E1E5EB;
+    border-radius: 18px;
+    flex: 1 1 380px;
+    max-width: 450px;
+    height: 495px;
+
+}
+
+
+.MustaJoukkueOtsikko {
+    color: #FFF;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+    background-color: #20242C;
+    width: 100%;
+    padding: 30px;
+    border-radius: 20px;
+    display: flex;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+.MustaPelaajaPisteet {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 250px;
+    margin-left: 20px;
+}
+
+.MustaPelaajaPisteet p {
+    color: #9299A6;
+    font-family: Inter;
+    font-size: 14.523px;
     font-style: normal;
     font-weight: 700;
     line-height: normal;
