@@ -23,4 +23,3 @@ session_set_cookie_params([
 
 // Aloittaa istunnon
 session_start();
-?>
