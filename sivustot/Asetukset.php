@@ -76,17 +76,17 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                         <p class="settings__empty">Ei käyttäjiä.</p>
                     <?php else: ?>
                         <div class="settings__account-row settings__account-heading">
-                            <span>Sähköposti<span class="settings__mobile-role"> / Rooli</span></span>
+                            <span>Nimi<span class="settings__mobile-role"> / Rooli</span></span>
                             <span class="settings__desktop-role">Rooli</span>
                             <span>Toiminnot</span>
                         </div>
                         <?php foreach ($settingsAccounts as $account): ?>
                             <div class="settings__account-row">
-                                <div class="settings__account-identity"><strong><?= htmlspecialchars($account['sahkoposti'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></strong>
+                                <div class="settings__account-identity"><strong><?= htmlspecialchars($roles[(int) $account['rooli']] ?? 'Tuntematon rooli', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></strong>
                                     <small><?= $roles[(int) $account['rooli']] ?? 'Tuntematon rooli' ?></small>
                                 </div>
                                 <button type="button" class="settings__icon" data-settings-open="user-<?= (int) $account['id'] ?>"
-                                    aria-label="Muokkaa käyttäjää <?= htmlspecialchars($account['sahkoposti'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+                                    aria-label="Muokkaa käyttäjää <?= htmlspecialchars($account['rooli'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                                     <img src="../assets/asetukset/muokkaa.svg" width="21" height="21" alt="">
                                 </button>
                             </div>
@@ -176,7 +176,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                     <form method="post" class="settings__dialog-body">
                         <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['asetukset_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                         <input type="hidden" name="id" value="<?= $id ?>">
-                        <p><?= htmlspecialchars($account['sahkoposti'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+                        <p><?= htmlspecialchars($roles[(int) $account['rooli']] ?? 'Tuntematon rooli', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
                         <label>Rooli
                             <select name="role">
                                 <?php foreach ($roles as $value => $role): ?>

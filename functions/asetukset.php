@@ -115,4 +115,4 @@ $settingsReady = $gameSettings !== null;
 $settingsPlayers = $settingsDb->query('SELECT id, nimi FROM pelaajat ORDER BY nimi, id')->fetch_all(MYSQLI_ASSOC);
 
 // hae käyttäjätilit, jotta voidaan muokata roolia ja salasanaa
-$settingsAccounts = $settingsDb->query('SELECT id, sahkoposti, rooli FROM kayttajat ORDER BY id')->fetch_all(MYSQLI_ASSOC);
+$settingsAccounts = $settingsDb->query('SELECT id, rooli FROM kayttajat ORDER BY id')->fetch_all(MYSQLI_ASSOC);
