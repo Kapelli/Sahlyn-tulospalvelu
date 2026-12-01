@@ -1,4 +1,3 @@
-/* Global page colors and base typography */
 :root {
     color-scheme: light;
     font-family: "Segoe UI", sans-serif;
@@ -8,7 +7,6 @@
 
 * { box-sizing: border-box; }
 
-/* Center the card on the page and add a subtle dotted background */
 body {
     min-height: 100vh;
     margin: 0;
@@ -19,7 +17,6 @@ body {
     background-size: 19px 19px;
 }
 
-/* Main card layout and visual framing */
 main {
     width: min(100%, 430px);
     padding: clamp(28px, 7vw, 48px);
@@ -36,7 +33,7 @@ h1 {
     line-height: 1.08;
 }
 
-.description {
+.kuvaus {
     margin: 16px 0 28px;
     color: #FFFFFF;
     line-height: 1.6;
