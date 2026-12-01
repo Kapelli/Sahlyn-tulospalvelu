@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Remove player">
+<rect x="0.5" y="0.5" width="43" height="43" rx="5.5" fill="white"/>
+<rect x="0.5" y="0.5" width="43" height="43" rx="5.5" stroke="#C9D0DC"/>
+<path id="Vector" d="M13 15H31M17 15V32H28V15M20 12H25M21 21V28M25 21V28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#33373E"/>
+</g>
+</svg>
