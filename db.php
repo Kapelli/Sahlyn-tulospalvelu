@@ -1,18 +1,22 @@
 <?php
 
-$config = require "c:/wamp64/www/Sahlyn-tulospalvelu/config.php";
+$host = "localhost";
+$dbname = "sahlyn_tulospalvelu";
+$username = "root";
+$password = "";
 
-$conn = mysqli_connect (
-    $config["db_host"],
-    $config["db_user"],
-    $config["db_pass"],
-    $config["db_name"]
+try {
+    $conn = new mysqli(
+        $host,
+        $username,
+        $password,
+        $dbname
+    );
 
-);
+    $conn->set_charset("utf8mb4");
 
-if (!$conn) {
-    die("Yhteys tietokantaan epäonnistui.");
+    /*echo "Tietokantayhteys onnistui!";*/
+
+} catch (mysqli_sql_exception $e) {
+    exit("Tietokantayhteys epäonnistui.");
 }
-
-mysqli_set_charset($conn, "utf8mb4");
-?>
