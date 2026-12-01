@@ -36,12 +36,12 @@
 <body>
     <main>
             <h1>Olet kirjautunut sisään.</h1>
-            <p class="description">Salasana oli oikein.</p>
+            <p class="kuvaus">Salasana oli oikein.</p>
             <form method="post">
                 <button class="logout" type="submit" name="logout" value="1">Kirjaudu ulos</button>
             </form>
             <h1>Sählykerhon tulospalvelu</h1>
-            <p class="description">Kirjoita salasana jatkaaksesi.</p>
+            <p class="kuvaus">Kirjoita salasana jatkaaksesi.</p>
             <form method="post">
                 <label for="password">Salasana</label>
                 <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
