@@ -113,8 +113,8 @@ main {
     display: flex;
     flex-direction: row;
     justify-content: center;
-    margin-top: 50px;
-    gap: 100px;
+    margin-top: 58px;
+    gap: 200px;
 }
 
 
@@ -129,7 +129,7 @@ main {
     border: 1px solid #E1E5EB;
     border-radius: 18px;
     flex: 1 1 380px;
-    max-width: 450px;
+    max-width: 435px;
     height: 495px;
 
 }
@@ -146,6 +146,7 @@ main {
     width: 100%;
     padding: 30px;
     border-radius: 20px;
+    position: relative;
     display: flex;
     justify-content: center;
     margin: 0 auto;
@@ -178,7 +179,7 @@ main {
     border: 1px solid #E1E5EB;
     border-radius: 18px;
     flex: 1 1 380px;
-    max-width: 450px;
+    max-width: 435px;
     height: 495px;
 
 }
@@ -195,9 +196,26 @@ main {
     width: 100%;
     padding: 30px;
     border-radius: 20px;
+    position: relative;
     display: flex;
     justify-content: center;
     margin: 0 auto;
+}
+
+.JoukkueOtsikkoNappi {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 46px;
+    height: 40px;
+    border: 1px solid #111318;
+    border-radius: 6px;
+    background-color: #FFF;
+    color: #111318;
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
 }
 
 .MustaPelaajaPisteet {
@@ -210,8 +228,32 @@ main {
 
 .MustaPelaajaPisteet p {
     color: #9299A6;
-    font-family: Inter;
+    font-family: "Segoe UI", sans-serif;
     font-size: 14.523px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+}
+
+.LopetusNappiDiv{
+    display: flex;
+    justify-content: center;
+}
+
+.lopetusnappi {
+    display: flex;
+    justify-content: center;
+    background-color: #C9002B;
+    width: 170px;
+    height: 80px;
+    border-radius: 12px;
+    border: 0px
+}
+
+.lopetusnappi p {
+    color: #FFF;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 24px;
     font-style: normal;
     font-weight: 700;
     line-height: normal;

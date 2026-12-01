@@ -32,7 +32,10 @@ include '../config/db.php';
 
         <div class="PisteidenJako">
             <div class="PunainenJoukkue">
-                <p class="PunainenJoukkueOtsikko">PUNAISET</p>
+                <div class="PunainenJoukkueOtsikko">
+                    <span>PUNAISET</span>
+                    <button class="JoukkueOtsikkoNappi" type="button" aria-label="Punaisten joukkueen toiminto">↺</button>
+                </div>
                 <div class="PunainenPelaajaPisteet">
                     <p>PELAAJA</p>
                     <p>Maalit</p>
@@ -40,7 +43,10 @@ include '../config/db.php';
             </div>
 
             <div class="MustaJoukkue">
-                <p class="MustaJoukkueOtsikko">MUSTAT</p>
+                <div class="MustaJoukkueOtsikko">
+                    <span>MUSTAT</span>
+                    <button class="JoukkueOtsikkoNappi" type="button" aria-label="Mustien joukkueen toiminto">↺</button>
+                </div>
                 <div class="MustaPelaajaPisteet">
                     <p>PELAAJA</p>
                     <p>Maalit</p>
@@ -49,6 +55,12 @@ include '../config/db.php';
 
         </div> <!-- Pisteiden jako loppuu -->
 
+        <!-- Lopetusnappi -->
+        <div class="LopetusNappiDiv">
+            <button class="lopetusnappi">
+                <p>Lopeta</p>
+            </button>
+        </div>
     </main>
 </body>
 
