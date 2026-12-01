@@ -1,8 +1,8 @@
 <?php
 
-require_once "session.php";
+require_once __DIR__ . "/Eväste/session.php";
 
-$config = require "C:/wamp64/www/Sahlyn-tulospalvelu/config.php";
+$config = require __DIR__ . "/config/config.php";
 
 $error = "";
 
@@ -42,7 +42,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#eef2ed">
     <title>Sählykerhon tulospalvelu</title>
-    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="css/login.css">
 </head>
 <body>
     <main>

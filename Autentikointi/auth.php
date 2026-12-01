@@ -1,9 +1,9 @@
 <?php
 
-require_once "session.php";
+require_once __DIR__ . "/../Eväste/session.php";
 
 if (!in_array($_SESSION["rooli"] ?? "", ["pelaaja", "admin"], true)) {
 
-    header("Location: index.php");
+    header("Location: login.php");
     exit;
 }
