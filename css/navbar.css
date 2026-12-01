@@ -24,7 +24,7 @@ body {
     position: fixed;
 }
 
-#NavButtons button {
+#NavButtons a {
     background-color: #111318;
     color: white;
     border: none;
@@ -89,7 +89,7 @@ body {
     fill: #fff;
 }
 
-#NavButtons button.aktiivinen {
+#NavButtons a.aktiivinen {
     background-color: #C22137;
     color: white;
 }

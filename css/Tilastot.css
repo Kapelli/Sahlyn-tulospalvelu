@@ -1,0 +1,30 @@
+body {
+    background-color: #F5F6F9;
+}
+
+#TilastotMain {
+    background-color: white;
+    width: 90%;
+    display: flex;
+    justify-self: center;
+    margin-top: 30px;
+    height: 120px;
+    border-radius: 20px;
+    outline: auto;
+    outline-color: #9ea2ac7e;
+}
+
+#KaudetStyle {
+    display: flex;
+    flex-direction: column;
+    margin-left: 50px;
+    font-family: "Segoe UI", sans-serif;
+}
+
+#KaudetStyle h2 {
+    font-size: 24px;
+}
+
+#KaudetStyle option {
+    font-size: 14px;
+}
