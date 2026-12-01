@@ -1,31 +1,42 @@
 <?php
-    require_once 'session.php';
-// hashattu salasana, joka on asetettu ympäristömuuttujassa SALASANA_HASH
-    $passwordHash = getenv("SALASANA_HASH");
-// Virheviesti, joka näytetään mikäli salasana on väärin
-    $error = "";
 
-    if ($_SERVER['REQUEST_METHOD'] === "POST") {
-        $password = $_POST["password"] ?? "";
-// Jos salasana on oikein, aloitetaan istunto ja lähetetään käyttäjä index.php-sivulle. Muuten näytetään virheviesti.
-        if ($passwordHash && password_verify($password, $passwordHash)) {
-            session_regenerate_id(true);
-            $_SESSION['kirjautunut'] = true;
-            $_SESSION["rooli"] = "pelaaja"; // Asetetaan rooli "pelaaja" istuntoon
+require_once "session.php";
 
+$config = require "C:/wamp64/www/Sahlyn-tulospalvelu/config.php";
+
+$error = "";
+
+if (in_array($_SESSION["rooli"] ?? "", ["pelaaja", "admin"], true)) {
+    header("Location: index.php");
+    exit;
+}
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
+    $password = $_POST["password"] ?? "";
+    $rooli = null;
+
+    if (is_string($password)) {
+        if (password_verify($password, $config["admin_hash"])) {
+            $rooli = "admin";
+        } elseif (password_verify($password, $config["pelaaja_hash"])) {
+            $rooli = "pelaaja";
+        }
+    }
+
+    if ($rooli !== null) {
+        session_regenerate_id(true);
+        $_SESSION["rooli"] = $rooli;
         header("Location: index.php");
         exit;
-
     } else {
-// Jos salasana on väärin, näytetään virheviesti ja tyhjennetään salasana-kenttä.
         $error = "Virheellinen salasana.";
-
     }
 }
 ?>
 
 <!doctype html>
-<html lang="en">
+<html lang="fi">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,18 +46,18 @@
 </head>
 <body>
     <main>
-            <h1>Olet kirjautunut sisään.</h1>
-            <p class="kuvaus">Salasana oli oikein.</p>
-            <form method="post">
-                <button class="logout" type="submit" name="logout" value="1">Kirjaudu ulos</button>
-            </form>
-            <h1>Sählykerhon tulospalvelu</h1>
-            <p class="kuvaus">Kirjoita salasana jatkaaksesi.</p>
-            <form method="post">
-                <label for="password">Salasana</label>
-                <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
-                <button type="submit">Continue</button>
-            </form>
+        <h1>Sählykerhon tulospalvelu</h1>
+        <p class="kuvaus">Kirjoita salasana jatkaaksesi.</p>
+        <form method="post" action="login.php">
+            <label for="password">Salasana</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+            <button type="submit">Kirjaudu sisään</button>
+            <?php if ($error !== ""): ?>
+                <p class="error" role="varoitus">
+                    <?php echo htmlspecialchars($error); ?>
+                </p>
+            <?php endif; ?>
+        </form>
     </main>
 </body>
 </html>
