@@ -10,7 +10,7 @@ foreach ($dayNames as $index => $day) {
         $selectedDays[] = $day;
     }
 }
-$roles = ['Peruskäyttäjä', 'Pääkäyttäjä'];
+$roles = ['Pääkäyttäjä','Peruskäyttäjä'];
 $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
 ?>
 <!doctype html>
