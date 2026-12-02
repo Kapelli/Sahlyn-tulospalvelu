@@ -35,6 +35,21 @@
     margin-top: auto;
 }
 
+.app-icon {
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+}
+
+#navbar .app-icon,
+.settings .settings__primary .app-icon {
+    filter: invert(1);
+}
+
+#NavButtons .app-icon + span {
+    margin-inline-start: 4px;
+}
+
 /* Mobile Navigation */
 @media (width < 768px) {
     .app-shell {
