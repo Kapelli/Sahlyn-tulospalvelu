@@ -29,8 +29,14 @@ require __DIR__ . '/../functions/pelaajat.php';
                     <?php foreach (['red' => 'Punaiset', 'black' => 'Mustat'] as $team => $label): ?>
                         <section class="players__team players__team--<?= $team ?>" aria-labelledby="team-<?= $team ?>">
                             <div class="players__team-header">
-                                <h2 id="team-<?= $team ?>"><?= $label ?></h2>
-                       <button type="button" class="settings__primary" data-settings-open="add-player">+ Lisää pelaaja</button>
+                                <h2 id="team-<?= $team ?>">
+                                    <img class="app-icon" src="../assets/lucide/shirt.svg" alt="">
+                                    <?= $label ?>
+                                </h2>
+                                <button type="button" class="settings__primary" data-settings-open="add-player">
+                                    <img class="app-icon" src="../assets/lucide/user-plus.svg" alt="">
+                                    Lisää pelaaja
+                                </button>
                             </div>
                             <?php?>
                               <?php if (empty($players)): ?>
@@ -95,7 +101,10 @@ require __DIR__ . '/../functions/pelaajat.php';
                 </dialog>
             <?php endforeach; ?>
                 </div>
-                <button type="button" class="players__start" disabled>Aloita</button>
+                <button type="button" class="players__start" disabled>
+                    <img class="app-icon" src="../assets/lucide/play.svg" alt="">
+                    Aloita
+                </button>
             </section>
         </main>
     </div>

@@ -92,7 +92,10 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
             <section class="settings__players" aria-labelledby="players-settings-title">
                 <div class="settings__row settings__section-heading">
                     <h2 id="players-settings-title">Pelaajien hallinta</h2>
-                    <button type="button" class="settings__primary" data-settings-open="add-player">+ Lisää pelaaja</button>
+                    <button type="button" class="settings__primary" data-settings-open="add-player">
+                        <img class="app-icon" src="../assets/lucide/user-plus.svg" alt="">
+                        Lisää pelaaja
+                    </button>
                 </div>
                 <div class="settings__card settings__list">
                     <?php if (!$settingsPlayers): ?>
