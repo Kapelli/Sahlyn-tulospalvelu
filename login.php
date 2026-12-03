@@ -53,7 +53,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <button type="submit">Kirjaudu sisään</button>
             <?php if ($error !== ""): ?>
                 <p class="warning" role="alert">
-                    <?php echo htmlspecialchars($error); ?>
+                    <?php echo htmlspecialchars($error, ENT_QUOTES, "UTF-8"); ?>
                 </p>
             <?php endif; ?>
         </form>
