@@ -1,5 +1,3 @@
-<!-- Tämä php-tiedosto hallitsee istunnon asetuksia ja varmistaa, että istunto on turvallinen. -->
-
 <?php
 // Strict_mode 1 tarkoittaa, että istuntoa ei voi aloittaa uudelleen, jos istunnon tunnus on jo olemassa. Tämä estää istunnon kaappaamisen hyökkäyksiltä.
 // Use_only_cookies 1 tarkoittaa, että istuntoa ei voi aloittaa URL-parametrien kautta, vaan vaatii aina evästeen. Tämä myös estää istunnon kaappaamisen hyökkäyksiltä.
