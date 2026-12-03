@@ -3,6 +3,8 @@
 // Use_only_cookies 1 tarkoittaa, että istuntoa ei voi aloittaa URL-parametrien kautta, vaan vaatii aina evästeen. Tämä myös estää istunnon kaappaamisen hyökkäyksiltä.
 ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
+ini_set('session.cookie_httponly', '1');
+ini_set('session.cookie_samesite', 'Lax');
 
 // Alla olevan koodin parametrit määrittävät istunnon evästeen asetukset, kuten eliniän, polun, turvallisuuden ja HTTP-only-ominaisuuden.
 // lifetime = 0 tarkoittaa, että istunto päättyy, kun selain suljetaan.
