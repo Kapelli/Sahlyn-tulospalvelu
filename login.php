@@ -52,7 +52,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
             <button type="submit">Kirjaudu sisään</button>
             <?php if ($error !== ""): ?>
-                <p class="error" role="varoitus">
+                <p class="warning" role="alert">
                     <?php echo htmlspecialchars($error); ?>
                 </p>
             <?php endif; ?>
