@@ -1,24 +1,256 @@
+
 <?php
 $pageTitle = 'Pelaajat';
-$stylesBasePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+require __DIR__ . '/../functions/pelaajat.php';
 ?>
 <!doctype html>
 <html lang="fi">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></title>
-    <base href="<?= $stylesBasePath ?>sivustot/">
+
     <link rel="stylesheet" href="../css/header.css">
     <link rel="stylesheet" href="../css/page-layout.css">
+    <link rel="stylesheet" href="../css/pelaajat.css">
+    <link rel="stylesheet" href="../css/asetukset.css">
+
+    <script src="../js/asetukset.js" defer></script>
 </head>
 <body>
-    <div class="app-shell">
+    <div class="app-shell players-shell">
+
         <?php include __DIR__ . '/../components/navbar.php'; ?>
         <?php include __DIR__ . '/../components/header.php'; ?>
-        <main>
-            <!-- Pelaajasivun sisältö lisätään tähän. -->
+
+        <main class="players">
+
+            <section class="players__panel" aria-label="Pelipäivän kokoonpanot">
+
+                <!-- Pelin päivämäärä -->
+                <div class="players__date">
+                    <label>Pelin aloitus</label>
+
+                    <span>
+                        <?= date('d.m.Y', strtotime($peli['paivamaara'])) ?>
+                    </span>
+                </div>
+
+                <!-- Virheilmoitus -->
+                <?php if (!empty($error)): ?>
+
+                    <p class="players__error" role="alert">
+                        <?= htmlspecialchars($error) ?>
+                    </p>
+
+                <?php endif; ?>
+
+                <div class="players__teams">
+
+                    <?php foreach ($tiimi as $team): ?>
+
+                        <?php
+                        $teamId = (int) $team['id'];
+
+                        $teamPlayers = getPlayersByTeam(
+                            $settingsDb,
+                            $teamId,
+                            $peliId
+                        );
+                        ?>
+
+                        <section
+                            class="players__team players__team--<?= $teamId ?>"
+                            aria-labelledby="team-<?= $teamId ?>">
+
+                            <div class="players__team-header">
+
+                                <h2 id="team-<?= $teamId ?>">
+
+                                    <img class="app-icon"
+                                        src="../assets/lucide/shirt.svg"
+                                        alt="">
+
+                                    <?= htmlspecialchars($team['nimi']) ?>
+
+                                </h2>
+
+                                <!-- Lisää pelaaja -painike -->
+                                <?php if ($peliStatus === 0): ?>
+
+                                    <button type="button"
+                                        class="players__add"
+                                        data-settings-open="add-player-<?= $teamId ?>">
+
+                                        <img class="app-icon"
+                                            src="../assets/lucide/user-plus.svg"
+                                            alt="">
+
+                                        Lisää pelaaja
+
+                                    </button>
+
+                                <?php endif; ?>
+
+                            </div>
+
+                            <!-- Tiimin pelaajat -->
+                            <?php if (empty($teamPlayers)): ?>
+
+                                <div class="players__row players__row--empty">
+                                    <span>Ei pelaajia.</span>
+                                </div>
+
+                            <?php else: ?>
+
+                                <?php foreach ($teamPlayers as $player): ?>
+
+                                    <div class="players__row">
+
+                                        <span>
+                                            <?= htmlspecialchars($player['nimi']) ?>
+                                        </span>
+
+                                        <!-- Poista pelaaja -->
+                                        <?php if ($peliStatus === 0): ?>
+
+                                            <form method="post">
+
+                                                <input type="hidden"
+                                                    name="player_id"
+                                                    value="<?= (int) $player['id'] ?>">
+
+                                                <input type="hidden"
+                                                    name="team_id"
+                                                    value="<?= $teamId ?>">
+
+                                                <button type="submit"
+                                                    class="players__remove"
+                                                    name="action"
+                                                    value="remove-player-from-team">
+
+                                                    Poista
+
+                                                </button>
+
+                                            </form>
+
+                                        <?php endif; ?>
+
+                                    </div>
+
+                                <?php endforeach; ?>
+
+                            <?php endif; ?>
+
+                            <!-- Lisää pelaaja -dialogi -->
+                            <?php if ($peliStatus === 0): ?>
+
+                                <?php ob_start(); ?>
+
+                                <div class="settings__dialog-body">
+
+                                    <?php if (empty($allPlayers)): ?>
+
+                                        <p>Ei vapaita pelaajia.</p>
+
+                                    <?php else: ?>
+
+                                        <?php foreach ($allPlayers as $player): ?>
+
+                                            <form method="post"
+                                                class="settings__dialog-row">
+
+                                                <input type="hidden"
+                                                    name="player_id"
+                                                    value="<?= (int) $player['id'] ?>">
+
+                                                <input type="hidden"
+                                                    name="team_id"
+                                                    value="<?= $teamId ?>">
+
+                                                <span>
+                                                    <?= htmlspecialchars($player['nimi']) ?>
+                                                </span>
+
+                                                <button type="submit"
+                                                    class="players__add"
+                                                    name="action"
+                                                    value="add-player-to-team">
+
+                                                    +
+
+                                                </button>
+
+                                            </form>
+
+                                        <?php endforeach; ?>
+
+                                    <?php endif; ?>
+
+                                </div>
+
+                                <?php
+                                $dialogContent = ob_get_clean();
+                                $dialogId = 'add-player-' . $teamId;
+                                $dialogTitle = 'Lisää pelaaja';
+                                $dialogCloseLabel = 'Sulje';
+
+                                require __DIR__ . '/../components/dialog.php';
+                                ?>
+
+                            <?php endif; ?>
+
+                        </section>
+
+                    <?php endforeach; ?>
+
+                </div>
+
+                <!-- Pelin aloittaminen -->
+                <?php if ($peliStatus === 0): ?>
+
+                    <form method="post">
+
+                        <button type="submit"
+                            class="players__start"
+                            name="action"
+                            value="start-game">
+
+                            <img class="app-icon"
+                                src="../assets/lucide/play.svg"
+                                alt="">
+
+                            Aloita
+
+                        </button>
+
+                    </form>
+
+                <?php elseif ($peliStatus === 1): ?>
+
+                    <a href="pelitila.php" class="players__start">
+
+                        <img class="app-icon"
+                            src="../assets/lucide/play.svg"
+                            alt="">
+
+                        Jatka peliä
+
+                    </a>
+
+                <?php else: ?>
+
+                    <p>Päivän peli on päättynyt.</p>
+
+                <?php endif; ?>
+
+            </section>
+
         </main>
+
     </div>
+
 </body>
 </html>
