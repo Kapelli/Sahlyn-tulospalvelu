@@ -12,12 +12,12 @@ if (isset($_GET['id'])) {
         exit('Virheellinen pelin ID.');
     }
 
-    $peliStmt = mysqli_prepare($mysqli, "SELECT id FROM peli WHERE id = ?");
+    $peliStmt = mysqli_prepare($mysqli, "SELECT id, status FROM peli WHERE id = ?");
     mysqli_stmt_bind_param($peliStmt, 'i', $peliId);
     mysqli_stmt_execute($peliStmt);
     $peli = mysqli_fetch_assoc(mysqli_stmt_get_result($peliStmt));
 } else {
-    $peliResult = mysqli_query($mysqli, "SELECT id FROM peli ORDER BY id DESC LIMIT 1");
+    $peliResult = mysqli_query($mysqli, "SELECT id, status FROM peli ORDER BY id DESC LIMIT 1");
     $peli = mysqli_fetch_assoc($peliResult);
 }
 
@@ -27,6 +27,8 @@ if (!$peli) {
 }
 
 $peliId = (int) $peli['id'];
+$peliStatus = (int) $peli['status'];
+$peliPaattynyt = $peliStatus === 3;
 $stylesBasePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
 // Muodostetaan pelitilan ja tilastosivun osoitteet sekä säilytetään pelin ID URL:ssa.
@@ -65,6 +67,12 @@ $eraNumero = (int) $era['eran_numero'];
 // Käsitellään maalipainikkeiden lähettämät lomakkeet.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
+
+    // Päättyneen pelin tietoja ei saa enää muuttaa.
+    if ($peliPaattynyt) {
+        http_response_code(403);
+        exit('Peli on päättynyt. Maaleja ei voi enää muuttaa.');
+    }
 
     if ($action === 'add_goal' || $action === 'remove_goal') {
         $peliTiimiId = filter_var($_POST['peli_tiimi_id'] ?? null, FILTER_VALIDATE_INT);
@@ -146,7 +154,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         mysqli_stmt_execute($resetStmt);
     } elseif ($action === 'finish_game') {
         // Merkitään peli päättyneeksi; maalit on tallennettu tietokantaan painallusten yhteydessä.
-        $finishStmt = mysqli_prepare($mysqli, "UPDATE peli SET status = 1 WHERE id = ?");
+        $finishStmt = mysqli_prepare($mysqli, "UPDATE peli SET status = 3 WHERE id = ?");
         mysqli_stmt_bind_param($finishStmt, 'i', $peliId);
         mysqli_stmt_execute($finishStmt);
 
@@ -202,10 +210,11 @@ $mustat = mysqli_query($mysqli, sprintf($sqlPlayers, 2));
 </head>
 
 <body>
-    <!-- Näytetään sovelluksen navigaatio ja sivun yläpalkki. -->
-    <?php include __DIR__ . '/../components/navbar.php'; ?>
-    <?php include __DIR__ . '/../components/header.php'; ?>
-    <main>
+    <div class="app-shell">
+        <!-- Näytetään sovelluksen navigaatio ja sivun yläpalkki. -->
+        <?php include __DIR__ . '/../components/navbar.php'; ?>
+        <?php include __DIR__ . '/../components/header.php'; ?>
+        <main>
         <!-- Pelin eränumero ja joukkueiden yhteispisteet. -->
         <div class="pelitaulu">
             <div class="eranumero">
@@ -230,7 +239,8 @@ $mustat = mysqli_query($mysqli, sprintf($sqlPlayers, 2));
                     <form method="post" class="MaalinForm">
                         <input type="hidden" name="action" value="reset_team">
                         <input type="hidden" name="team_id" value="1">
-                        <button class="JoukkueOtsikkoNappi" type="submit" aria-label="Nollaa punaisten maalit">↺</button>
+                        <button class="JoukkueOtsikkoNappi" type="submit" aria-label="Nollaa punaisten maalit"
+                            <?= $peliPaattynyt ? 'disabled' : '' ?>>↺</button>
                     </form>
                 </div>
 
@@ -252,10 +262,12 @@ $mustat = mysqli_query($mysqli, sprintf($sqlPlayers, 2));
                         <p class="PelaajanPisteet" data-round-goals="<?= (int) $row['eranmaalit'] ?>"><?= (int) $row['kokonaismaalit'] ?></p>
                         <form method="post" class="MaalinForm">
                             <input type="hidden" name="peli_tiimi_id" value="<?= (int) $row['peli_tiimi_id'] ?>">
-                            <button class="MaalinButton" type="submit" name="action" value="remove_goal">
+                            <button class="MaalinButton" type="submit" name="action" value="remove_goal"
+                                <?= $peliPaattynyt ? 'disabled' : '' ?>>
                                 <p>-1</p>
                             </button>
-                            <button class="MaalinButton" type="submit" name="action" value="add_goal">
+                            <button class="MaalinButton" type="submit" name="action" value="add_goal"
+                                <?= $peliPaattynyt ? 'disabled' : '' ?>>
                                 <p>+1</p>
                             </button>
                         </form>
@@ -270,7 +282,8 @@ $mustat = mysqli_query($mysqli, sprintf($sqlPlayers, 2));
                     <form method="post" class="MaalinForm">
                         <input type="hidden" name="action" value="reset_team">
                         <input type="hidden" name="team_id" value="2">
-                        <button class="JoukkueOtsikkoNappi" type="submit" aria-label="Nollaa mustien maalit">↺</button>
+                        <button class="JoukkueOtsikkoNappi" type="submit" aria-label="Nollaa mustien maalit"
+                            <?= $peliPaattynyt ? 'disabled' : '' ?>>↺</button>
                     </form>
                 </div>
 
@@ -292,10 +305,12 @@ $mustat = mysqli_query($mysqli, sprintf($sqlPlayers, 2));
                         <p class="PelaajanPisteet" data-round-goals="<?= (int) $row['eranmaalit'] ?>"><?= (int) $row['kokonaismaalit'] ?></p>
                         <form method="post" class="MaalinForm">
                             <input type="hidden" name="peli_tiimi_id" value="<?= (int) $row['peli_tiimi_id'] ?>">
-                            <button class="MaalinButton" type="submit" name="action" value="remove_goal">
+                            <button class="MaalinButton" type="submit" name="action" value="remove_goal"
+                                <?= $peliPaattynyt ? 'disabled' : '' ?>>
                                 <p>-1</p>
                             </button>
-                            <button class="MaalinButton" type="submit" name="action" value="add_goal">
+                            <button class="MaalinButton" type="submit" name="action" value="add_goal"
+                                <?= $peliPaattynyt ? 'disabled' : '' ?>>
                                 <p>+1</p>
                             </button>
                         </form>
@@ -306,14 +321,19 @@ $mustat = mysqli_query($mysqli, sprintf($sqlPlayers, 2));
 
         <!-- Pelin lopetuspainike. -->
         <div class="LopetusNappiDiv">
-            <form method="post" action="<?= htmlspecialchars($pelitilaUrl, ENT_QUOTES, 'UTF-8') ?>"
-                onsubmit="return confirm('Haluatko varmasti lopettaa pelin?');">
-                <button type="submit" name="action" value="finish_game" class="lopetusnappi">
-                    <p>Lopeta</p>
-                </button>
-            </form>
+            <?php if ($peliPaattynyt) { ?>
+                <p role="status">Peli on päättynyt. Tulokset ovat katseltavissa.</p>
+            <?php } else { ?>
+                <form method="post" action="<?= htmlspecialchars($pelitilaUrl, ENT_QUOTES, 'UTF-8') ?>"
+                    onsubmit="return confirm('Haluatko varmasti lopettaa pelin?');">
+                    <button type="submit" name="action" value="finish_game" class="lopetusnappi">
+                        <p>Lopeta</p>
+                    </button>
+                </form>
+            <?php } ?>
         </div>
-    </main>
+        </main>
+    </div>
     <!-- Ladataan pelitilan pistelaskun JavaScript. -->
     <script src="../js/pelitila.js" defer></script>
 </body>
