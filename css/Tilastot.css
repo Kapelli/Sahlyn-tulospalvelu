@@ -1,55 +1,89 @@
+/* ===== Muuttujat ===== */
+:root {
+    --red: #b3202e;
+    --red-light: #f9e3e6;
+    --text: #111;
+    --text-muted: #6b7280;
+    --border: #d6d8de;
+    --surface: #f4f5f9;
+    --font: "Segoe UI", sans-serif;
+}
+
 body {
     background-color: #F5F6F9;
 }
 
+/* sama fontti koko sivun sisällölle */
+#TilastotMain,
+.tilastot-sisalto {
+    font-family: var(--font);
+}
+
+
+/* ===== Yläkortti ===== */
 #TilastotMain {
-    background-color: white;
-    width: 90%;
     display: flex;
+    align-items: flex-start;
+    gap: 80px;
     justify-self: center;
+    width: 90%;
+    min-height: 150px;
     margin-top: 30px;
-    height: 150px;
+    padding: 20px 50px 24px 0;
+    background: #fff;
     border-radius: 20px;
     outline: auto;
     outline-color: #9ea2ac7e;
 }
 
-#KaudetStyle {
+#KaudetStyle,
+#PaivatStyle {
     display: flex;
     flex-direction: column;
+}
+
+#KaudetStyle {
     margin-left: 50px;
-    font-family: "Segoe UI", sans-serif;
 }
 
-#KaudetStyle h2 {
+#KaudetStyle h2,
+#PaivatStyle h2 {
     font-size: 24px;
+    margin: 0 0 16px;
 }
 
 
+/* ===== Kausipainike ===== */
 .kausi-nappi {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    width: 340px;
-    padding: 12px 28px;
-    font-size: 30px;
+    width: 240px;
+    padding: 8px 20px;
+    font-family: inherit;
+    font-size: 22px;
     font-weight: 700;
     background: #fff;
-    border: 2px solid #111;
+    border: 2px solid var(--text);
     border-radius: 999px;
     cursor: pointer;
 }
 
+
+/* ===== Kausivalikon ponnahdusikkuna ===== */
 .kausi-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.4);
+    z-index: 1000;
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 1000;
+    background: rgba(0, 0, 0, 0.4);
 }
-.kausi-overlay[hidden] { display: none; }
+
+.kausi-overlay[hidden] {
+    display: none;
+}
 
 .kausi-popup {
     width: min(440px, 92vw);
@@ -66,13 +100,15 @@ body {
     padding: 16px 20px;
     background: #515052;
     color: #fff;
-    font-weight: 700;
     font-size: 1.1rem;
+    font-weight: 700;
 }
+
 .kausi-popup-header button {
     background: none;
     border: 0;
     color: #fff;
+    font-family: inherit;
     font-weight: 700;
     cursor: pointer;
 }
@@ -86,43 +122,123 @@ body {
 
 .kausi-valinta {
     padding: 14px 16px;
-    background: #f4f5f9;
-    border: 1px solid #d6d8de;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 10px;
-    color: #111;
+    color: var(--text);
     font-weight: 700;
     text-decoration: none;
 }
+
 .kausi-valinta:hover,
 .kausi-valinta.valittu {
-    border-color: #b3202e;
-    background: #f9e3e6;
-    color: #b3202e;
+    background: var(--red-light);
+    border-color: var(--red);
+    color: var(--red);
 }
 
 
-.voittaja.punainen { color: #b3202e; font-weight: 700; }
-.voittaja.musta    { color: #111;    font-weight: 700; }
-
+/* ===== Viikonpäiväpainikkeet ===== */
 .paiva-napit {
     display: flex;
-    gap: 12px;
     flex-wrap: wrap;
+    gap: 8px;
 }
 
 .paiva-nappi {
-    padding: 14px 24px;
+    padding: 10px 16px;
     background: #fff;
-    border: 1px solid #d6d8de;
+    border: 1px solid var(--border);
     border-radius: 10px;
-    color: #6b7280;
+    color: var(--text-muted);
+    font-size: 1rem;
     text-decoration: none;
-    font-size: 1.1rem;
 }
 
 .paiva-nappi:hover,
 .paiva-nappi.aktiivinen {
-    background: #f9e3e6;
-    border-color: #b3202e;
-    color: #b3202e;
+    background: var(--red-light);
+    border-color: var(--red);
+    color: var(--red);
+}
+
+
+/* ===== Sisältöalue ===== */
+.tilastot-sisalto {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 40px;
+    width: 90%;
+    margin: 30px auto;
+}
+
+.tilastot-sisalto h2 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.alaotsikko {
+    margin: 6px 0 18px;
+    color: var(--text-muted);
+}
+
+
+/* ===== Otteluhistoria-taulukko ===== */
+.ottelu-kortti {
+    min-height: 420px;
+    background: #fff;
+    border: 1px solid #e1e3e9;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.ottelut {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ottelut th {
+    padding: 18px 24px;
+    background: #f0f1f5;
+    color: #565b69;
+    font-size: 1.1rem;
+    text-align: left;
+}
+
+.ottelut td {
+    padding: 18px 24px;
+    vertical-align: middle;
+}
+
+.ottelut td strong {
+    font-size: 1.4rem;
+}
+
+.ottelut small {
+    color: var(--text-muted);
+    font-size: 1rem;
+}
+
+.ottelut .tulos {
+    font-size: 1.8rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.ottelut th:nth-child(2),
+.ottelut th:nth-child(3),
+.ottelut .voittaja {
+    text-align: center;
+}
+
+.voittaja {
+    font-weight: 700;
+}
+
+.voittaja.punainen {
+    color: var(--red);
+}
+
+.voittaja.musta {
+    color: var(--text);
 }

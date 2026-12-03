@@ -100,23 +100,32 @@ $pelit = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
 </div> <!-- Kaudet Style --> 
 
-<h2>PELIPÄIVÄT</h2>
 
-<div class="paiva-napit">
-    <a class="paiva-nappi <?= $paiva === 'Kaikki' ? 'aktiivinen' : '' ?>"
-       href="?<?= http_build_query(['kausi' => $valittu, 'paiva' => 'Kaikki']) ?>">Kaikki</a>
+<div id="PaivatStyle">
 
-    <?php foreach ($paivaValinnat as $nimi => $nro): ?>
-        <a class="paiva-nappi <?= $paiva === $nimi ? 'aktiivinen' : '' ?>"
-           href="?<?= http_build_query(['kausi' => $valittu, 'paiva' => $nimi]) ?>">
-            <?= $nimi ?>
-        </a>
-    <?php endforeach; ?>
+    <h2>PELIPÄIVÄT</h2>
+
+        <div class="paiva-napit">
+            <a class="paiva-nappi <?= $paiva === 'Kaikki' ? 'aktiivinen' : '' ?>"
+                href="?<?= http_build_query(['kausi' => $valittu, 'paiva' => 'Kaikki']) ?>">Kaikki</a>
+
+            <?php foreach ($paivaValinnat as $nimi => $nro): ?>
+                <a class="paiva-nappi <?= $paiva === $nimi ? 'aktiivinen' : '' ?>"
+                    href="?<?= http_build_query(['kausi' => $valittu, 'paiva' => $nimi]) ?>">
+                        <?= $nimi ?>
+                </a>
+            <?php endforeach; ?>
+        </div>
 </div>
 
 </div> <!-- TilastotMain -->
 
+<div class="tilastot-sisalto">
+    <section>
+        <h2>Otteluhistoria</h2>
+        <p class="alaotsikko">Viimeisimmät pelipäivät</p>
 
+        <div class="ottelu-kortti">
 <table class="ottelut">
     <thead>
         <tr>
@@ -150,6 +159,11 @@ $pelit = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
         <?php endif; ?>
     </tbody>
 </table>
+        </div>
+    </section>
+
+    <!-- Pelaajatilastot goes here later -->
+</div>
 
 
 <script src="../js/script.js">
