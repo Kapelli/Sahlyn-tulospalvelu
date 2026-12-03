@@ -1,5 +1,12 @@
 <?php
 include '../config/db.php';
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+
+
+
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="fi">
@@ -34,12 +41,21 @@ include '../config/db.php';
             <div class="PunainenJoukkue">
                 <div class="PunainenJoukkueOtsikko">
                     <span>PUNAISET</span>
-                    <button class="JoukkueOtsikkoNappi" type="button" aria-label="Punaisten joukkueen toiminto">↺</button>
+                    <button class="JoukkueOtsikkoNappi" type="button"
+                        aria-label="Punaisten joukkueen toiminto">↺</button>
                 </div>
                 <div class="PunainenPelaajaPisteet">
                     <p>PELAAJA</p>
                     <p>Maalit</p>
                 </div> <!-- PunainenPelaajaPisteet loppuu -->
+                <div class="PunainenPelaaja">
+                    <p class="PelaajaNumero">1</p>
+                    <p class="PelaajaTeksti">Pelaaja 1</p>
+                    <p class="PelaajanPisteet">0</p>
+                    <button class="MaalinButton"><p>-1</p></button>
+                    <button class="MaalinButton"><p>+1</p></button>
+                </div>
+
             </div>
 
             <div class="MustaJoukkue">

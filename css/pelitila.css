@@ -158,12 +158,12 @@ main {
     flex-direction: row;
     justify-content: space-between;
     width: 250px;
-    margin-left: 20px;
+    margin-left: 30px;
 }
 
 .PunainenPelaajaPisteet p {
     color: #9299A6;
-    font-family: Inter;
+    font-family: "Segoe UI", sans-serif;
     font-size: 14.523px;
     font-style: normal;
     font-weight: 700;
@@ -224,7 +224,7 @@ main {
     flex-direction: row;
     justify-content: space-between;
     width: 250px;
-    margin-left: 20px;
+    margin-left: 30px;
 }
 
 .MustaPelaajaPisteet p {
@@ -236,7 +236,7 @@ main {
     line-height: normal;
 }
 
-.LopetusNappiDiv{
+.LopetusNappiDiv {
     display: flex;
     justify-content: center;
 }
@@ -255,6 +255,65 @@ main {
     color: #FFF;
     font-family: "Segoe UI", sans-serif;
     font-size: 24px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+}
+
+
+.PunainenPelaaja {
+    display: flex;
+    flex-direction: row;
+    margin-left: 20px;
+}
+
+.PelaajaNumero {
+    color: #CA0B33;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal
+}
+
+.PelaajaTeksti {
+    color: #18191E;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+    margin-left: 10px;
+}
+
+.PelaajanPisteet {
+    color: #18191E;
+    text-align: center;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 18px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+    margin-left: 140px;
+
+}
+
+.MaalinButton {
+    display: flex;
+    width: 62px;
+    height: 44px;
+    justify-content: center;
+    align-items: center;
+    border-radius: 6px;
+    border: 1px solid #7D8490;
+    background: #FFF;
+    margin-left: 15px;
+}
+
+.MaalinButton p {
+    color: #18191E;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 16px;
     font-style: normal;
     font-weight: 700;
     line-height: normal;
