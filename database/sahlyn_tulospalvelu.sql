@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Isäntä: 127.0.0.1:3306
--- Luontiaika: 03.12.2026 klo 06:05
+-- Luontiaika: 03.12.2026 klo 08:39
 -- Palvelimen versio: 8.4.7
 -- PHP-versio 8.3.28
 
@@ -47,7 +47,14 @@ CREATE TABLE IF NOT EXISTS `kaudet` (
   `id` int NOT NULL AUTO_INCREMENT,
   `kausi` int NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Vedos taulusta `kaudet`
+--
+
+INSERT INTO `kaudet` (`id`, `kausi`) VALUES
+(1, 1);
 
 -- --------------------------------------------------------
 
@@ -124,7 +131,35 @@ CREATE TABLE IF NOT EXISTS `peli` (
   `status` tinyint UNSIGNED NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   KEY `kausi_id` (`kausi_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Vedos taulusta `peli`
+--
+
+INSERT INTO `peli` (`id`, `kausi_id`, `paivamaara`, `status`) VALUES
+(1, 1, '0000-00-00', 0);
+
+-- --------------------------------------------------------
+
+--
+-- Rakenne taululle `peliasetukset`
+--
+
+DROP TABLE IF EXISTS `peliasetukset`;
+CREATE TABLE IF NOT EXISTS `peliasetukset` (
+  `id` tinyint UNSIGNED NOT NULL,
+  `voittomaalit` tinyint UNSIGNED NOT NULL DEFAULT '5',
+  `pelipaivat_lista` varchar(13) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '2,4,5',
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Vedos taulusta `peliasetukset`
+--
+
+INSERT INTO `peliasetukset` (`id`, `voittomaalit`, `pelipaivat_lista`) VALUES
+(1, 5, '2,4,5');
 
 -- --------------------------------------------------------
 
@@ -142,7 +177,16 @@ CREATE TABLE IF NOT EXISTS `peli_tiimi` (
   UNIQUE KEY `peli_id` (`peli_id`,`pelaajat_id`),
   KEY `tiimit_id` (`tiimit_id`),
   KEY `pelaajat_id` (`pelaajat_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Vedos taulusta `peli_tiimi`
+--
+
+INSERT INTO `peli_tiimi` (`id`, `peli_id`, `tiimit_id`, `pelaajat_id`) VALUES
+(1, 1, 1, 1),
+(2, 1, 1, 2),
+(3, 1, 2, 3);
 
 -- --------------------------------------------------------
 
@@ -156,7 +200,15 @@ CREATE TABLE IF NOT EXISTS `tiimit` (
   `nimi` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `nimi` (`nimi`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Vedos taulusta `tiimit`
+--
+
+INSERT INTO `tiimit` (`id`, `nimi`) VALUES
+(2, 'Mustat'),
+(1, 'Punaiset');
 
 --
 -- Rajoitteet vedostauluille
