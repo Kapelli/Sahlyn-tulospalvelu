@@ -1,5 +1,6 @@
-<!-- Tämä tiedosto käsittelee evästeen tuhoamisen -->
 <?php
+require_once __DIR__ . "/Evaste/session.php";
+
 $_SESSION = [];
 
 // Hakee olemassa olevat evästeet. Time 3600 on yksi tunti, joten eväste vanhenee ja tuhoutuu tunnin kuluttua ja estää istunnon uudelleenkäytön. 
