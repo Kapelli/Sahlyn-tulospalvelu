@@ -5,9 +5,9 @@ $mysqli = require __DIR__ . '/../config/db.php';
 ?>
 <!DOCTYPE html>
 <html lang="fi">
-       <link rel="stylesheet" href="../css/header.css">
-    <link rel="stylesheet" href="../css/page-layout.css">
-    <link rel="stylesheet" href="../css/asetukset.css">
+<link rel="stylesheet" href="../css/header.css">
+<link rel="stylesheet" href="../css/page-layout.css">
+<link rel="stylesheet" href="../css/asetukset.css">
 <link rel="stylesheet" href="../css/pelitila.css">
 
 <head>
@@ -17,8 +17,8 @@ $mysqli = require __DIR__ . '/../config/db.php';
 </head>
 
 <body>
-        <?php include __DIR__ . '/../components/navbar.php'; ?>
-        <?php include __DIR__ . '/../components/header.php'; ?>
+    <?php include __DIR__ . '/../components/navbar.php'; ?>
+    <?php include __DIR__ . '/../components/header.php'; ?>
     <main>
         <div class="pelitaulu">
             <div class="eranumero">
@@ -49,9 +49,13 @@ $mysqli = require __DIR__ . '/../config/db.php';
                 <div class="PunainenPelaaja">
                     <p class="PelaajaNumero">1</p>
                     <p class="PelaajaTeksti">Pelaaja 1</p>
-                    <p class="PelaajanPisteet">0</p>
-                    <button class="MaalinButton"><p>-1</p></button>
-                    <button class="MaalinButton"><p>+1</p></button>
+                    <p class="PelaajanPisteet" data-round-goals="0">0</p>
+                    <button class="MaalinButton" type="button" onclick="muutaMaaleja(this, -1)">
+                        <p>-1</p>
+                    </button>
+                    <button class="MaalinButton" type="button" onclick="muutaMaaleja(this, 1)">
+                        <p>+1</p>
+                    </button>
                 </div>
 
             </div>
@@ -65,6 +69,17 @@ $mysqli = require __DIR__ . '/../config/db.php';
                     <p>PELAAJA</p>
                     <p>Maalit</p>
                 </div> <!-- MustaPelaajaPisteet loppuu -->
+                <div class="MustaPelaaja">
+                    <p class="PelaajaNumero">1</p>
+                    <p class="PelaajaTeksti">Pelaaja 1</p>
+                    <p class="PelaajanPisteet" data-round-goals="0">0</p>
+                    <button class="MaalinButton" type="button" onclick="muutaMaaleja(this, -1)">
+                        <p>-1</p>
+                    </button>
+                    <button class="MaalinButton" type="button" onclick="muutaMaaleja(this, 1)">
+                        <p>+1</p>
+                    </button>
+                </div>
             </div>
 
         </div> <!-- Pisteiden jako loppuu -->
@@ -76,6 +91,7 @@ $mysqli = require __DIR__ . '/../config/db.php';
             </button>
         </div>
     </main>
+    <script src="../js/pelitila.js" defer></script>
 </body>
 
 </html>
