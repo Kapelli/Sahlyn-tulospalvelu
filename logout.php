@@ -8,7 +8,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 }
 
 $_SESSION = [];
-
+// Tuhoaa kaikki istuntotiedot ja poistaa istuntotunnuksen evästeen
 $params = session_get_cookie_params();
 if (ini_get("session.use_cookies")) {
     setcookie(session_name(), "", [
