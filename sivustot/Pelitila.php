@@ -1,15 +1,13 @@
 <?php
-include '../config/db.php';
-
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-
-
-
-}
+$pageTitle = 'Pelitila';
+$mysqli = require __DIR__ . '/../config/db.php';
 
 ?>
 <!DOCTYPE html>
 <html lang="fi">
+       <link rel="stylesheet" href="../css/header.css">
+    <link rel="stylesheet" href="../css/page-layout.css">
+    <link rel="stylesheet" href="../css/asetukset.css">
 <link rel="stylesheet" href="../css/pelitila.css">
 
 <head>
@@ -19,8 +17,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 </head>
 
 <body>
-    <?php
-    include "../components/navbar.php"; ?>
+        <?php include __DIR__ . '/../components/navbar.php'; ?>
+        <?php include __DIR__ . '/../components/header.php'; ?>
     <main>
         <div class="pelitaulu">
             <div class="eranumero">

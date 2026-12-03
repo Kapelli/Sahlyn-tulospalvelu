@@ -1,0 +1,118 @@
+<?php
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$settingsDb = require __DIR__ . '/../config/db.php';
+
+// Asetusten käsittelyyn liittyvät funktiot
+function settingsInteger(mixed $value, int $min, int $max): int
+{
+    $result = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]);
+    if ($result === false) {
+        throw new DomainException('Virheellinen valinta.');
+    }
+    return $result;
+}
+
+// Tallentaa asetukset tietokantaan. Heittää poikkeuksen, jos syöte on virheellinen.
+function saveSettings(mysqli $db, array $input): void
+{
+    $action = $input['action'] ?? '';
+    if ($action === 'rules') {
+        $goals = settingsInteger($input['goals'] ?? null, 1, 10);
+        $db->execute_query('UPDATE peliasetukset SET voittomaalit = ? WHERE id = 1', [$goals]);
+    } elseif ($action === 'weekdays') {
+        $days = $input['days'] ?? [];
+        if (!is_array($days)) {
+            throw new DomainException('Virheelliset pelipäivät.');
+        }
+
+        $selectedDays = [];
+        foreach ($days as $day) {
+            $selectedDays[] = settingsInteger($day, 1, 7);
+        }
+        $selectedDays = array_unique($selectedDays);
+        sort($selectedDays);
+        $db->execute_query('UPDATE peliasetukset SET pelipaivat_lista = ? WHERE id = 1', [implode(',', $selectedDays)]);
+         } elseif ($action === 'add-player') {
+        // Lisätään uusi pelaaja tietokantaan. Heittää poikkeuksen, jos syöte on virheellinen.
+        $name = $input['name'] ?? '';
+        $name = is_string($name) ? trim($name) : '';
+        if ($name === '' || mb_strlen($name) > 100) {
+            throw new DomainException('Anna pelaajan nimi (1–100 merkkiä).');
+        }
+        $db->execute_query('INSERT INTO pelaajat (nimi) VALUES (?)', [$name]);
+    } elseif ($action === 'remove-player') {
+        // Poistetaan pelaaja tietokannasta. Heittää poikkeuksen, jos syöte on virheellinen.
+        $id = settingsInteger($input['id'] ?? null, 1, PHP_INT_MAX);
+        $db->begin_transaction();
+        try {
+            $db->execute_query('DELETE FROM peli_tiimi WHERE pelaajat_id = ?', [$id]);
+            $db->execute_query('DELETE FROM pelaajat WHERE id = ?', [$id]);
+            $db->commit();
+        } catch (Throwable $error) {
+            $db->rollback();
+            throw $error;
+        }
+    } elseif ($action === 'edit-user') {
+        // Muokataan käyttäjätilin roolia ja salasanaa. Heittää poikkeuksen, jos syöte on virheellinen.
+        $id = settingsInteger($input['id'] ?? null, 1, PHP_INT_MAX);
+        $role = settingsInteger($input['role'] ?? null, 0, 1);
+        $password = $input['password'] ?? '';
+        if (!is_string($password) || $password !== ($input['confirmation'] ?? '')) {
+            throw new DomainException('Salasanat eivät täsmää.');
+        }
+        if ($password === '') {
+            $db->execute_query('UPDATE kayttajat SET rooli = ? WHERE id = ?', [$role, $id]);
+        } else {
+            if (strlen($password) < 8 || strlen($password) > 72 || str_contains($password, "\0")) {
+                throw new DomainException('Salasanan pituuden on oltava 8–72 tavua.');
+            }
+
+            $hash = password_hash($password, PASSWORD_DEFAULT);
+            $db->execute_query('UPDATE kayttajat SET rooli = ?, salasana = ? WHERE id = ?', [$role, $hash, $id]);
+        }
+    } else {
+        throw new DomainException('Tuntematon toiminto.');
+    }
+}
+
+
+$_SESSION['asetukset_token'] ??= bin2hex(random_bytes(32));
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    $token = $_POST['token'] ?? null;
+    if (!is_string($token) || !hash_equals($_SESSION['asetukset_token'], $token)) {
+        http_response_code(403);
+        exit('Toiminto ei ole sallittu.');
+    }
+    try {
+        saveSettings($settingsDb, $_POST);
+        $_SESSION['asetukset_notice'] = 'Muutokset tallennettu.';
+    } catch (DomainException $error) {
+        $_SESSION['asetukset_notice'] = $error->getMessage();
+    } catch (mysqli_sql_exception $error) {
+        $_SESSION['asetukset_notice'] = $error->getCode() === 1451
+            ? 'Pelaajaa ei voi poistaa, koska hänellä on tallennettuja maaleja.'
+            : 'Muutoksia ei voitu tallentaa.';
+    }
+    header('Location: ' . ($assetBasePath ?? '../') . 'index.php?page=asetukset', true, 303);
+    exit;
+}
+
+// haetaan asetukset tietokannasta, jotta voidaan näyttää ne lomakkeessa
+$settingsNotice = $_SESSION['asetukset_notice'] ?? '';
+unset($_SESSION['asetukset_notice']);
+try {
+    $gameSettings = $settingsDb->query('SELECT voittomaalit, pelipaivat_lista FROM peliasetukset WHERE id = 1')->fetch_assoc();
+} catch (mysqli_sql_exception $error) {
+    $gameSettings = null;
+}
+$settingsReady = $gameSettings !== null;
+
+// hae pelaajat, jotta voidaan muokata ja poistaa
+$settingsPlayers = $settingsDb->query('SELECT id, nimi FROM pelaajat ORDER BY nimi, id')->fetch_all(MYSQLI_ASSOC);
+
+// hae käyttäjätilit, jotta voidaan muokata roolia ja salasanaa
+$settingsAccounts = $settingsDb->query('SELECT id, rooli FROM kayttajat ORDER BY id')->fetch_all(MYSQLI_ASSOC);

@@ -1,0 +1,197 @@
+<?php
+$pageTitle = 'Asetukset';
+require __DIR__ . '/../functions/asetukset.php';
+$dayNames = [1 => 'Maanantai', 'Tiistai', 'Keskiviikko', 'Torstai', 'Perjantai', 'Lauantai', 'Sunnuntai'];
+$selectedDayNumbers = explode(',', $gameSettings['pelipaivat_lista'] ?? '');
+$selectedDays = [];
+
+foreach ($dayNames as $index => $day) {
+    if (in_array((string) $index, $selectedDayNumbers, true)) {
+        $selectedDays[] = $day;
+    }
+}
+$roles = ['Pääkäyttäjä','Peruskäyttäjä'];
+$winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
+?>
+<!doctype html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= htmlspecialchars($pageTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></title>
+    <base href="<?= htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>sivustot/">
+    <link rel="stylesheet" href="../css/header.css">
+    <link rel="stylesheet" href="../css/page-layout.css">
+    <link rel="stylesheet" href="../css/asetukset.css">
+    <script src="../js/asetukset.js" defer></script>
+</head>
+<body>
+    <div class="app-shell settings-shell">
+        <?php include __DIR__ . '/../components/navbar.php'; ?>
+        <?php include __DIR__ . '/../components/header.php'; ?>
+        <!-- asetukset -->
+        <main class="settings">
+            <?php if ($settingsNotice !== ''): ?>
+                <p class="settings__notice" role="status"><?= htmlspecialchars($settingsNotice, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+            <?php endif; ?>
+            <?php if (!$settingsReady): ?>
+                <p class="settings__notice" role="status">Pelin asetuksia ei ole alustettu tietokantaan.</p>
+            <?php endif; ?>
+            <!-- pelin asetukset -->
+            <section aria-labelledby="game-settings-title">
+                <h2 id="game-settings-title">Pelin asetukset</h2>
+                <div class="settings__card settings__game">
+                    <div>
+                        <p class="settings__label">Erän voittomaalimäärä</p>
+                        <button type="button" class="settings__select" data-settings-open="game-rules"
+                            aria-label="Erän voittomaalimäärä, <?= $winningGoals ?: 'ei määritetty' ?>"
+                            <?= $settingsReady ? '' : 'disabled' ?>>
+                            <?= $winningGoals ?: '–' ?>
+                        </button>
+                        <small>Maaleja yhden erän voittamiseen.</small>
+                    </div>
+                    <div>
+                        <div class="settings__row">
+                            <p class="settings__label">Pelipäivät</p>
+                            <button type="button" class="settings__icon" data-settings-open="game-days" aria-label="Muokkaa pelipäiviä"
+                                <?= $settingsReady ? '' : 'disabled' ?>>
+                                <img src="../assets/asetukset/muokkaa.svg" width="21" height="21" alt="">
+                            </button>
+                        </div>
+                        <p><?= htmlspecialchars(implode(', ', $selectedDays) ?: 'Ei valittuja pelipäiviä.', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+                    </div>
+                </div>
+            </section>
+            <!-- käyttäjien hallinta -->
+            <section class="settings__accounts" aria-labelledby="account-settings-title">
+                <h2 id="account-settings-title">Käyttäjien hallinta</h2>
+                <div class="settings__card settings__list">
+                    <?php if (!$settingsAccounts): ?>
+                        <p class="settings__empty">Ei käyttäjiä.</p>
+                    <?php else: ?>
+                        <div class="settings__list-row settings__list-heading">
+                            <span>Nimi<span class="settings__mobile-role"> / Rooli</span></span>
+                            <span class="settings__desktop-role">Rooli</span>
+                            <span>Toiminnot</span>
+                        </div>
+                        <?php foreach ($settingsAccounts as $account): ?>
+                            <div class="settings__list-row">
+                                <div class="settings__account-identity"><strong><?= htmlspecialchars($roles[(int) $account['rooli']] ?? 'Tuntematon rooli', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></strong>
+                                    <small><?= $roles[(int) $account['rooli']] ?? 'Tuntematon rooli' ?></small>
+                                </div>
+                                <button type="button" class="settings__icon" data-settings-open="user-<?= (int) $account['id'] ?>"
+                                    aria-label="Muokkaa käyttäjää <?= htmlspecialchars($account['rooli'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+                                    <img src="../assets/asetukset/muokkaa.svg" width="21" height="21" alt="">
+                                </button>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+            </section>
+            <!-- pelaajien hallinta -->
+            <section class="settings__players" aria-labelledby="players-settings-title">
+                <div class="settings__row settings__section-heading">
+                    <h2 id="players-settings-title">Pelaajien hallinta</h2>
+                    <button type="button" class="settings__primary" data-settings-open="add-player">
+                        <img class="app-icon" src="../assets/lucide/user-plus.svg" alt="">
+                        Lisää pelaaja
+                    </button>
+                </div>
+                <div class="settings__card settings__list">
+                    <?php if (!$settingsPlayers): ?>
+                        <p class="settings__empty">Ei pelaajia.</p>
+                    <?php else: ?>
+                        <div class="settings__list-row settings__list-heading">
+                            <span>Nimi</span>
+                            <span>Toiminnot</span>
+                        </div>
+                        <?php foreach ($settingsPlayers as $player): ?>
+                            <div class="settings__list-row">
+                                <span><?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></span>
+                                <button type="button" data-settings-open="remove-<?= (int) $player['id'] ?>"
+                                    aria-label="Poista pelaaja <?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">Poista</button>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+            </section>
+            <!-- pelin asetukset -->
+            <?php if ($settingsReady): ?>
+                <dialog class="settings__dialog" id="game-rules" aria-labelledby="rules-title">
+                    <div class="settings__dialog-header"><h2 id="rules-title">Erän voittomaalimäärä</h2><button type="button" data-settings-close>Sulje</button></div>
+                    <form method="post" class="settings__dialog-body">
+                        <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['asetukset_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+                        <label>Erän voittomaalimäärä
+                            <select name="goals">
+                                <?php for ($number = 1; $number <= 10; $number++): ?>
+                                    <option value="<?= $number ?>"<?= $winningGoals === $number ? ' selected' : '' ?>><?= $number ?></option>
+                                <?php endfor; ?>
+                            </select>
+                        </label>
+                        <button class="settings__primary" name="action" value="rules">Tallenna</button>
+                    </form>
+                </dialog>
+                <!-- pelipäivien asetukset -->
+                <?php ob_start(); ?>
+                    <form method="post" class="settings__dialog-body">
+                        <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['asetukset_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+                        <?php foreach ($dayNames as $index => $day): ?>
+                            <label class="settings__day"><input type="checkbox" name="days[]" value="<?= $index ?>"<?= in_array($day, $selectedDays, true) ? ' checked' : '' ?>><?= $day ?></label>
+                        <?php endforeach; ?>
+                        <button class="settings__primary" name="action" value="weekdays">Tallenna</button>
+                    </form>
+                <?php
+                      // digalogin sisältö, otsikko ja sulkemispainikkeen teksti määritellään ennen dialog.php:n sisällyttämistä
+                $dialogContent = ob_get_clean();
+                $dialogId = 'game-days';
+                $dialogTitle = 'Muokkaa pelipäiviä';
+                $dialogCloseLabel = 'Peruuta';
+                require __DIR__ . '/../components/dialog.php';
+                ?>
+            <?php endif; ?>
+            <!-- lisää pelaaja -dialogi -->
+            <dialog class="settings__dialog" id="add-player" aria-labelledby="add-title">
+                <div class="settings__dialog-header"><h2 id="add-title">Lisää pelaaja</h2><button type="button" data-settings-close>Sulje</button></div>
+                <form method="post" class="settings__dialog-body">
+                    <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['asetukset_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+                    <label>Pelaajan nimi <input name="name" maxlength="100" autofocus required></label>
+                    <button class="settings__primary" name="action" value="add-player">Tallenna</button>
+                </form>
+            </dialog>
+            <!-- poista pelaaja -dialogi -->
+            <?php foreach ($settingsPlayers as $player): $id = (int) $player['id']; ?>
+                <dialog class="settings__dialog" id="remove-<?= $id ?>" aria-labelledby="remove-title-<?= $id ?>">
+                    <div class="settings__dialog-header"><h2 id="remove-title-<?= $id ?>">Poista pelaaja</h2><button type="button" data-settings-close>Peruuta</button></div>
+                    <form method="post" class="settings__dialog-body">
+                        <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['asetukset_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+                        <input type="hidden" name="id" value="<?= $id ?>">
+                        <p><?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?> poistetaan pelipäivien joukkueista.</p>
+                        <button class="settings__primary" name="action" value="remove-player">Poista pelaaja</button>
+                    </form>
+                </dialog>
+            <?php endforeach; ?>
+            <!-- muokkaa käyttäjää -dialogi -->
+            <?php foreach ($settingsAccounts as $account): $id = (int) $account['id']; ?>
+                <dialog class="settings__dialog" id="user-<?= $id ?>" aria-labelledby="user-title-<?= $id ?>">
+                    <div class="settings__dialog-header"><h2 id="user-title-<?= $id ?>">Muokkaa käyttäjää</h2><button type="button" data-settings-close>Peruuta</button></div>
+                    <form method="post" class="settings__dialog-body">
+                        <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['asetukset_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+                        <input type="hidden" name="id" value="<?= $id ?>">
+                        <p><?= htmlspecialchars($roles[(int) $account['rooli']] ?? 'Tuntematon rooli', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+                        <label>Rooli
+                            <select name="role">
+                                <?php foreach ($roles as $value => $role): ?>
+                                    <option value="<?= $value ?>"<?= (int) $account['rooli'] === $value ? ' selected' : '' ?>><?= $role ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </label>
+                        <label>Uusi salasana <input type="password" name="password" autocomplete="new-password" minlength="8"></label>
+                        <label>Vahvista uusi salasana <input type="password" name="confirmation" autocomplete="new-password" minlength="8"></label>
+                        <button class="settings__primary" name="action" value="edit-user">Tallenna</button>
+                    </form>
+                </dialog>
+            <?php endforeach; ?>
+        </main>
+    </div>
+</body>
+</html>
