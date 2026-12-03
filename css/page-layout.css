@@ -42,8 +42,6 @@
 }
 
 #navbar .app-icon,
-.players__team-header h2 .app-icon,
-.players__start .app-icon,
 .settings .settings__primary .app-icon {
     filter: invert(1);
 }
