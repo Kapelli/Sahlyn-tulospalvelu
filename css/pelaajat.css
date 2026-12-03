@@ -1,3 +1,4 @@
+
 .players-shell {
     display: flex;
     flex-direction: column;
@@ -16,13 +17,22 @@
     margin-inline: auto;
 }
 
+/* Pelin aloituspäivämäärä */
+
 .players__date {
     display: grid;
     gap: 12px;
     padding: 16px;
     border-radius: 12px;
-    background: #252a33 linear-gradient(180deg, rgb(255 255 255 / 13%), transparent 52%, rgb(0 0 0 / 15%));
-    box-shadow: inset 0 1px rgb(255 255 255 / 14%), 0 3px 9px rgb(17 19 24 / 14%);
+    background: #252a33 linear-gradient(
+        180deg,
+        rgb(255 255 255 / 13%),
+        transparent 52%,
+        rgb(0 0 0 / 15%)
+    );
+    box-shadow:
+        inset 0 1px rgb(255 255 255 / 14%),
+        0 3px 9px rgb(17 19 24 / 14%);
     color: white;
 }
 
@@ -31,18 +41,19 @@
     font-weight: 700;
 }
 
-.players__date select {
-    width: 100%;
-    min-height: 48px;
-    padding: 8px 44px 8px 16px;
-    appearance: none;
+.players__date > span {
+    display: block;
+    padding: 12px 16px;
     border: 1px solid #d9dfe8;
     border-radius: 6px;
-    background: white url("../assets/pelaajat/valitse.svg") right 12px center no-repeat;
+    background: white;
     color: #18191e;
-    font: inherit;
+    font-size: 18px;
     font-weight: 700;
+    text-align: center;
 }
+
+/* Tiimit */
 
 .players__teams {
     display: grid;
@@ -52,6 +63,7 @@
 
 .players__team {
     overflow: hidden;
+    min-width: 0;
     border: 1px solid #d9dfe8;
     border-radius: 12px;
     background: white;
@@ -65,16 +77,25 @@
     min-height: 60px;
     padding: 8px 12px 8px 16px;
     background-color: #252a33;
-    background-image: linear-gradient(180deg, rgb(255 255 255 / 9%), transparent 48%);
+    background-image: linear-gradient(
+        180deg,
+        rgb(255 255 255 / 9%),
+        transparent 48%
+    );
     box-shadow: inset 0 1px rgb(255 255 255 / 12%);
     color: white;
 }
 
-.players__team--red .players__team-header {
+/* Punainen tiimi */
+
+.players__team--1 .players__team-header {
     background-color: #d12238;
 }
 
 .players__team-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     margin: 0;
     font-size: 16px;
     text-transform: uppercase;
@@ -85,7 +106,14 @@
     cursor: pointer;
 }
 
+/* Lisää pelaaja -painike */
+
 .players__add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-shrink: 0;
     min-height: 44px;
     padding: 6px 12px;
     border: 1px solid #d9dfe8;
@@ -96,12 +124,17 @@
     font-weight: 700;
 }
 
+.players__add:hover {
+    background: #f2f4f7;
+}
+
+/* Pelaajalista */
+
 .players__roster {
     display: grid;
     gap: 4px;
     margin: 0;
     padding: 12px 16px 16px;
-    counter-reset: player;
     list-style: none;
 }
 
@@ -109,28 +142,36 @@
     display: none;
 }
 
-.players__row {
-    display: grid;
-    grid-template-columns: 18px minmax(0, 1fr) 44px;
+/* Pelaajarivi */
+
+.players .players__row {
+    display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 12px;
     min-height: 48px;
+    padding: 10px 16px;
+    box-sizing: border-box;
+    border-bottom: 1px solid #e5e7eb;
 }
 
-.players__row::before {
-    counter-increment: player;
-    content: counter(player);
-    color: #ca0b33;
-    font-size: 12px;
+.players__row:last-child {
+    border-bottom: none;
 }
 
-.players__row--empty {
-    grid-template-columns: minmax(0, 1fr) 44px;
-    margin: 12px 16px 16px;
+.players__row > span {
+    flex: 1;
+    min-width: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
 }
 
-.players__row--empty::before {
-    content: none;
+.players__row > form {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
 }
 
 .players__name {
@@ -138,20 +179,119 @@
     overflow-wrap: anywhere;
 }
 
-.players__remove {
-    display: block;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
+/* Tyhjä tiimi */
+
+.players .players__row--empty {
+    justify-content: center;
+    min-height: 72px;
+    padding: 16px;
+    color: #657080;
+    border-bottom: none;
+}
+
+.players__row--empty > span {
+    text-align: center;
+}
+
+.players__row--empty::before {
+    content: none;
 }
 
 .players__empty {
     margin: 16px;
 }
 
+/* Poista-painike */
+
+.players__remove {
+    position: static;
+    transform: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid #d9dfe8;
+    border-radius: 6px;
+    background: white;
+    color: #d12238;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.players__remove:hover {
+    background: #fff1f2;
+    border-color: #d12238;
+}
+
+/* Lisää pelaaja -dialogi */
+
+.players .settings__dialog {
+    box-sizing: border-box;
+    width: min(440px, calc(100% - 32px));
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+.players .settings__dialog-body {
+    box-sizing: border-box;
+    padding: 16px;
+}
+
+.players .settings__dialog-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 8px 0;
+    margin: 0;
+    box-sizing: border-box;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.players .settings__dialog-row:last-child {
+    border-bottom: none;
+}
+
+/* Pelaajan nimi dialogissa */
+
+.players .settings__dialog-row > span {
+    flex: 1;
+    min-width: 0;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+/* Plus-painike dialogissa */
+
+.players .settings__dialog-row .players__add {
+    position: static;
+    transform: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    font-size: 20px;
+}
+
+.players .settings__dialog-row .players__add:hover {
+    background: #f2f4f7;
+}
+
+/* Aloita ja Jatka peliä */
+
 .players__start {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     width: fit-content;
     margin-inline: auto;
     padding: 14px 38px;
@@ -159,15 +299,43 @@
     border-radius: 8px;
     background: #ca0b33;
     color: white;
-    font-size: inherit;
+    font: inherit;
     font-weight: 700;
     text-decoration: none;
+    cursor: pointer;
+}
+
+.players__start:hover {
+    background: #ae092c;
 }
 
 .players button:disabled,
 .players select:disabled {
     cursor: default;
+    opacity: 0.5;
 }
+
+/* Virheilmoitus */
+
+.players__error {
+    margin: 16px;
+    padding: 12px 16px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 14px;
+}
+
+/* Näppäimistön fokus */
+
+.players button:focus-visible,
+.players a:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+}
+
+/* Tablet ja tietokone */
 
 @media (min-width: 768px) {
     .players {
@@ -193,15 +361,16 @@
         font-size: clamp(20px, 2.4vw, 32px);
     }
 
-    .players__date select {
+    .players__date > span {
         border-radius: 22px;
     }
 
     .players__teams {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: start;
+        align-items: stretch;
         gap: clamp(16px, 6vw, 140px);
-        margin: clamp(28px, 6vw, 84px) clamp(16px, 4vw, 52px) 40px;
+        margin: clamp(28px, 6vw, 84px)
+            clamp(16px, 4vw, 52px) 40px;
     }
 
     .players__roster:not(:empty)::before {
@@ -211,6 +380,8 @@
         font-weight: 700;
     }
 }
+
+/* Suuri näyttö */
 
 @media (min-width: 1800px) {
     .players-shell .site-header {
@@ -252,8 +423,9 @@
         font-size: clamp(32px, 2vw, 44px);
     }
 
-    .players__date select {
-        min-height: 56px;
+    .players__date > span {
+        padding: 16px;
+        font-size: 22px;
     }
 
     .players__team-header {
@@ -265,7 +437,12 @@
         font-size: 18px;
     }
 
-    .players__row {
+    .players .players__row {
         min-height: 56px;
+    }
+
+    .players__remove {
+        min-height: 40px;
+        font-size: 16px;
     }
 }
