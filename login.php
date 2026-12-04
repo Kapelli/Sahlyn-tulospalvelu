@@ -7,7 +7,7 @@ $config = require __DIR__ . "/config/config.php";
 $error = "";
 
 if (in_array($_SESSION["rooli"] ?? "", ["pelaaja", "admin"], true)) {
-    header("Location: index.php");
+    header("Location: sivustot/pelaajat.php");
     exit;
 }
 
@@ -27,7 +27,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($rooli !== null) {
         session_regenerate_id(true);
         $_SESSION["rooli"] = $rooli;
-        header("Location: index.php");
+        header("Location: sivustot/pelaajat.php");
         exit;
     } else {
         $error = "Virheellinen salasana.";
@@ -44,7 +44,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <link rel="stylesheet" href="css/login.css">
 </head>
 <body>
-    <aside class="Sivupalkki" aria-label="Sivupalkki">
+    <aside class="sidebar" aria-label="Sivupalkki">
         <span>SALIBANDY</span>
     </aside>
 
