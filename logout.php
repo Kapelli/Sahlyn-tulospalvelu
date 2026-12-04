@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . "/Evaste/session.php";
-
+// HTTP_response_code(405) tarkoittaa, että pyyntömenetelmä ei ole sallittu. header("Allow: POST") kertoo, että sallittu pyyntömenetelmä on POST.
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     http_response_code(405);
     header("Allow: POST");
@@ -8,7 +8,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 }
 
 $_SESSION = [];
-// Tuhoaa kaikki istuntotiedot ja poistaa istuntotunnuksen evästeen
+// Tuhoaa kaikki istuntotiedot ja poistaa istuntotunnuksen evästeen. HUOM! EI KOSKE VÄLILEHTIÄ!
 $params = session_get_cookie_params();
 if (ini_get("session.use_cookies")) {
     setcookie(session_name(), "", [
