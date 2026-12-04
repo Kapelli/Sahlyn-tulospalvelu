@@ -47,6 +47,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
 
                 <?php endif; ?>
 
+                <?php $canStartGame = count($tiimi) === 2; ?>
                 <div class="players__teams">
 
                     <?php foreach ($tiimi as $team): ?>
@@ -59,6 +60,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
                             $teamId,
                             $peliId
                         );
+                        $canStartGame = $canStartGame && !empty($teamPlayers);
                         ?>
 
                         <section
@@ -217,7 +219,8 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
                         <button type="submit"
                             class="players__start"
                             name="action"
-                            value="start-game">
+                            value="start-game"
+                            <?= $canStartGame ? '' : 'disabled' ?>>
 
                             <img class="app-icon"
                                 src="../assets/lucide/play.svg"
@@ -226,6 +229,10 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
                             Aloita
 
                         </button>
+
+                        <?php if (!$canStartGame): ?>
+                            <p class="players__start-hint">Lisää vähintään yksi pelaaja kumpaankin joukkueeseen.</p>
+                        <?php endif; ?>
 
                     </form>
 

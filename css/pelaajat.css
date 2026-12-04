@@ -309,6 +309,13 @@
     background: #ae092c;
 }
 
+.players__start-hint {
+    margin: 8px 16px 0;
+    color: #525d6d;
+    font-size: 14px;
+    text-align: center;
+}
+
 .players button:disabled,
 .players select:disabled {
     cursor: default;
