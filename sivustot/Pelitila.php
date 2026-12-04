@@ -233,7 +233,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Haetaan pelaajien kokonaismaalit ja nykyisen erän maalit.
-$sqlPlayers = "SELECT peli_tiimi.id AS peli_tiimi_id, pelaajat.id, pelaajat.nimi,
+$sqlPlayers = "SELECT peli_tiimi.id AS peli_tiimi_id, pelaajat.nimi,
         (SELECT COUNT(*) FROM maalit WHERE maalit.peli_tiimi_id = peli_tiimi.id) AS kokonaismaalit,
         (SELECT COUNT(*) FROM maalit WHERE maalit.peli_tiimi_id = peli_tiimi.id AND maalit.erat_id = $eraId) AS eranmaalit
     FROM peli_tiimi
@@ -323,10 +323,12 @@ $mustat = mysqli_query($mysqli, sprintf($sqlPlayers, 2));
                     </div>
 
                     <!-- Luetaan punaiset pelaajat tietokantakyselyn tuloksista. -->
+                    <?php $playerNumber = 0; ?>
                     <?php while ($row = mysqli_fetch_assoc($punaiset)) { ?>
+                        <?php $playerNumber++; ?>
                         <div class="PunainenPelaaja">
                             <!-- Näytetään pelaajan tiedot turvallisesti HTML-tekstinä. -->
-                            <p class="PelaajaNumero"><?php echo htmlspecialchars((string) $row['id'], ENT_QUOTES, 'UTF-8'); ?>
+                            <p class="PelaajaNumero"><?= $playerNumber ?>
                             </p>
                             <p class="PelaajaTeksti"><?php echo htmlspecialchars($row['nimi'], ENT_QUOTES, 'UTF-8'); ?></p>
 
@@ -368,10 +370,12 @@ $mustat = mysqli_query($mysqli, sprintf($sqlPlayers, 2));
                     </div>
 
                     <!-- Luetaan mustat pelaajat tietokantakyselyn tuloksista. -->
+                    <?php $playerNumber = 0; ?>
                     <?php while ($row = mysqli_fetch_assoc($mustat)) { ?>
+                        <?php $playerNumber++; ?>
                         <div class="MustaPelaaja">
                             <!-- Näytetään pelaajan tiedot turvallisesti HTML-tekstinä. -->
-                            <p class="PelaajaNumero"><?php echo htmlspecialchars((string) $row['id'], ENT_QUOTES, 'UTF-8'); ?>
+                            <p class="PelaajaNumero"><?= $playerNumber ?>
                             </p>
                             <p class="PelaajaTeksti"><?php echo htmlspecialchars($row['nimi'], ENT_QUOTES, 'UTF-8'); ?></p>
 
