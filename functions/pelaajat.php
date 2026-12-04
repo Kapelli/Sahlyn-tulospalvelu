@@ -69,9 +69,8 @@ function getOrCreateGame(mysqli $db): array
         ?? throw new DomainException('Peliä ei löytynyt.');
 }
 
-// Tarkista, että peli on valmisteluvaiheessa
-// Kutsutaan POST-transaktion sisällä
-function getPreparationGameId(mysqli $db): int
+// Lukitse päivän peli POST-transaktion ajaksi.
+function getGameForUpdate(mysqli $db): array
 {
     $peli = $db->query(
         'SELECT id, status FROM peli
@@ -84,10 +83,41 @@ function getPreparationGameId(mysqli $db): int
         throw new DomainException('Peliä ei löytynyt.');
     }
 
-    if ((int) $peli['status'] !== 0) {
-        throw new DomainException(
-            'Peli on jo aloitettu tai päättynyt.'
-        );
+    return $peli;
+}
+
+function canEditLineup(mysqli $db, array $peli, bool $lockGoals = false): bool
+{
+    $status = (int) $peli['status'];
+    if ($status === 0) {
+        return true;
+    }
+
+    if ($status !== 1) {
+        return false;
+    }
+
+    $sql = 'SELECT m.id
+            FROM erat e
+            INNER JOIN maalit m ON m.erat_id = e.id
+            WHERE e.peli_id = ?
+            LIMIT 1';
+    if ($lockGoals) {
+        $sql .= ' FOR UPDATE';
+    }
+
+    $stmt = $db->prepare($sql);
+    $stmt->bind_param('i', $peli['id']);
+    $stmt->execute();
+
+    return $stmt->get_result()->num_rows === 0;
+}
+
+function getEditableGameId(mysqli $db): int
+{
+    $peli = getGameForUpdate($db);
+    if (!canEditLineup($db, $peli, true)) {
+        throw new DomainException('Kokoonpanoa ei voi enää muokata.');
     }
 
     return (int) $peli['id'];
@@ -140,7 +170,7 @@ function getAvailablePlayers(mysqli $db, int $peliId): array
 // Lisää pelaaja tiimiin
 function addPlayerToTeam(mysqli $db, array $input): void
 {
-    $peliId = getPreparationGameId($db);
+    $peliId = getEditableGameId($db);
 
     $playerId = (int) ($input['player_id'] ?? 0);
     $teamId = (int) ($input['team_id'] ?? 0);
@@ -171,7 +201,7 @@ function addPlayerToTeam(mysqli $db, array $input): void
 // Poista pelaaja tiimistä
 function removePlayerFromTeam(mysqli $db, array $input): void
 {
-    $peliId = getPreparationGameId($db);
+    $peliId = getEditableGameId($db);
 
     $playerId = (int) ($input['player_id'] ?? 0);
     $teamId = (int) ($input['team_id'] ?? 0);
@@ -196,7 +226,12 @@ function removePlayerFromTeam(mysqli $db, array $input): void
 // Aloita peli ja luo ensimmäinen erä
 function startGame(mysqli $db): void
 {
-    $peliId = getPreparationGameId($db);
+    $peli = getGameForUpdate($db);
+    if ((int) $peli['status'] !== 0) {
+        throw new DomainException('Peli on jo aloitettu tai päättynyt.');
+    }
+
+    $peliId = (int) $peli['id'];
 
     $teams = getAllTeams($db);
 
@@ -260,7 +295,7 @@ $error = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $action = $_POST['action'] ?? '';
-    $redirect = 'pelaajat.php';
+    $redirect = ($assetBasePath ?? '../') . 'index.php?page=pelaajat';
 
     $settingsDb->begin_transaction();
 
@@ -277,7 +312,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($action === 'start-game') {
 
             startGame($settingsDb);
-            $redirect = 'pelitila.php';
+            $redirect = ($assetBasePath ?? '../') . 'index.php?page=pelitila';
 
         } else {
 
@@ -310,7 +345,8 @@ $peliId = (int) $peli['id'];
 $peliStatus = (int) $peli['status'];
 
 // Hae valittavissa olevat pelaajat
-$allPlayers = $peliStatus === 0
+$canEditLineup = canEditLineup($settingsDb, $peli);
+$allPlayers = $canEditLineup
     ? getAvailablePlayers($settingsDb, $peliId)
     : [];
 
