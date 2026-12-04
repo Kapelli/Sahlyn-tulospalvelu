@@ -2,6 +2,7 @@
 <?php
 $pageTitle = 'Pelaajat';
 require __DIR__ . '/../functions/pelaajat.php';
+$basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
 ?>
 <!doctype html>
 <html lang="fi">
@@ -11,16 +12,17 @@ require __DIR__ . '/../functions/pelaajat.php';
 
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></title>
 
-    <link rel="stylesheet" href="../css/header.css">
-    <link rel="stylesheet" href="../css/page-layout.css">
-    <link rel="stylesheet" href="../css/pelaajat.css">
-    <link rel="stylesheet" href="../css/asetukset.css">
+    <link rel="stylesheet" href="<?= $basePath ?>css/header.css">
+    <link rel="stylesheet" href="<?= $basePath ?>css/page-layout.css">
+    <link rel="stylesheet" href="<?= $basePath ?>css/pelaajat.css">
+    <link rel="stylesheet" href="<?= $basePath ?>css/asetukset.css">
 
-    <script src="../js/asetukset.js" defer></script>
+    <script src="<?= $basePath ?>js/asetukset.js" defer></script>
 </head>
 <body>
     <div class="app-shell players-shell">
 
+        <?php $navbarBasePath = $basePath; ?>
         <?php include __DIR__ . '/../components/navbar.php'; ?>
         <?php include __DIR__ . '/../components/header.php'; ?>
 
@@ -46,6 +48,7 @@ require __DIR__ . '/../functions/pelaajat.php';
 
                 <?php endif; ?>
 
+                <?php $canStartGame = count($tiimi) === 2; ?>
                 <div class="players__teams">
 
                     <?php foreach ($tiimi as $team): ?>
@@ -58,6 +61,7 @@ require __DIR__ . '/../functions/pelaajat.php';
                             $teamId,
                             $peliId
                         );
+                        $canStartGame = $canStartGame && !empty($teamPlayers);
                         ?>
 
                         <section
@@ -69,7 +73,7 @@ require __DIR__ . '/../functions/pelaajat.php';
                                 <h2 id="team-<?= $teamId ?>">
 
                                     <img class="app-icon"
-                                        src="../assets/lucide/shirt.svg"
+                                        src="<?= $basePath ?>assets/lucide/shirt.svg"
                                         alt="">
 
                                     <?= htmlspecialchars($team['nimi']) ?>
@@ -77,14 +81,14 @@ require __DIR__ . '/../functions/pelaajat.php';
                                 </h2>
 
                                 <!-- Lisää pelaaja -painike -->
-                                <?php if ($peliStatus === 0): ?>
+                                <?php if ($canEditLineup): ?>
 
                                     <button type="button"
                                         class="players__add"
                                         data-settings-open="add-player-<?= $teamId ?>">
 
                                         <img class="app-icon"
-                                            src="../assets/lucide/user-plus.svg"
+                                            src="<?= $basePath ?>assets/lucide/user-plus.svg"
                                             alt="">
 
                                         Lisää pelaaja
@@ -113,7 +117,7 @@ require __DIR__ . '/../functions/pelaajat.php';
                                         </span>
 
                                         <!-- Poista pelaaja -->
-                                        <?php if ($peliStatus === 0): ?>
+                                        <?php if ($canEditLineup): ?>
 
                                             <form method="post">
 
@@ -145,7 +149,7 @@ require __DIR__ . '/../functions/pelaajat.php';
                             <?php endif; ?>
 
                             <!-- Lisää pelaaja -dialogi -->
-                            <?php if ($peliStatus === 0): ?>
+                            <?php if ($canEditLineup): ?>
 
                                 <?php ob_start(); ?>
 
@@ -216,24 +220,29 @@ require __DIR__ . '/../functions/pelaajat.php';
                         <button type="submit"
                             class="players__start"
                             name="action"
-                            value="start-game">
+                            value="start-game"
+                            <?= $canStartGame ? '' : 'disabled' ?>>
 
                             <img class="app-icon"
-                                src="../assets/lucide/play.svg"
+                                src="<?= $basePath ?>assets/lucide/play.svg"
                                 alt="">
 
                             Aloita
 
                         </button>
 
+                        <?php if (!$canStartGame): ?>
+                            <p class="players__start-hint">Lisää vähintään yksi pelaaja kumpaankin joukkueeseen.</p>
+                        <?php endif; ?>
+
                     </form>
 
                 <?php elseif ($peliStatus === 1): ?>
 
-                    <a href="pelitila.php" class="players__start">
+                    <a href="<?= $basePath ?>index.php?page=pelitila" class="players__start">
 
                         <img class="app-icon"
-                            src="../assets/lucide/play.svg"
+                            src="<?= $basePath ?>assets/lucide/play.svg"
                             alt="">
 
                         Jatka peliä
@@ -242,7 +251,10 @@ require __DIR__ . '/../functions/pelaajat.php';
 
                 <?php else: ?>
 
-                    <p>Päivän peli on päättynyt.</p>
+                    <section class="players__finished" aria-labelledby="finished-game-title">
+                        <h2 id="finished-game-title">Päivän peli on päättynyt</h2>
+                        <a href="<?= $basePath ?>index.php?page=pelitila" class="players__start">Takaisin pelitilaan</a>
+                    </section>
 
                 <?php endif; ?>
 
