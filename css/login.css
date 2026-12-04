@@ -15,7 +15,7 @@ body {
     color: #20243a;
 }
 
-.Sivupalkki {
+.sidebar {
     width: 175px;
     flex: 0 0 175px;
     min-height: 100vh;
@@ -27,7 +27,7 @@ body {
     padding: 30px 24px 0;
 }
 
-.Sivupalkki span {
+.sidebar span {
     margin: 0;
     width: 127px;
     height: 65px;
