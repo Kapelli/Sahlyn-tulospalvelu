@@ -1,17 +1,20 @@
 <?php
-// Strict_mode 1 tarkoittaa, että istuntoa ei voi aloittaa uudelleen, jos istunnon tunnus on jo olemassa. Tämä estää istunnon kaappaamisen hyökkäyksiltä.
-// Use_only_cookies 1 tarkoittaa, että istuntoa ei voi aloittaa URL-parametrien kautta, vaan vaatii aina evästeen. Tämä myös estää istunnon kaappaamisen hyökkäyksiltä.
+// Strict_mode estää palvelinta hyväksymästä käyttäjän. lähettämää alustamatonta istuntotunnusta.
+// Tämä vähentää session fixation -hyökkäysten riskiä.
+// Use_only_cookies tarkoittaa, että istuntotunnus välitetään ainoastaan evästeen kautta eikä URL-parametrina.
 ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
 ini_set('session.cookie_httponly', '1');
 ini_set('session.cookie_samesite', 'Lax');
+ini_set('session.use_trans_sid', '0');
 
-// Alla olevan koodin parametrit määrittävät istunnon evästeen asetukset, kuten eliniän, polun, turvallisuuden ja HTTP-only-ominaisuuden.
-// lifetime = 0 tarkoittaa, että istunto päättyy, kun selain suljetaan.
+// lifetime = 0 tarkoittaa, että istunto on evästekohtainen.
 // path = '/' tarkoittaa, että eväste on käytettävissä koko verkkosivustolla.
 // secure = true tarkoittaa, että eväste lähetetään vain HTTPS-yhteyden kautta.
-// httponly = true tarkoittaa, että eväste on käytettävissä vain palvelinpuolella, eikä sitä voi käyttää JavaScriptin kautta.
-// samesite = 'Lax' tarkoittaa, että eväste lähetetään vain, kun käyttäjä navigoi sivustolle suoraan, mutta ei kolmannen osapuolen linkkien kautta.
+// httponly = true estää JavaScriptiä lukemasta istunnon evästettä document.cookie-rajapinnan kautta.
+// samesite = 'Lax' rajoittaa evästeen lähettämistä sivustojen välisissä pyynnöissä, mutta sallii sen 
+// yleensä tavallisen linkin kautta sivustolle siirryttäessä.
+// Tämä vähentää CSRF-hyökkäysten riskiä.
 
 session_set_cookie_params([
     'lifetime' => 0,
@@ -20,6 +23,19 @@ session_set_cookie_params([
     'httponly' => true,
     'samesite' => 'Lax',
 ]);
+
+// Määrittää HTTP-tietoturvaotsakkeet. CSP rajoittaa, mitä resursseja sivusto voi ladata.
+// X-content-type options estää selainta arvaamasta sisältötyyppiä, mikä vähentää XSS-hyökkäysten riskiä.
+// X-frame-options estää sivuston upottamisen iframeen.
+// Referrer-policy määrittää, milloin selaimen tulee lähettää referer-otsake. Strict-origin-when-cross-origin tarkoittaa, että referer lähetetään vain, kun siirrytään samalle alkuperälle, mutta ei lähetetä, kun siirrytään eri alkuperälle.
+// Permissions-policy rajoittaa, mitä selaimen ominaisuuksia sivusto voi käyttää, kuten kameraa, mikrofonia ja sijaintia.
+if (!headers_sent()) {
+    header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'");
+    header("X-Content-Type-Options: nosniff");
+    header("X-Frame-Options: DENY");
+    header("Referrer-Policy: strict-origin-when-cross-origin");
+    header("Permissions-Policy: camera=(), microphone=(), geolocation=()");
+}
 
 // Aloittaa istunnon
 session_start();
