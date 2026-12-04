@@ -45,24 +45,85 @@ if (!isset($_GET['id'])) {
     exit;
 }
 
-// Haetaan pelin nykyinen erä. Jos erää ei ole vielä, luodaan ensimmäinen.
-$eraResult = mysqli_query($mysqli, "SELECT id, eran_numero FROM erat WHERE peli_id = $peliId ORDER BY eran_numero DESC LIMIT 1");
-$era = mysqli_fetch_assoc($eraResult);
+// Haetaan pelin erät. Jos erää ei ole vielä, luodaan ensimmäinen.
+$eras = [];
+$eraResult = mysqli_query($mysqli, "SELECT id, eran_numero FROM erat WHERE peli_id = $peliId ORDER BY eran_numero");
+while ($row = mysqli_fetch_assoc($eraResult)) {
+    $eras[] = $row;
+}
 
-if (!$era) {
+if (empty($eras)) {
     $eraNumero = 1;
     $eraStmt = mysqli_prepare($mysqli, "INSERT INTO erat (eran_numero, peli_id) VALUES (?, ?)");
     mysqli_stmt_bind_param($eraStmt, 'ii', $eraNumero, $peliId);
     mysqli_stmt_execute($eraStmt);
 
-    $era = [
+    $eras[] = [
         'id' => mysqli_insert_id($mysqli),
         'eran_numero' => $eraNumero,
     ];
 }
 
+$latestEra = $eras[count($eras) - 1];
+$latestEraNumero = (int) $latestEra['eran_numero'];
+$eraNumero = isset($_GET['era'])
+    ? filter_var($_GET['era'], FILTER_VALIDATE_INT)
+    : $latestEraNumero;
+
+if ($eraNumero === false || $eraNumero < 1) {
+    http_response_code(400);
+    exit('Virheellinen erän numero.');
+}
+
+$era = null;
+foreach ($eras as $availableEra) {
+    if ((int) $availableEra['eran_numero'] === $eraNumero) {
+        $era = $availableEra;
+        break;
+    }
+}
+
+if (!$era) {
+    http_response_code(404);
+    exit('Erää ei löytynyt tästä pelistä.');
+}
+
 $eraId = (int) $era['id'];
 $eraNumero = (int) $era['eran_numero'];
+$selectedEraUrl = $pelitilaUrl . '&era=' . $eraNumero;
+
+// Haetaan erän voittomaalimäärä peliasetuksista.
+$settingsResult = mysqli_query($mysqli, "SELECT voittomaalit FROM peliasetukset WHERE id = 1");
+$gameSettings = mysqli_fetch_assoc($settingsResult);
+$winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
+
+if ($winningGoals < 1) {
+    http_response_code(500);
+    exit('Erän voittomaalimäärää ei ole määritetty asetuksissa.');
+}
+
+// Lasketaan valitun erän pisteet ja voittaja ennen muutosten käsittelyä.
+$teamScores = [1 => 0, 2 => 0];
+$scoreResult = mysqli_query(
+    $mysqli,
+    "SELECT peli_tiimi.tiimit_id, COUNT(*) AS maalit
+    FROM maalit
+    JOIN peli_tiimi ON peli_tiimi.id = maalit.peli_tiimi_id
+    WHERE peli_tiimi.peli_id = $peliId AND maalit.erat_id = $eraId
+    GROUP BY peli_tiimi.tiimit_id"
+);
+while ($score = mysqli_fetch_assoc($scoreResult)) {
+    $teamScores[(int) $score['tiimit_id']] = (int) $score['maalit'];
+}
+
+$roundWinner = null;
+if ($teamScores[1] >= $winningGoals || $teamScores[2] >= $winningGoals) {
+    if ($teamScores[1] > $teamScores[2]) {
+        $roundWinner = 1;
+    } elseif ($teamScores[2] > $teamScores[1]) {
+        $roundWinner = 2;
+    }
+}
 
 // Käsitellään maalipainikkeiden lähettämät lomakkeet.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -94,30 +155,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($action === 'add_goal') {
-            // Tallennetaan yksi maali nykyiseen erään.
+            if ($roundWinner !== null) {
+                http_response_code(400);
+                exit('Erä on päättynyt. Siirry seuraavaan erään ennen uusien maalien lisäämistä.');
+            }
+
+            // Tallennetaan yksi maali valittuun erään.
             $goalStmt = mysqli_prepare($mysqli, "INSERT INTO maalit (peli_tiimi_id, erat_id) VALUES (?, ?)");
             mysqli_stmt_bind_param($goalStmt, 'ii', $peliTiimiId, $eraId);
             mysqli_stmt_execute($goalStmt);
-
-            // Kun joukkue tekee viidennen maalin, luodaan seuraava erä.
-            $teamId = (int) $membership['tiimit_id'];
-            $teamGoalsResult = mysqli_query(
-                $mysqli,
-                "SELECT COUNT(*) AS maalit
-                FROM maalit
-                JOIN peli_tiimi ON peli_tiimi.id = maalit.peli_tiimi_id
-                WHERE peli_tiimi.peli_id = $peliId
-                    AND peli_tiimi.tiimit_id = $teamId
-                    AND maalit.erat_id = $eraId"
-            );
-            $teamGoals = (int) mysqli_fetch_assoc($teamGoalsResult)['maalit'];
-
-            if ($teamGoals >= 5) {
-                $nextEraNumber = $eraNumero + 1;
-                $nextEraStmt = mysqli_prepare($mysqli, "INSERT INTO erat (eran_numero, peli_id) VALUES (?, ?)");
-                mysqli_stmt_bind_param($nextEraStmt, 'ii', $nextEraNumber, $peliId);
-                mysqli_stmt_execute($nextEraStmt);
-            }
         } else {
             // Poistetaan pelaajan viimeisin maali tästä erästä, jos sellainen on.
             $lastGoalResult = mysqli_query(
@@ -136,7 +182,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     } elseif ($action === 'reset_team') {
-        // Tyhjennetään valitun joukkueen maalit vain käynnissä olevasta erästä.
+        // Tyhjennetään valitun joukkueen maalit valitusta erästä.
         $teamId = filter_var($_POST['team_id'] ?? null, FILTER_VALIDATE_INT);
 
         if (!in_array($teamId, [1, 2], true)) {
@@ -152,6 +198,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
         mysqli_stmt_bind_param($resetStmt, 'iii', $peliId, $teamId, $eraId);
         mysqli_stmt_execute($resetStmt);
+    } elseif ($action === 'next_round') {
+        if ($eraNumero !== $latestEraNumero || $roundWinner === null) {
+            http_response_code(400);
+            exit('Seuraavaa erää ei voi aloittaa ennen nykyisen erän päättymistä.');
+        }
+
+        $nextEraNumber = $latestEraNumero + 1;
+        $nextEraStmt = mysqli_prepare(
+            $mysqli,
+            "INSERT INTO erat (eran_numero, peli_id)
+            VALUES (?, ?)
+            ON DUPLICATE KEY UPDATE id = id"
+        );
+        mysqli_stmt_bind_param($nextEraStmt, 'ii', $nextEraNumber, $peliId);
+        mysqli_stmt_execute($nextEraStmt);
     } elseif ($action === 'finish_game') {
         // Merkitään peli päättyneeksi; maalit on tallennettu tietokantaan painallusten yhteydessä.
         $finishStmt = mysqli_prepare($mysqli, "UPDATE peli SET status = 3 WHERE id = ?");
@@ -166,22 +227,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Estetään saman toiminnon lähettäminen uudelleen sivun päivityksessä.
-    header('Location: ' . $pelitilaUrl);
+    header('Location: ' . ($action === 'next_round' ? $pelitilaUrl : $selectedEraUrl));
     exit;
-}
-
-// Haetaan molempien joukkueiden nykyisen erän maalit pistetaulua varten.
-$teamScores = [1 => 0, 2 => 0];
-$scoreResult = mysqli_query(
-    $mysqli,
-    "SELECT peli_tiimi.tiimit_id, COUNT(*) AS maalit
-    FROM maalit
-    JOIN peli_tiimi ON peli_tiimi.id = maalit.peli_tiimi_id
-    WHERE peli_tiimi.peli_id = $peliId AND maalit.erat_id = $eraId
-    GROUP BY peli_tiimi.tiimit_id"
-);
-while ($score = mysqli_fetch_assoc($scoreResult)) {
-    $teamScores[(int) $score['tiimit_id']] = (int) $score['maalit'];
 }
 
 // Haetaan pelaajien kokonaismaalit ja nykyisen erän maalit.
@@ -218,7 +265,30 @@ $mustat = mysqli_query($mysqli, sprintf($sqlPlayers, 2));
         <!-- Pelin eränumero ja joukkueiden yhteispisteet. -->
         <div class="pelitaulu">
             <div class="eranumero">
-                <p>ERÄ <?= $eraNumero ?></p>
+                <nav class="eraNav" aria-label="Valitse erä">
+                    <?php foreach ($eras as $availableEra) { ?>
+                        <?php $availableEraNumber = (int) $availableEra['eran_numero']; ?>
+                        <a
+                            class="eraNappi <?= $eraNumero === $availableEraNumber ? 'eraNappi--active' : '' ?>"
+                            href="<?= htmlspecialchars($pelitilaUrl . '&era=' . $availableEraNumber, ENT_QUOTES, 'UTF-8') ?>"
+                            <?= $eraNumero === $availableEraNumber ? 'aria-current="page"' : '' ?>>
+                            Erä <?= $availableEraNumber ?>
+                        </a>
+                    <?php } ?>
+                    <?php if ($roundWinner !== null && !$peliPaattynyt && $eraNumero === $latestEraNumero) { ?>
+                        <form method="post" class="eraNextForm" action="<?= htmlspecialchars($selectedEraUrl, ENT_QUOTES, 'UTF-8') ?>">
+                            <button type="submit" name="action" value="next_round" class="seuraavaEraNappi">
+                                Seuraava erä
+                            </button>
+                        </form>
+                    <?php } ?>
+                </nav>
+
+                <?php if ($roundWinner !== null) { ?>
+                    <div class="eranVoittaja <?= $roundWinner === 1 ? 'eranVoittaja--punaiset' : 'eranVoittaja--mustat' ?>" role="status">
+                        <span><?= $roundWinner === 1 ? 'Punaiset' : 'Mustat' ?> voittivat erän <?= $eraNumero ?></span>
+                    </div>
+                <?php } ?>
             </div>
 
             <div class="pistetaulu">
@@ -244,35 +314,37 @@ $mustat = mysqli_query($mysqli, sprintf($sqlPlayers, 2));
                     </form>
                 </div>
 
-                <!-- Pelaajalistan sarakeotsikot. -->
-                <div class="PunainenPelaajaPisteet">
-                    <p>PELAAJA</p>
-                    <p>Maalit</p>
-                </div>
-
-                <!-- Luetaan punaiset pelaajat tietokantakyselyn tuloksista. -->
-                <?php while ($row = mysqli_fetch_assoc($punaiset)) { ?>
-                    <div class="PunainenPelaaja">
-                        <!-- Näytetään pelaajan tiedot turvallisesti HTML-tekstinä. -->
-                        <p class="PelaajaNumero"><?php echo htmlspecialchars((string) $row['id'], ENT_QUOTES, 'UTF-8'); ?>
-                        </p>
-                        <p class="PelaajaTeksti"><?php echo htmlspecialchars($row['nimi'], ENT_QUOTES, 'UTF-8'); ?></p>
-
-                        <!-- Pelaajan maalit sekä miinus- ja pluspainikkeet. -->
-                        <p class="PelaajanPisteet" data-round-goals="<?= (int) $row['eranmaalit'] ?>"><?= (int) $row['kokonaismaalit'] ?></p>
-                        <form method="post" class="MaalinForm">
-                            <input type="hidden" name="peli_tiimi_id" value="<?= (int) $row['peli_tiimi_id'] ?>">
-                            <button class="MaalinButton" type="submit" name="action" value="remove_goal"
-                                <?= $peliPaattynyt ? 'disabled' : '' ?>>
-                                <p>-1</p>
-                            </button>
-                            <button class="MaalinButton" type="submit" name="action" value="add_goal"
-                                <?= $peliPaattynyt ? 'disabled' : '' ?>>
-                                <p>+1</p>
-                            </button>
-                        </form>
+                <div class="PelaajaLista">
+                    <!-- Pelaajalistan sarakeotsikot. -->
+                    <div class="PunainenPelaajaPisteet">
+                        <p>PELAAJA</p>
+                        <p>Maalit</p>
                     </div>
-                <?php } ?>
+
+                    <!-- Luetaan punaiset pelaajat tietokantakyselyn tuloksista. -->
+                    <?php while ($row = mysqli_fetch_assoc($punaiset)) { ?>
+                        <div class="PunainenPelaaja">
+                            <!-- Näytetään pelaajan tiedot turvallisesti HTML-tekstinä. -->
+                            <p class="PelaajaNumero"><?php echo htmlspecialchars((string) $row['id'], ENT_QUOTES, 'UTF-8'); ?>
+                            </p>
+                            <p class="PelaajaTeksti"><?php echo htmlspecialchars($row['nimi'], ENT_QUOTES, 'UTF-8'); ?></p>
+
+                            <!-- Pelaajan maalit sekä miinus- ja pluspainikkeet. -->
+                            <p class="PelaajanPisteet" data-round-goals="<?= (int) $row['eranmaalit'] ?>"><?= (int) $row['kokonaismaalit'] ?></p>
+                            <form method="post" class="MaalinForm">
+                                <input type="hidden" name="peli_tiimi_id" value="<?= (int) $row['peli_tiimi_id'] ?>">
+                                <button class="MaalinButton" type="submit" name="action" value="remove_goal"
+                                    <?= $peliPaattynyt ? 'disabled' : '' ?>>
+                                    <p>-1</p>
+                                </button>
+                                <button class="MaalinButton" type="submit" name="action" value="add_goal"
+                                    <?= $peliPaattynyt || $roundWinner !== null ? 'disabled' : '' ?>>
+                                    <p>+1</p>
+                                </button>
+                            </form>
+                        </div>
+                    <?php } ?>
+                </div>
             </div>
 
             <div class="MustaJoukkue">
@@ -287,35 +359,37 @@ $mustat = mysqli_query($mysqli, sprintf($sqlPlayers, 2));
                     </form>
                 </div>
 
-                <!-- Pelaajalistan sarakeotsikot. -->
-                <div class="MustaPelaajaPisteet">
-                    <p>PELAAJA</p>
-                    <p>Maalit</p>
-                </div>
-
-                <!-- Luetaan mustat pelaajat tietokantakyselyn tuloksista. -->
-                <?php while ($row = mysqli_fetch_assoc($mustat)) { ?>
-                    <div class="MustaPelaaja">
-                        <!-- Näytetään pelaajan tiedot turvallisesti HTML-tekstinä. -->
-                        <p class="PelaajaNumero"><?php echo htmlspecialchars((string) $row['id'], ENT_QUOTES, 'UTF-8'); ?>
-                        </p>
-                        <p class="PelaajaTeksti"><?php echo htmlspecialchars($row['nimi'], ENT_QUOTES, 'UTF-8'); ?></p>
-
-                        <!-- Pelaajan maalit sekä miinus- ja pluspainikkeet. -->
-                        <p class="PelaajanPisteet" data-round-goals="<?= (int) $row['eranmaalit'] ?>"><?= (int) $row['kokonaismaalit'] ?></p>
-                        <form method="post" class="MaalinForm">
-                            <input type="hidden" name="peli_tiimi_id" value="<?= (int) $row['peli_tiimi_id'] ?>">
-                            <button class="MaalinButton" type="submit" name="action" value="remove_goal"
-                                <?= $peliPaattynyt ? 'disabled' : '' ?>>
-                                <p>-1</p>
-                            </button>
-                            <button class="MaalinButton" type="submit" name="action" value="add_goal"
-                                <?= $peliPaattynyt ? 'disabled' : '' ?>>
-                                <p>+1</p>
-                            </button>
-                        </form>
+                <div class="PelaajaLista">
+                    <!-- Pelaajalistan sarakeotsikot. -->
+                    <div class="MustaPelaajaPisteet">
+                        <p>PELAAJA</p>
+                        <p>Maalit</p>
                     </div>
-                <?php } ?>
+
+                    <!-- Luetaan mustat pelaajat tietokantakyselyn tuloksista. -->
+                    <?php while ($row = mysqli_fetch_assoc($mustat)) { ?>
+                        <div class="MustaPelaaja">
+                            <!-- Näytetään pelaajan tiedot turvallisesti HTML-tekstinä. -->
+                            <p class="PelaajaNumero"><?php echo htmlspecialchars((string) $row['id'], ENT_QUOTES, 'UTF-8'); ?>
+                            </p>
+                            <p class="PelaajaTeksti"><?php echo htmlspecialchars($row['nimi'], ENT_QUOTES, 'UTF-8'); ?></p>
+
+                            <!-- Pelaajan maalit sekä miinus- ja pluspainikkeet. -->
+                            <p class="PelaajanPisteet" data-round-goals="<?= (int) $row['eranmaalit'] ?>"><?= (int) $row['kokonaismaalit'] ?></p>
+                            <form method="post" class="MaalinForm">
+                                <input type="hidden" name="peli_tiimi_id" value="<?= (int) $row['peli_tiimi_id'] ?>">
+                                <button class="MaalinButton" type="submit" name="action" value="remove_goal"
+                                    <?= $peliPaattynyt ? 'disabled' : '' ?>>
+                                    <p>-1</p>
+                                </button>
+                                <button class="MaalinButton" type="submit" name="action" value="add_goal"
+                                    <?= $peliPaattynyt || $roundWinner !== null ? 'disabled' : '' ?>>
+                                    <p>+1</p>
+                                </button>
+                            </form>
+                        </div>
+                    <?php } ?>
+                </div>
             </div>
         </div>
 

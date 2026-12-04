@@ -238,10 +238,11 @@ function startGame(mysqli $db): void
         );
     }
 
-    // Luo ensimmäinen erä
+    // Pelitilan avaaminen on voinut luoda ensimmäisen erän jo aiemmin.
     $stmt = $db->prepare(
         'INSERT INTO erat (eran_numero, peli_id)
-         VALUES (1, ?)'
+         VALUES (1, ?)
+         ON DUPLICATE KEY UPDATE id = id'
     );
 
     $stmt->bind_param('i', $peliId);
