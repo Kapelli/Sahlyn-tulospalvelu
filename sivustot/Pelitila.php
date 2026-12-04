@@ -21,6 +21,7 @@ if (isset($_GET['id'])) {
     $peli = mysqli_fetch_assoc($peliResult);
 }
 
+// Jos peliä ei löydy annetaan virheilmoitus
 if (!$peli) {
     http_response_code(404);
     exit('Peliä ei löytynyt tietokannasta.');
