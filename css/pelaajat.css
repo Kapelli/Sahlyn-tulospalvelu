@@ -315,6 +315,30 @@
     opacity: 0.5;
 }
 
+/* Päättyneen pelin ilmoitus */
+
+.players__finished {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: clamp(20px, 4vw, 32px);
+    border-radius: 12px;
+    background: #252a33;
+    color: white;
+    text-align: center;
+}
+
+.players__finished h2 {
+    margin: 0;
+    font-size: clamp(18px, 2vw, 22px);
+}
+
+.players__finished .players__start {
+    padding-inline: 20px;
+}
+
 /* Virheilmoitus */
 
 .players__error {

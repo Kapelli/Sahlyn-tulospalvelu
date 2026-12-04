@@ -14,7 +14,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
 
     <link rel="stylesheet" href="../css/header.css">
     <link rel="stylesheet" href="../css/page-layout.css">
-    <link rel="stylesheet" href="../css/pelaajat.css">
+    <link rel="stylesheet" href="<?= $basePath ?>css/pelaajat.css">
     <link rel="stylesheet" href="../css/asetukset.css">
 
     <script src="../js/asetukset.js" defer></script>
@@ -243,7 +243,10 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
 
                 <?php else: ?>
 
-                    <p>Päivän peli on päättynyt.</p>
+                    <section class="players__finished" aria-labelledby="finished-game-title">
+                        <h2 id="finished-game-title">Päivän peli on päättynyt</h2>
+                        <a href="<?= $basePath ?>index.php?page=pelitila" class="players__start">Takaisin pelitilaan</a>
+                    </section>
 
                 <?php endif; ?>
 
