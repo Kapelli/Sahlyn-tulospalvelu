@@ -12,16 +12,17 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
 
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></title>
 
-    <link rel="stylesheet" href="../css/header.css">
-    <link rel="stylesheet" href="../css/page-layout.css">
+    <link rel="stylesheet" href="<?= $basePath ?>css/header.css">
+    <link rel="stylesheet" href="<?= $basePath ?>css/page-layout.css">
     <link rel="stylesheet" href="<?= $basePath ?>css/pelaajat.css">
-    <link rel="stylesheet" href="../css/asetukset.css">
+    <link rel="stylesheet" href="<?= $basePath ?>css/asetukset.css">
 
-    <script src="../js/asetukset.js" defer></script>
+    <script src="<?= $basePath ?>js/asetukset.js" defer></script>
 </head>
 <body>
     <div class="app-shell players-shell">
 
+        <?php $navbarBasePath = $basePath; ?>
         <?php include __DIR__ . '/../components/navbar.php'; ?>
         <?php include __DIR__ . '/../components/header.php'; ?>
 
@@ -72,7 +73,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
                                 <h2 id="team-<?= $teamId ?>">
 
                                     <img class="app-icon"
-                                        src="../assets/lucide/shirt.svg"
+                                        src="<?= $basePath ?>assets/lucide/shirt.svg"
                                         alt="">
 
                                     <?= htmlspecialchars($team['nimi']) ?>
@@ -87,7 +88,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
                                         data-settings-open="add-player-<?= $teamId ?>">
 
                                         <img class="app-icon"
-                                            src="../assets/lucide/user-plus.svg"
+                                            src="<?= $basePath ?>assets/lucide/user-plus.svg"
                                             alt="">
 
                                         Lisää pelaaja
@@ -223,7 +224,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
                             <?= $canStartGame ? '' : 'disabled' ?>>
 
                             <img class="app-icon"
-                                src="../assets/lucide/play.svg"
+                                src="<?= $basePath ?>assets/lucide/play.svg"
                                 alt="">
 
                             Aloita
@@ -241,7 +242,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
                     <a href="<?= $basePath ?>index.php?page=pelitila" class="players__start">
 
                         <img class="app-icon"
-                            src="../assets/lucide/play.svg"
+                            src="<?= $basePath ?>assets/lucide/play.svg"
                             alt="">
 
                         Jatka peliä

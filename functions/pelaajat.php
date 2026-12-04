@@ -275,12 +275,17 @@ function startGame(mysqli $db): void
 
     // Luo ensimmäinen erä
     $stmt = $db->prepare(
-        'INSERT INTO erat (eran_numero, peli_id)
-         VALUES (1, ?)'
-    );
+    'INSERT INTO erat (eran_numero, peli_id)
+     SELECT 1, ?
+     WHERE NOT EXISTS (
+         SELECT 1 FROM erat
+         WHERE peli_id = ? AND eran_numero = 1
+     )'
+);
 
-    $stmt->bind_param('i', $peliId);
-    $stmt->execute();
+        $stmt->bind_param('ii', $peliId, $peliId);
+        $stmt->execute();
+        $stmt->close();
 }
 
 // Käsittele POST-pyyntö

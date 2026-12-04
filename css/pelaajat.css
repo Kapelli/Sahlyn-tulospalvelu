@@ -4,6 +4,10 @@
     flex-direction: column;
 }
 
+.players-shell .site-header {
+    --header-brand-size-tablet: var(--header-title-size-tablet);
+}
+
 .players {
     flex: 1;
     padding: 20px 16px 24px;
@@ -415,11 +419,6 @@
 /* Suuri näyttö */
 
 @media (min-width: 1800px) {
-    .players-shell .site-header {
-        --header-title-size-tablet: clamp(34px, 2vw, 44px);
-        --header-brand-size-tablet: clamp(30px, 1.8vw, 40px);
-    }
-
     .players {
         display: flex;
         flex-direction: column;
