@@ -2,6 +2,7 @@
 // Strict_mode estää palvelinta hyväksymästä käyttäjän. lähettämää alustamatonta istuntotunnusta.
 // Tämä vähentää session fixation -hyökkäysten riskiä.
 // Use_only_cookies tarkoittaa, että istuntotunnus välitetään ainoastaan evästeen kautta eikä URL-parametrina.
+// Trans_sid estää istuntotunnuksen lisäämisen URL-parametrina, mikä vähentää session fixation -hyökkäysten riskiä.
 ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
 ini_set('session.cookie_httponly', '1');
