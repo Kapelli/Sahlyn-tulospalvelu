@@ -2,15 +2,19 @@
 $pageTitle = 'Asetukset';
 require __DIR__ . '/../functions/asetukset.php';
 $dayNames = [1 => 'Maanantai', 'Tiistai', 'Keskiviikko', 'Torstai', 'Perjantai', 'Lauantai', 'Sunnuntai'];
+// Hae pelipäivien asetukset tietokannasta
 $selectedDayNumbers = explode(',', $gameSettings['pelipaivat_lista'] ?? '');
 $selectedDays = [];
 
+// Käy läpi pelipäivien numerot ja lisää vastaavat nimet taulukkoon
 foreach ($dayNames as $index => $day) {
     if (in_array((string) $index, $selectedDayNumbers, true)) {
         $selectedDays[] = $day;
     }
 }
+// Määritellään käyttäjäroolit
 $roles = ['Pääkäyttäjä','Peruskäyttäjä'];
+// Määritellään erän voittomaalimäärä
 $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
 ?>
 <!doctype html>
@@ -50,6 +54,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                         </button>
                         <small>Maaleja yhden erän voittamiseen.</small>
                     </div>
+                    <!-- pelipäivät -->
                     <div>
                         <div class="settings__row">
                             <p class="settings__label">Pelipäivät</p>
@@ -74,6 +79,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                             <span class="settings__desktop-role">Rooli</span>
                             <span>Toiminnot</span>
                         </div>
+                        <!-- käyttäjälistaus -->
                         <?php foreach ($settingsAccounts as $account): ?>
                             <div class="settings__list-row">
                                 <div class="settings__account-identity"><strong><?= htmlspecialchars($roles[(int) $account['rooli']] ?? 'Tuntematon rooli', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></strong>
@@ -97,6 +103,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                         Lisää pelaaja
                     </button>
                 </div>
+                <!-- pelaajien lista -->
                 <div class="settings__card settings__list">
                     <?php if (!$settingsPlayers): ?>
                         <p class="settings__empty">Ei pelaajia.</p>
