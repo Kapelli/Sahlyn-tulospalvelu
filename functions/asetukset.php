@@ -87,9 +87,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         http_response_code(403);
         exit('Toiminto ei ole sallittu.');
     }
+    unset($_SESSION['asetukset_notice_success']);
     try {
         saveSettings($settingsDb, $_POST);
         $_SESSION['asetukset_notice'] = 'Muutokset tallennettu.';
+        $_SESSION['asetukset_notice_success'] = true;
     } catch (DomainException $error) {
         $_SESSION['asetukset_notice'] = $error->getMessage();
     } catch (mysqli_sql_exception $error) {
@@ -103,7 +105,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
 // haetaan asetukset tietokannasta, jotta voidaan näyttää ne lomakkeessa
 $settingsNotice = $_SESSION['asetukset_notice'] ?? '';
-unset($_SESSION['asetukset_notice']);
+$settingsNoticeSuccess = $_SESSION['asetukset_notice_success'] ?? false;
+unset($_SESSION['asetukset_notice'], $_SESSION['asetukset_notice_success']);
 try {
     $gameSettings = $settingsDb->query('SELECT voittomaalit, pelipaivat_lista FROM peliasetukset WHERE id = 1')->fetch_assoc();
 } catch (mysqli_sql_exception $error) {

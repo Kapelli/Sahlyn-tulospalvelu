@@ -153,6 +153,12 @@
     background: white;
 }
 
+.settings__notice--success {
+    border-color: #86bb96;
+    background: #eaf7ed;
+    color: #17613a;
+}
+
 /* Dialogien kehys ja tausta */
 .settings__dialog {
     width: 440px;
