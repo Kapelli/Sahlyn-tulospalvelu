@@ -1,6 +1,10 @@
 
 /* Table Layout */
 
+html {
+    scrollbar-gutter: stable;
+}
+
 .app-shell {
     --navbar-mobile-height: calc(72px + env(safe-area-inset-bottom, 0px));
 
