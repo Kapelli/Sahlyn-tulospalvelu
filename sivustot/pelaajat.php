@@ -2,6 +2,7 @@
 <?php
 $pageTitle = 'Pelaajat';
 require __DIR__ . '/../functions/pelaajat.php';
+$basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
 ?>
 <!doctype html>
 <html lang="fi">
@@ -77,7 +78,7 @@ require __DIR__ . '/../functions/pelaajat.php';
                                 </h2>
 
                                 <!-- Lisää pelaaja -painike -->
-                                <?php if ($peliStatus === 0): ?>
+                                <?php if ($canEditLineup): ?>
 
                                     <button type="button"
                                         class="players__add"
@@ -113,7 +114,7 @@ require __DIR__ . '/../functions/pelaajat.php';
                                         </span>
 
                                         <!-- Poista pelaaja -->
-                                        <?php if ($peliStatus === 0): ?>
+                                        <?php if ($canEditLineup): ?>
 
                                             <form method="post">
 
@@ -145,7 +146,7 @@ require __DIR__ . '/../functions/pelaajat.php';
                             <?php endif; ?>
 
                             <!-- Lisää pelaaja -dialogi -->
-                            <?php if ($peliStatus === 0): ?>
+                            <?php if ($canEditLineup): ?>
 
                                 <?php ob_start(); ?>
 
@@ -230,7 +231,7 @@ require __DIR__ . '/../functions/pelaajat.php';
 
                 <?php elseif ($peliStatus === 1): ?>
 
-                    <a href="pelitila.php" class="players__start">
+                    <a href="<?= $basePath ?>index.php?page=pelitila" class="players__start">
 
                         <img class="app-icon"
                             src="../assets/lucide/play.svg"
