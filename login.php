@@ -44,19 +44,37 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <link rel="stylesheet" href="css/login.css">
 </head>
 <body>
-    <main>
-        <h1>Sählykerhon tulospalvelu</h1>
-        <p class="kuvaus">Kirjoita salasana jatkaaksesi.</p>
-        <form method="post" action="login.php">
-            <label for="password">Salasana</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
-            <button type="submit">Kirjaudu sisään</button>
-            <?php if ($error !== ""): ?>
-                <p class="warning" role="alert">
-                    <?php echo htmlspecialchars($error, ENT_QUOTES, "UTF-8"); ?>
-                </p>
-            <?php endif; ?>
-        </form>
+    <aside class="Sivupalkki" aria-label="Sivupalkki">
+        <span>SALIBANDY</span>
+    </aside>
+
+    <main class="login-area">
+        <section class="login-card" aria-labelledby="login-title">
+            <h1 class="banner">
+                <span>SALIBANDY</span>
+            </h1>
+
+            <h2 id="login-title">Kirjaudu sisään</h2>
+
+            <form method="post" action="login.php">
+                <label class="sr-only" for="user-type">Käyttäjätyyppi</label>
+                <select id="user-type" name="rooli" aria-label="Käyttäjätyyppi">
+                    <option value="pelaaja">Peruskäyttäjä</option>
+                    <option value="admin">Ylläpitäjä</option>
+                </select>
+
+                <label class="sr-only" for="password">Salasana</label>
+                <input id="password" name="password" type="password" placeholder="Salasana" autocomplete="current-password" required autofocus>
+
+                <button type="submit">Kirjaudu sisään</button>
+
+                <?php if ($error !== ""): ?>
+                    <p class="warning" role="alert">
+                        <?php echo htmlspecialchars($error, ENT_QUOTES, "UTF-8"); ?>
+                    </p>
+                <?php endif; ?>
+            </form>
+        </section>
     </main>
 </body>
 </html>
