@@ -49,7 +49,7 @@ if ($frontController) {
     $tilastotUrl = $_SERVER['SCRIPT_NAME'] . '?page=tilastot&id=' . $peliId;
 } else {
     $pelitilaUrl = 'Pelitila.php?id=' . $peliId;
-    $tilastotUrl = '../index.php?page=tilastot&id=' . $peliId;
+    $tilastotUrl = 'Tilastot.php';
 }
 
 // Lisätään pelin ID osoitteeseen, jos sitä ei vielä ole.
