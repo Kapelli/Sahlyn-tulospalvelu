@@ -88,12 +88,3 @@ body {
     font-weight: 700;
     fill: #fff;
 }
-
-#NavOtsikko2 {
-    text-anchor: middle;
-    font-family:"Segoe UI", sans-serif;
-    font-size: 24px; 
-    font-weight: 700;
-    fill: #fff; 
-    letter-spacing: 1;
-}
