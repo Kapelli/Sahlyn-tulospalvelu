@@ -176,7 +176,7 @@ body {
 /* ===== Sisältöalue ===== */
 .tilastot-sisalto {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.25fr) minmax(0, 1fr);
     gap: clamp(20px, 3vw, 40px);
     width: 90%;
     margin: 30px auto;
@@ -320,6 +320,17 @@ body {
 .pelaajat {
     width: 100%;
     border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.pelaajat th:first-child,
+.pelaajat td:first-child {
+    width: 75%;
+}
+
+.pelaajat th:last-child,
+.pelaajat td:last-child {
+    width: 25%;
 }
 
 .pelaajat th {
@@ -346,10 +357,17 @@ body {
     width: 36px;
     color: var(--red);
     font-weight: 700;
+    vertical-align: middle;
 }
 
 .pelaajat .nimi {
+    display: inline-block;
+    width: calc(100% - 44px);
+    overflow: hidden;
     font-weight: 700;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    white-space: nowrap;
 }
 
 .pelaajat .maalit {
