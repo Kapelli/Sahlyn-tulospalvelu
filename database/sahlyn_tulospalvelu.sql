@@ -1,5 +1,6 @@
 -- MySQL 8.4 / phpMyAdmin
--- Luo rakenne erilliseen sahlyn_tulospalvelu_v3-tietokantaan. Ei poista vanhoja tietoja.
+-- Uuden sahlyn_tulospalvelu-tietokannan asennus. Ei DROP- tai DELETE-komentoja.
+-- Olemassa olevalle tietokannalle kayta paivitys_sahlyn_tulospalvelu.sql-tiedostoa.
 -- Nimeaminen: pienet kirjaimet, ei ääkkösiä.
 SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS `sahlyn_tulospalvelu` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -28,7 +29,8 @@ CREATE TABLE `tiimit` (
 CREATE TABLE `kaudet` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `kausi` INT NOT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_kaudet_kausi` (`kausi`)
 ) ENGINE=InnoDB;
 
 CREATE TABLE `peli` (
@@ -37,6 +39,7 @@ CREATE TABLE `peli` (
   `paivamaara` DATE NOT NULL,
   `status` TINYINT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_peli_paivamaara` (`paivamaara`),
   FOREIGN KEY (`kausi_id`) REFERENCES `kaudet` (`id`)
 ) ENGINE=InnoDB;
 
@@ -103,3 +106,27 @@ INSERT INTO pelaajatilastot (Kausi, Pelaaja, Maalit) VALUES
 -- Sovelluksen tulee tarkistaa, etta maalin pelaaja ja era kuuluvat samaan peliin.
 
 -- PHP-validointi: rooli 0 tai 1, status 0, 1 tai 2, eran_numero > 0.
+
+-- Peliasetukset
+CREATE TABLE IF NOT EXISTS `peliasetukset` (
+  `id` TINYINT UNSIGNED NOT NULL,
+  `voittomaalit` TINYINT UNSIGNED NOT NULL DEFAULT 5,
+  `pelipaivat_lista` VARCHAR(13) NOT NULL DEFAULT '2,4,5',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB;
+
+-- Oletustiedot: kiinteat tiimit ja peliasetukset.
+INSERT INTO `tiimit` (`id`, `nimi`)
+VALUES (1, 'Punaiset'), (2, 'Mustat');
+
+INSERT INTO `peliasetukset` (`id`) VALUES (1)
+ON DUPLICATE KEY UPDATE `id` = `id`;
+
+-- Kayttajat: ensimmainen tili luodaan sovelluksen tai erillisen asennuksen kautta.
+-- Pelaajat: lisataan asetuksissa.
+-- Kausi: yksi kalenterivuosi; PHP luo tarvittaessa.
+-- Peli: yksi peli paivassa; PHP luo ennen joukkueiden muodostamista (status 0).
+-- Peli_tiimi: luodaan pelaajia valittaessa.
+-- Erat: ensimmainen era luodaan pelia aloitettaessa (status 1), seuraavat pelitilassa.
+-- Maalit: luodaan pelitilassa. Paattyneen pelin status on 2.
+-- Ei testikayttajia, testipelaajia, kausia, peleja, eria tai maaleja.

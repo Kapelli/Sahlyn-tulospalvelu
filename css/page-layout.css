@@ -1,6 +1,10 @@
 
 /* Table Layout */
 
+html {
+    scrollbar-gutter: stable;
+}
+
 .app-shell {
     --navbar-mobile-height: calc(72px + env(safe-area-inset-bottom, 0px));
 
@@ -33,6 +37,21 @@
 
 .app-shell #NavLogout {
     margin-top: auto;
+}
+
+.app-icon {
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+}
+
+#navbar .app-icon,
+.settings .settings__primary .app-icon {
+    filter: invert(1);
+}
+
+#NavButtons .app-icon + span {
+    margin-inline-start: 4px;
 }
 
 /* Mobile Navigation */

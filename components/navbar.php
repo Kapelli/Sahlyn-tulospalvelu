@@ -1,4 +1,5 @@
-<link rel="stylesheet" href="../css/navbar.css">
+<?php $navbarBasePath ??= '../'; ?>
+<link rel="stylesheet" href="<?= $navbarBasePath ?>css/navbar.css">
 
 <?php
 $nykyinen = strtolower(basename($_SERVER['PHP_SELF']));
@@ -7,7 +8,11 @@ $nykyinen = strtolower(basename($_SERVER['PHP_SELF']));
 
 <div id="navbar">
 
-    <h1> SALIBANDY </h1>
+    <h1>
+      
+        <img class="app-icon" src="<?= $navbarBasePath ?>assets/sporticon/floor-ball.svg" alt="">
+        SALIBANDY
+    </h1>
 
         <div id="NavButtons">
             <a class="nav-nappi <?= $nykyinen === 'tilastot.php' ? 'aktiivinen' : '' ?>" data-href="../sivustot/Tilastot.php"><span> Tilastot </span></a><br>
@@ -17,7 +22,10 @@ $nykyinen = strtolower(basename($_SERVER['PHP_SELF']));
         </div>
 
     <div id="NavLogout">
-        <button id="Uloskirjautuminen">Kirjaudu ulos</button>
+        <button id="Uloskirjautuminen">
+            <img class="app-icon" src="<?= $navbarBasePath ?>assets/lucide/log-out.svg" alt="">
+            Kirjaudu ulos
+        </button>
     </div>
 </div>
 
@@ -25,6 +33,6 @@ $nykyinen = strtolower(basename($_SERVER['PHP_SELF']));
 
 
 
-<script src="../js/Navbar.js">
+<script src="<?= $navbarBasePath ?>js/Navbar.js">
 
 </script>
