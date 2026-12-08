@@ -1,21 +1,38 @@
 // TILASTOT SIVU
 
-const overlay = document.getElementById("kausiOverlay");
+  document.querySelectorAll('.popup').forEach(popup => {
+    const toggle = popup.querySelector('.popup-toggle');
+    const input  = popup.querySelector('input[type="hidden"]');
+    const items  = popup.querySelectorAll('.popup-list button');
 
-function avaa()  { overlay.hidden = false; }
-function sulje() { overlay.hidden = true; }
+    // open / close this menu (and close any other open ones)
+    toggle.addEventListener('click', () => {
+      document.querySelectorAll('.popup.open').forEach(p => {
+        if (p !== popup) p.classList.remove('open');
+      });
+      popup.classList.toggle('open');
+    });
 
-document.getElementById("avaaKausi").addEventListener("click", avaa);
-document.getElementById("suljeKausi").addEventListener("click", sulje);
+    // choose an option: replaces the button text
+    items.forEach(item => {
+      item.addEventListener('click', () => {
+        input.value = item.dataset.value;
+        toggle.textContent = item.textContent.trim() + ' ▾';
 
-// Click on the dark background closes it
-overlay.addEventListener("click", function (e) {
-    if (e.target === overlay) sulje();
-});
+        items.forEach(i => i.classList.remove('selected'));
+        item.classList.add('selected');
 
-// Escape closes it
-document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") sulje();
-});
+        popup.classList.remove('open');
+      });
+    });
+  });
 
+  // close when clicking outside
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.popup')) {
+      document.querySelectorAll('.popup.open').forEach(p => p.classList.remove('open'));
+    }
+  });
+
+// NAVBAR
 

@@ -24,7 +24,7 @@ body {
     position: fixed;
 }
 
-#NavButtons a {
+#NavButtons button {
     background-color: #111318;
     color: white;
     border: none;
@@ -89,7 +89,11 @@ body {
     fill: #fff;
 }
 
-#NavButtons a.aktiivinen {
-    background-color: #C22137;
-    color: white;
+#NavOtsikko2 {
+    text-anchor: middle;
+    font-family:"Segoe UI", sans-serif;
+    font-size: 24px; 
+    font-weight: 700;
+    fill: #fff; 
+    letter-spacing: 1;
 }
