@@ -206,6 +206,7 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     <link rel="stylesheet" href="../css/header.css">
     <link rel="stylesheet" href="../css/page-layout.css">
     <link rel="stylesheet" href="../css/Tilastot.css">
+    <link rel="icon" type="image/x-icon" href="../assets/favicon/favicon.ico">
 </head>
 
 <body>

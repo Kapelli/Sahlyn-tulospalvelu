@@ -27,6 +27,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
     <link rel="stylesheet" href="../css/header.css">
     <link rel="stylesheet" href="../css/page-layout.css">
     <link rel="stylesheet" href="../css/asetukset.css">
+    <link rel="icon" type="image/x-icon" href="../assets/favicon/favicon.ico">
     <script src="../js/asetukset.js" defer></script>
 </head>
 <body>
