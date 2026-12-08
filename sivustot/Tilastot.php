@@ -155,6 +155,7 @@ $joukkueTilastot = [
     $tiimiBId => ['nimi' => $tiimiB['nimi'], 'maalit' => 0, 'voitot' => 0, 'luokka' => 'musta'],
 ];
 
+// Summat kertyvät jo valitun kauden ja pelipäivän mukaan suodatetuista päättyneistä peleistä.
 foreach ($pelit as $peli) {
     $maalitA = (int) $peli['a_maalit'];
     $maalitB = (int) $peli['b_maalit'];
@@ -164,6 +165,7 @@ foreach ($pelit as $peli) {
     $joukkueTilastot[$tiimiAId]['maalit'] += $maalitA;
     $joukkueTilastot[$tiimiBId]['maalit'] += $maalitB;
 
+    // Otteluvoitto kirjataan useamman erän voittaneelle joukkueelle; tasapeli ei kasvata voittoja.
     if ($eratA > $eratB) {
         $joukkueTilastot[$tiimiAId]['voitot']++;
     } elseif ($eratB > $eratA) {
