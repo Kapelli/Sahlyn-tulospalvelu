@@ -1,6 +1,12 @@
 <?php
 // Sivun otsikko ja tietokantayhteys.
 $pageTitle = 'Pelitila';
+require_once __DIR__ . "/../Evaste/session.php";
+
+if (($_SESSION["rooli"] ?? "") !== "admin") {
+    http_response_code(403);
+    exit("Pääsy estetty.");
+}
 $mysqli = require __DIR__ . '/../database/db.php';
 
 // Käytetään URL-osoitteessa annettua pelin ID:tä tai oletuksena uusinta peliä.
