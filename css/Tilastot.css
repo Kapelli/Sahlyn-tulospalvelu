@@ -23,13 +23,15 @@ body {
 /* ===== Yläkortti ===== */
 #TilastotMain {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
-    gap: 80px;
+    gap: 24px clamp(24px, 5vw, 64px);
     justify-self: center;
     width: 90%;
     min-height: 150px;
     margin-top: 30px;
-    padding: 20px 50px 24px 0;
+    padding: 20px 32px 24px;
+    box-sizing: border-box;
     background: #fff;
     border-radius: 20px;
     outline: auto;
@@ -43,7 +45,13 @@ body {
 }
 
 #KaudetStyle {
-    margin-left: 50px;
+    flex: 0 1 240px;
+    min-width: 0;
+}
+
+#PaivatStyle {
+    flex: 1 1 280px;
+    min-width: 0;
 }
 
 #KaudetStyle h2,
@@ -59,7 +67,9 @@ body {
     justify-content: space-between;
     align-items: center;
     width: 240px;
+    max-width: 100%;
     padding: 8px 20px;
+    box-sizing: border-box;
     font-family: inherit;
     font-size: 22px;
     font-weight: 700;
@@ -166,10 +176,14 @@ body {
 /* ===== Sisältöalue ===== */
 .tilastot-sisalto {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    gap: 40px;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(20px, 3vw, 40px);
     width: 90%;
     margin: 30px auto;
+}
+
+.tilastot-sisalto > section {
+    min-width: 0;
 }
 
 .tilastot-sisalto h2 {
@@ -246,7 +260,8 @@ body {
     background: #fff;
     border: 1px solid #e1e3e9;
     border-radius: 20px;
-    overflow: hidden;
+    overflow-x: auto;
+    overflow-y: hidden;
 }
 
 .ottelut {
@@ -344,10 +359,77 @@ body {
 
 @media (max-width: 1100px) {
     .tilastot-sisalto {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ottelu-kortti {
+        min-height: 0;
     }
 
     .joukkue-tilastot {
         grid-column: 1;
+    }
+}
+
+@media (max-width: 600px) {
+    #TilastotMain {
+        gap: 20px;
+        width: calc(100% - 24px);
+        margin-top: 20px;
+        padding: 20px;
+    }
+
+    #KaudetStyle h2,
+    #PaivatStyle h2 {
+        margin-bottom: 12px;
+        font-size: 20px;
+    }
+
+    .tilastot-sisalto {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+        width: calc(100% - 24px);
+        margin: 24px auto;
+    }
+
+    .tilastot-sisalto h2 {
+        font-size: clamp(1.25rem, 6vw, 1.75rem);
+    }
+
+    .ottelut th,
+    .ottelut td,
+    .pelaajat th,
+    .pelaajat td {
+        padding: 12px 10px;
+    }
+
+    .ottelut td strong {
+        font-size: 1.1rem;
+    }
+
+    .ottelut .tulos {
+        font-size: 1.35rem;
+    }
+
+    .ottelut small {
+        font-size: 0.875rem;
+    }
+
+    .joukkue-kortti h3 {
+        padding: 14px 16px;
+    }
+
+    .joukkue-mittarit {
+        gap: 8px;
+        padding: 16px;
+    }
+}
+
+@media (max-width: 360px) {
+    .ottelut th,
+    .ottelut td,
+    .pelaajat th,
+    .pelaajat td {
+        padding-inline: 6px;
     }
 }
