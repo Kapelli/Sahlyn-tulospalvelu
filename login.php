@@ -5,10 +5,12 @@ require_once __DIR__ . "/Evaste/session.php";
 $db = require __DIR__ . "/database/db.php";
 
 $error = "";
+// Roolit ja niiden vastaavat arvot tietokannassa
 $databaseRoles = [
     "admin" => 0,
     "pelaaja" => 1,
 ];
+// roleRedirects määrittää, mihin sivulle käyttäjä ohjataan roolinsa perusteella.
 $roleRedirects = [
     "admin" => "sivustot/Pelitila.php",
     "pelaaja" => "sivustot/Tilastot.php",
