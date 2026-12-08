@@ -1,6 +1,11 @@
 <?php $navbarBasePath ??= '../'; ?>
 <link rel="stylesheet" href="<?= $navbarBasePath ?>css/navbar.css">
 
+<?php
+$nykyinen = strtolower(basename($_SERVER['PHP_SELF']));
+
+?>
+
 <div id="navbar">
 
     <h1>
@@ -10,20 +15,10 @@
     </h1>
 
         <div id="NavButtons">
-    
-            <button class="nav-nappi" data-href="<?= $navbarBasePath ?>sivustot/Tilastot.php" data-otsikko="Tilastot">
-                <img class="app-icon" src="<?= $navbarBasePath ?>assets/lucide/chart-no-axes-column-increasing.svg" alt=""><span> Tilastot </span>
-            </button><br>
-            <button class="nav-nappi" data-href="<?= $navbarBasePath ?>sivustot/Pelitila.php" data-otsikko="Pelitila">
-                <img class="app-icon" src="<?= $navbarBasePath ?>assets/lucide/play.svg" alt=""><span> Pelitila </span>
-            </button><br>
-            <button class="nav-nappi" data-href="<?= $navbarBasePath ?>sivustot/pelaajat.php" data-otsikko="Pelaajat">
-                <img class="app-icon" src="<?= $navbarBasePath ?>assets/lucide/users.svg" alt=""><span> Pelaajat </span>
-            </button><br>
-            <button class="nav-nappi" data-href="<?= $navbarBasePath ?>sivustot/Asetukset.php" data-otsikko="Asetukset">
-                <img class="app-icon" src="<?= $navbarBasePath ?>assets/lucide/sliders-horizontal.svg" alt=""><span> Asetukset </span>
-            </button>
-
+            <a class="nav-nappi <?= $nykyinen === 'tilastot.php' ? 'aktiivinen' : '' ?>" data-href="../sivustot/Tilastot.php"><span> Tilastot </span></a><br>
+            <a class="nav-nappi <?= $nykyinen === 'pelitila.php' ? 'aktiivinen' : '' ?>" data-href="../sivustot/Pelitila.php"><span> Pelitila </span></a><br>
+            <a class="nav-nappi <?= $nykyinen === 'pelaajat.php' ? 'aktiivinen' : '' ?>" data-href="../sivustot/Pelaajat.php"><span> Pelaajat </span></a><br>
+            <a class="nav-nappi <?= $nykyinen === 'asetukset.php' ? 'aktiivinen' : '' ?>" data-href="../sivustot/Asetukset.php"><span> Asetukset </span></a><br>
         </div>
 
     <div id="NavLogout">
