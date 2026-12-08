@@ -22,6 +22,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
     <link rel="stylesheet" href="<?= $basePath ?>css/page-layout.css">
     <link rel="stylesheet" href="<?= $basePath ?>css/pelaajat.css">
     <link rel="stylesheet" href="<?= $basePath ?>css/asetukset.css">
+    <link rel="icon" type="image/x-icon" href="../assets/favicon/favicon.ico">
 
     <script src="<?= $basePath ?>js/asetukset.js" defer></script>
 </head>

@@ -319,6 +319,7 @@ $mustat = mysqli_query($mysqli, $sql);
     <link rel="stylesheet" href="../css/page-layout.css">
     <link rel="stylesheet" href="../css/asetukset.css">
     <link rel="stylesheet" href="../css/pelitila.css?v=<?= filemtime(__DIR__ . '/../css/pelitila.css') ?>">
+    <link rel="icon" type="image/x-icon" href="../assets/favicon/favicon.ico">
 </head>
 
 <body>
