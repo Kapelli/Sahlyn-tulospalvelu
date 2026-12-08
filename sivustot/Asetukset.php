@@ -1,5 +1,11 @@
 <?php
 $pageTitle = 'Asetukset';
+require_once __DIR__ . "/../Evaste/session.php";
+
+if (($_SESSION["rooli"] ?? "") !== "admin") {
+    http_response_code(403);
+    exit("Pääsy estetty.");
+}
 require __DIR__ . '/../functions/asetukset.php';
 $dayNames = [1 => 'Maanantai', 'Tiistai', 'Keskiviikko', 'Torstai', 'Perjantai', 'Lauantai', 'Sunnuntai'];
 // Hae pelipäivien asetukset tietokannasta
