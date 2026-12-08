@@ -4,8 +4,13 @@
    Tietokantayhteys
    ========================================================== */
 
-$mysqli = require __DIR__ . '/../config/db.php';
+$mysqli = require __DIR__ . '/../database/db.php';
+require_once __DIR__ . "/../Evaste/session.php";
 
+if (!in_array($_SESSION["rooli"] ?? "", ["admin", "pelaaja"], true)) {
+    http_response_code(403);
+    exit("Pääsy estetty.");
+}
 
 /* ==========================================================
    Kausivalinta (taulu: kaudet)

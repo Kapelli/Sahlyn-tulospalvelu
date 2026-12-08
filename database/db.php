@@ -1,9 +1,11 @@
 <?php
 
-$host = "localhost";
-$dbname = "sahlyn_tulospalvelu";
-$username = "root";
-$password = "";
+$config = require __DIR__ . "/../config/config.php";
+
+$host = $config["db_host"];
+$dbname = $config["db_name"];
+$username = $config["db_user"];
+$password = $config["db_password"];
 
 try {
     $conn = new mysqli(
@@ -16,6 +18,7 @@ try {
     $conn->set_charset("utf8mb4");
 
     return $conn;
+
 } catch (mysqli_sql_exception $e) {
     exit("Tietokantayhteys epäonnistui.");
 }
