@@ -353,7 +353,7 @@ $mustat = mysqli_query($mysqli, $sql);
                         </div>
                     <?php } ?>
                 </div>
-
+<!-- pistetaulu-->
                 <div class="pistetaulu">
                     <p class="pistetauluPunainen">PUNAISET</p>
                     <p class="pistetauluMaalitPunainen"><?= $teamScores[1] ?></p>
