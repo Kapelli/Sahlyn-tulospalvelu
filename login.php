@@ -2,36 +2,44 @@
 
 require_once __DIR__ . "/Evaste/session.php";
 
-$config = require __DIR__ . "/config/config.php";
+$db = require __DIR__ . "/database/db.php";
 
 $error = "";
+$databaseRoles = [
+    "admin" => 0,
+    "pelaaja" => 1,
+];
+$roleRedirects = [
+    "admin" => "sivustot/Pelitila.php",
+    "pelaaja" => "sivustot/Tilastot.php",
+];
 
-if (in_array($_SESSION["rooli"] ?? "", ["pelaaja", "admin"], true)) {
-    header("Location: sivustot/pelaajat.php");
+$currentRole = $_SESSION["rooli"] ?? "";
+if (is_string($currentRole) && isset($roleRedirects[$currentRole])) {
+    header("Location: " . $roleRedirects[$currentRole]);
     exit;
 }
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-
+    $rooli = $_POST["rooli"] ?? "";
     $password = $_POST["password"] ?? "";
-    $rooli = null;
+    if (is_string($rooli) && isset($databaseRoles[$rooli]) && is_string($password)) {
+        $result = $db->execute_query(
+            "SELECT salasana FROM kayttajat WHERE rooli = ?",
+            [$databaseRoles[$rooli]]
+        );
 
-    if (is_string($password)) {
-        if (password_verify($password, $config["admin_hash"])) {
-            $rooli = "admin";
-        } elseif (password_verify($password, $config["pelaaja_hash"])) {
-            $rooli = "pelaaja";
+        while ($account = $result->fetch_assoc()) {
+            if (is_string($account["salasana"] ?? null) && password_verify($password, $account["salasana"])) {
+                session_regenerate_id(true);
+                $_SESSION["rooli"] = $rooli;
+                header("Location: " . $roleRedirects[$rooli]);
+                exit;
+            }
         }
     }
 
-    if ($rooli !== null) {
-        session_regenerate_id(true);
-        $_SESSION["rooli"] = $rooli;
-        header("Location: sivustot/pelaajat.php");
-        exit;
-    } else {
-        $error = "Virheellinen salasana.";
-    }
+    $error = "Virheellinen rooli tai salasana.";
 }
 ?>
 
@@ -58,7 +66,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             <form method="post" action="login.php">
                 <label class="sr-only" for="user-type">Käyttäjätyyppi</label>
-                <select id="user-type" name="rooli" aria-label="Käyttäjätyyppi">
+                <select id="user-type" name="rooli" aria-label="Käyttäjätyyppi" required>
                     <option value="pelaaja">Peruskäyttäjä</option>
                     <option value="admin">Ylläpitäjä</option>
                 </select>

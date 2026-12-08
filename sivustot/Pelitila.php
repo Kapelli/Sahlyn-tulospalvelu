@@ -1,7 +1,7 @@
 <?php
 // Sivun otsikko ja tietokantayhteys.
 $pageTitle = 'Pelitila';
-$mysqli = require __DIR__ . '/../config/db.php';
+$mysqli = require __DIR__ . '/../database/db.php';
 
 // Käytetään URL-osoitteessa annettua pelin ID:tä tai oletuksena uusinta peliä.
 if (isset($_GET['id'])) {

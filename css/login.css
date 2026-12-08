@@ -126,6 +126,10 @@ input {
     padding: 0 18px;
 }
 
+input + input {
+    margin-top: 16px;
+}
+
 input::placeholder {
     color: #8e92a3;
     opacity: 1;
