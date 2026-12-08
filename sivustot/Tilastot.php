@@ -98,7 +98,9 @@ $tiimiBId = (int) $tiimiB['id'];
 $sql = <<<SQL
     SELECT p.paivamaara,
            SUM(era.a_maalit > era.b_maalit) AS a_erat,
-           SUM(era.b_maalit > era.a_maalit) AS b_erat
+           SUM(era.b_maalit > era.a_maalit) AS b_erat,
+           SUM(era.a_maalit) AS a_maalit,
+           SUM(era.b_maalit) AS b_maalit
     FROM peli p
     JOIN kaudet k ON k.id = p.kausi_id
     JOIN (
@@ -146,6 +148,27 @@ function selvitaVoittaja(int $eratA, int $eratB, string $nimiA, string $nimiB): 
     }
 
     return ['Tasapeli', 'tasapeli'];
+}
+
+$joukkueTilastot = [
+    $tiimiAId => ['nimi' => $tiimiA['nimi'], 'maalit' => 0, 'voitot' => 0, 'luokka' => 'punainen'],
+    $tiimiBId => ['nimi' => $tiimiB['nimi'], 'maalit' => 0, 'voitot' => 0, 'luokka' => 'musta'],
+];
+
+foreach ($pelit as $peli) {
+    $maalitA = (int) $peli['a_maalit'];
+    $maalitB = (int) $peli['b_maalit'];
+    $eratA = (int) $peli['a_erat'];
+    $eratB = (int) $peli['b_erat'];
+
+    $joukkueTilastot[$tiimiAId]['maalit'] += $maalitA;
+    $joukkueTilastot[$tiimiBId]['maalit'] += $maalitB;
+
+    if ($eratA > $eratB) {
+        $joukkueTilastot[$tiimiAId]['voitot']++;
+    } elseif ($eratB > $eratA) {
+        $joukkueTilastot[$tiimiBId]['voitot']++;
+    }
 }
 
 
@@ -255,7 +278,7 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
         </div><!-- /TilastotMain -->
 
 
-        <!-- Sisältöalue: otteluhistoria (vasen) ja pelaajatilastot (oikea) -->
+        <!-- Sisältöalue: otteluhistoria ja joukkue-/pelaajatilastot -->
         <div class="tilastot-sisalto">
 
             <!-- Otteluhistoria -->
@@ -344,6 +367,30 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                             <?php endif; ?>
                         </tbody>
                     </table>
+                </div>
+            </section>
+
+            <!-- Joukkueiden kokonaistilastot valitun kauden ja pelipäivän mukaan -->
+            <section class="joukkue-tilastot">
+                <h2>Joukkueiden tilastot</h2>
+                <p class="alaotsikko">Maalit ja otteluvoitot valituissa otteluissa</p>
+
+                <div class="joukkue-kortit">
+                    <?php foreach ($joukkueTilastot as $joukkue): ?>
+                        <article class="joukkue-kortti">
+                            <h3 class="<?= $joukkue['luokka'] ?>"><?= htmlspecialchars($joukkue['nimi']) ?></h3>
+                            <div class="joukkue-mittarit">
+                                <div>
+                                    <span>Maalit</span>
+                                    <strong><?= $joukkue['maalit'] ?></strong>
+                                </div>
+                                <div>
+                                    <span>Otteluvoitot</span>
+                                    <strong><?= $joukkue['voitot'] ?></strong>
+                                </div>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
                 </div>
             </section>
 
