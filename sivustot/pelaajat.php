@@ -1,6 +1,12 @@
 
 <?php
 $pageTitle = 'Pelaajat';
+require_once __DIR__ . "/../Evaste/session.php";
+
+if (($_SESSION["rooli"] ?? "") !== "admin") {
+    http_response_code(403);
+    exit("Pääsy estetty.");
+}
 require __DIR__ . '/../functions/pelaajat.php';
 $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
 ?>

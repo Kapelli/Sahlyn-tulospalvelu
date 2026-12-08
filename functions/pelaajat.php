@@ -3,7 +3,7 @@
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-$settingsDb = require __DIR__ . '/../config/db.php';
+$settingsDb = require __DIR__ . '/../database/db.php';
 
 // Hae kaikki pelaajat
 function getAllPlayers(mysqli $db): array

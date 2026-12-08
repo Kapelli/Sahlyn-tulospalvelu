@@ -1,0 +1,9 @@
+<?php
+
+return [
+    "db_host" => "localhost",
+    "db_name" => "sahlyn_tulospalvelu",
+    "db_user" => "root",
+    "db_password" => ""
+];
+?>
