@@ -10,7 +10,7 @@
     </h1>
 
         <div id="NavButtons">
-    
+    <?php if (($_SESSION["rooli"] ?? "") === "admin"): ?>
             <button class="nav-nappi" data-href="<?= $navbarBasePath ?>sivustot/Tilastot.php" data-otsikko="Tilastot">
                 <img class="app-icon" src="<?= $navbarBasePath ?>assets/lucide/chart-no-axes-column-increasing.svg" alt=""><span> Tilastot </span>
             </button><br>
@@ -23,7 +23,7 @@
             <button class="nav-nappi" data-href="<?= $navbarBasePath ?>sivustot/Asetukset.php" data-otsikko="Asetukset">
                 <img class="app-icon" src="<?= $navbarBasePath ?>assets/lucide/sliders-horizontal.svg" alt=""><span> Asetukset </span>
             </button>
-
+    <?php endif; ?>
         </div>
 
     <div id="NavLogout">
