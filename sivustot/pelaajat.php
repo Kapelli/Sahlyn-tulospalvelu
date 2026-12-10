@@ -107,54 +107,56 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
                             </div>
 
                             <!-- Tiimin pelaajat -->
-                            <?php if (empty($teamPlayers)): ?>
+                            <div class="players__roster" tabindex="0" role="region" aria-labelledby="team-<?= $teamId ?>">
+                                <?php if (empty($teamPlayers)): ?>
 
-                                <div class="players__row players__row--empty">
-                                    <span>Ei pelaajia.</span>
-                                </div>
-
-                            <?php else: ?>
-
-                                <?php foreach ($teamPlayers as $player): ?>
-
-                                    <div class="players__row">
-
-                                        <span>
-                                            <?= htmlspecialchars($player['nimi']) ?>
-                                        </span>
-
-                                        <!-- Poista pelaaja -->
-                                        <?php if ($canEditLineup): ?>
-
-                                            <form method="post">
-                                                <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelaajat'), ENT_QUOTES, 'UTF-8') ?>">
-
-                                                <input type="hidden"
-                                                    name="player_id"
-                                                    value="<?= (int) $player['id'] ?>">
-
-                                                <input type="hidden"
-                                                    name="team_id"
-                                                    value="<?= $teamId ?>">
-
-                                                <button type="submit"
-                                                    class="players__remove"
-                                                    name="action"
-                                                    value="remove-player-from-team">
-
-                                                    Poista
-
-                                                </button>
-
-                                            </form>
-
-                                        <?php endif; ?>
-
+                                    <div class="players__row players__row--empty">
+                                        <span>Ei pelaajia.</span>
                                     </div>
 
-                                <?php endforeach; ?>
+                                <?php else: ?>
 
-                            <?php endif; ?>
+                                    <?php foreach ($teamPlayers as $player): ?>
+
+                                        <div class="players__row">
+
+                                            <span>
+                                                <?= htmlspecialchars($player['nimi']) ?>
+                                            </span>
+
+                                            <!-- Poista pelaaja -->
+                                            <?php if ($canEditLineup): ?>
+
+                                                <form method="post">
+                                                    <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelaajat'), ENT_QUOTES, 'UTF-8') ?>">
+
+                                                    <input type="hidden"
+                                                        name="player_id"
+                                                        value="<?= (int) $player['id'] ?>">
+
+                                                    <input type="hidden"
+                                                        name="team_id"
+                                                        value="<?= $teamId ?>">
+
+                                                    <button type="submit"
+                                                        class="players__remove"
+                                                        name="action"
+                                                        value="remove-player-from-team">
+
+                                                        Poista
+
+                                                    </button>
+
+                                                </form>
+
+                                            <?php endif; ?>
+
+                                        </div>
+
+                                    <?php endforeach; ?>
+
+                                <?php endif; ?>
+                            </div>
 
                             <!-- Lisää pelaaja -dialogi -->
                             <?php if ($canEditLineup): ?>
