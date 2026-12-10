@@ -11,6 +11,7 @@ foreach ($dayNames as $index => $day) {
     }
 }
 $roles = ['Pääkäyttäjä','Peruskäyttäjä'];
+$adminCount = count(array_filter($settingsAccounts, static fn(array $account): bool => (int) $account['rooli'] === 0));
 $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
 ?>
 <!doctype html>
@@ -177,14 +178,19 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                         <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['asetukset_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                         <input type="hidden" name="id" value="<?= $id ?>">
                         <p><?= htmlspecialchars($roles[(int) $account['rooli']] ?? 'Tuntematon rooli', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+                        <?php $roleLocked = $adminCount === 1 && (int) $account['rooli'] === 0; ?>
                         <label>Rooli
-                            <select name="role">
+                            <select name="role"<?php if ($roleLocked): ?> disabled aria-describedby="role-lock-<?= $id ?>"<?php endif; ?>>
                                 <?php foreach ($roles as $value => $role): ?>
                                     <option value="<?= $value ?>"<?= (int) $account['rooli'] === $value ? ' selected' : '' ?>><?= $role ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </label>
-                        <label>Uusi salasana <input type="password" name="password" autocomplete="new-password" minlength="8"></label>
+                        <?php if ($roleLocked): ?>
+                            <input type="hidden" name="role" value="0">
+                            <p id="role-lock-<?= $id ?>">Viimeisen ylläpitäjän roolia ei voi muuttaa.</p>
+                        <?php endif; ?>
+                        <label>Uusi salasana <input type="password" name="password" autocomplete="new-password" minlength="8" placeholder="Vähintään 8 merkkiä"></label>
                         <label>Vahvista uusi salasana <input type="password" name="confirmation" autocomplete="new-password" minlength="8"></label>
                         <button class="settings__primary" name="action" value="edit-user">Tallenna</button>
                     </form>
