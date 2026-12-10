@@ -64,32 +64,15 @@ function saveSettings(mysqli $db, array $input): void
         if (!is_string($password) || $password !== ($input['confirmation'] ?? '')) {
             throw new DomainException('Salasanat eivät täsmää.');
         }
-        if ($password !== '' && (strlen($password) < 8 || strlen($password) > 72 || str_contains($password, "\0"))) {
-            throw new DomainException('Salasanan pituuden on oltava 8–72 tavua.');
-        }
-        $hash = $password === '' ? null : password_hash($password, PASSWORD_DEFAULT);
-
-        $db->begin_transaction();
-        try {
-            if ($role === 1) {
-                // Lukitus estää kahta samanaikaista roolimuutosta poistamasta kaikkia ylläpitäjiä.
-                $admins = $db->query(
-                    'SELECT id FROM kayttajat WHERE rooli = 0 ORDER BY id FOR UPDATE'
-                )->fetch_all(MYSQLI_ASSOC);
-                if (count($admins) === 1 && (int) $admins[0]['id'] === $id) {
-                    throw new DomainException('Viimeisen ylläpitäjän roolia ei voi muuttaa.');
-                }
+        if ($password === '') {
+            $db->execute_query('UPDATE kayttajat SET rooli = ? WHERE id = ?', [$role, $id]);
+        } else {
+            if (strlen($password) < 8 || strlen($password) > 72 || str_contains($password, "\0")) {
+                throw new DomainException('Salasanan pituuden on oltava 8–72 tavua.');
             }
 
-            if ($hash === null) {
-                $db->execute_query('UPDATE kayttajat SET rooli = ? WHERE id = ?', [$role, $id]);
-            } else {
-                $db->execute_query('UPDATE kayttajat SET rooli = ?, salasana = ? WHERE id = ?', [$role, $hash, $id]);
-            }
-            $db->commit();
-        } catch (Throwable $error) {
-            $db->rollback();
-            throw $error;
+            $hash = password_hash($password, PASSWORD_DEFAULT);
+            $db->execute_query('UPDATE kayttajat SET rooli = ?, salasana = ? WHERE id = ?', [$role, $hash, $id]);
         }
     } else {
         throw new DomainException('Tuntematon toiminto.');
