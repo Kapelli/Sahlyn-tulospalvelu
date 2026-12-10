@@ -315,6 +315,11 @@ body {
     color: var(--text);
 }
 
+.ottelut [data-js-match-details]:hover {
+  background-color: #F3F4F6;
+  cursor: pointer;
+}
+
 
 /* ===== Pelaajatilastot-taulukko ===== */
 .pelaajat {
