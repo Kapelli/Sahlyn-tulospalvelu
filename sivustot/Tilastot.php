@@ -18,7 +18,7 @@ if (!in_array($_SESSION["rooli"] ?? "", ["admin", "pelaaja"], true)) {
 
 // Haetaan kaikki kaudet ponnahdusvalikkoa varten (kausi = kalenterivuosi, uusin ensin)
 $result = $mysqli->query("SELECT DISTINCT kausi FROM kaudet ORDER BY kausi DESC");
-$kaudet = array_column($result->fetch_all(MYSQLI_NUM), 0);
+$kaudet = array_map('strval', array_column($result->fetch_all(MYSQLI_NUM), 0));
 
 // Oletuskausi: kuluva vuosi, jos se löytyy kausista, muuten uusin
 $oletus  = in_array((string) date('Y'), $kaudet, true) ? (string) date('Y') : ($kaudet[0] ?? '');
@@ -107,7 +107,6 @@ $sql = <<<SQL
            SUM(era.a_maalit) AS a_maalit,
            SUM(era.b_maalit) AS b_maalit
     FROM peli p
-    JOIN kaudet k ON k.id = p.kausi_id
     JOIN (
         SELECT e.id AS era_id,
                e.peli_id,
@@ -118,7 +117,7 @@ $sql = <<<SQL
         LEFT JOIN peli_tiimi pt ON pt.id = m.peli_tiimi_id
         GROUP BY e.id, e.peli_id
     ) era ON era.peli_id = p.id
-    WHERE k.kausi = ?
+    WHERE YEAR(p.paivamaara) = ?
       AND p.status >= 2
     SQL;
 
@@ -190,8 +189,7 @@ $stmt = $mysqli->prepare(
      JOIN peli_tiimi pt ON pt.id = m.peli_tiimi_id
      JOIN pelaajat pl   ON pl.id = pt.pelaajat_id
      JOIN peli p        ON p.id = pt.peli_id
-     JOIN kaudet k      ON k.id = p.kausi_id
-     WHERE k.kausi = ?
+     WHERE YEAR(p.paivamaara) = ?
      GROUP BY pl.id, pl.nimi
      ORDER BY maaleja DESC, pl.nimi ASC
      LIMIT 5"
