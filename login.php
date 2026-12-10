@@ -52,6 +52,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sählykerhon tulospalvelu</title>
     <link rel="stylesheet" href="css/login.css">
+    <link rel="icon" type="image/x-icon" href="../assets/favicon/favicon.ico">
 </head>
 <body>
     <aside class="sidebar" aria-label="Sivupalkki">
