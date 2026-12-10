@@ -190,6 +190,7 @@ $stmt = $mysqli->prepare(
      JOIN pelaajat pl   ON pl.id = pt.pelaajat_id
      JOIN peli p        ON p.id = pt.peli_id
      WHERE YEAR(p.paivamaara) = ?
+       AND p.status >= 2
      GROUP BY pl.id, pl.nimi
      ORDER BY maaleja DESC, pl.nimi ASC
      LIMIT 5"
