@@ -249,7 +249,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
 
                 <?php elseif ($peliStatus === 1): ?>
 
-                    <a href="<?= $basePath ?>index.php?page=pelitila" class="players__start">
+                    <a href="<?= $basePath ?>sivustot/pelitila.php" class="players__start">
 
                         <img class="app-icon"
                             src="<?= $basePath ?>assets/lucide/play.svg"
@@ -259,11 +259,11 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
 
                     </a>
 
-                <?php else: ?>
+                < else: ?>
 
                     <section class="players__finished" aria-labelledby="finished-game-title">
                         <h2 id="finished-game-title">Päivän peli on päättynyt</h2>
-                        <a href="<?= $basePath ?>index.php?page=pelitila" class="players__start">Takaisin pelitilaan</a>
+                        <a href="<?= $basePath ?>sivustot/pelitila.php" class="players__start">Takaisin pelitilaan</a>
                     </section>
 
                 <?php endif; ?>
