@@ -12,7 +12,7 @@ $databaseRoles = [
 ];
 // roleRedirects määrittää, mihin sivulle käyttäjä ohjataan roolinsa perusteella.
 $roleRedirects = [
-    "admin" => "sivustot/Pelitila.php",
+    "admin" => "sivustot/Pelaajat.php",
     "pelaaja" => "sivustot/Tilastot.php",
 ];
 
@@ -23,6 +23,11 @@ if (is_string($currentRole) && isset($roleRedirects[$currentRole])) {
 }
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    if (!csrfIsValid("login", $_POST["token"] ?? null)) {
+        http_response_code(403);
+        exit("Toiminto ei ole sallittu.");
+    }
+
     $rooli = $_POST["rooli"] ?? "";
     $password = $_POST["password"] ?? "";
     if (is_string($rooli) && isset($databaseRoles[$rooli]) && is_string($password)) {
@@ -67,6 +72,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <h2 id="login-title">Kirjaudu sisään</h2>
 
             <form method="post" action="login.php">
+                <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken("login"), ENT_QUOTES, "UTF-8") ?>">
                 <label class="sr-only" for="user-type">Käyttäjätyyppi</label>
                 <select id="user-type" name="rooli" aria-label="Käyttäjätyyppi" required>
                     <option value="pelaaja">Peruskäyttäjä</option>

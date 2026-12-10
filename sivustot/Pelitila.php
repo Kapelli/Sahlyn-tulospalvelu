@@ -166,6 +166,11 @@ if ($teamScores[1] >= $winningGoals || $teamScores[2] >= $winningGoals) {
 
 // Käsitellään lomakkeiden lähettämät toiminnot.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!csrfIsValid('pelitila', $_POST['token'] ?? null)) {
+        http_response_code(403);
+        exit('Toiminto ei ole sallittu.');
+    }
+
     $action = $_POST['action'] ?? '';
 
     // Vain käynnissä olevan pelin tuloksia voi muuttaa.
@@ -345,6 +350,7 @@ $mustat = mysqli_query($mysqli, $sql);
 
                         <?php if ($roundWinner !== null && $peliKaynnissa && $eraNumero === $latestEraNumero) { ?>
                             <form method="post" class="eraNextForm" action="<?= htmlspecialchars($selectedEraUrl, ENT_QUOTES, 'UTF-8') ?>">
+                                <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
                                 <button type="submit" name="action" value="next_round" class="seuraavaEraNappi">
                                     Seuraava erä
                                 </button>
@@ -377,6 +383,7 @@ $mustat = mysqli_query($mysqli, $sql);
                         <span>PUNAISET</span>
 
                         <form method="post" class="MaalinForm">
+                            <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
                             <input type="hidden" name="action" value="reset_team">
                             <input type="hidden" name="team_id" value="1">
                             <button class="JoukkueOtsikkoNappi" type="submit"
@@ -405,6 +412,7 @@ $mustat = mysqli_query($mysqli, $sql);
                                 </p>
 
                                 <form method="post" class="MaalinForm">
+                                    <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
                                     <input type="hidden" name="peli_tiimi_id" value="<?= (int) $row['peli_tiimi_id'] ?>">
 
                                     <button class="MaalinButton" type="submit" name="action" value="remove_goal"
@@ -427,6 +435,7 @@ $mustat = mysqli_query($mysqli, $sql);
                         <span>MUSTAT</span>
 
                         <form method="post" class="MaalinForm">
+                            <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
                             <input type="hidden" name="action" value="reset_team">
                             <input type="hidden" name="team_id" value="2">
                             <button class="JoukkueOtsikkoNappi" type="submit"
@@ -455,6 +464,7 @@ $mustat = mysqli_query($mysqli, $sql);
                                 </p>
 
                                 <form method="post" class="MaalinForm">
+                                    <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
                                     <input type="hidden" name="peli_tiimi_id" value="<?= (int) $row['peli_tiimi_id'] ?>">
 
                                     <button class="MaalinButton" type="submit" name="action" value="remove_goal"
@@ -480,6 +490,7 @@ $mustat = mysqli_query($mysqli, $sql);
                 <?php } else { ?>
                     <form method="post" action="<?= htmlspecialchars($pelitilaUrl, ENT_QUOTES, 'UTF-8') ?>"
                         onsubmit="return confirm('Haluatko varmasti lopettaa pelin?');">
+                        <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
                         <button type="submit" name="action" value="finish_game" class="lopetusnappi">
                             <p>Lopeta</p>
                         </button>
