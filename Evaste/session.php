@@ -40,3 +40,19 @@ if (!headers_sent()) {
 
 // Aloittaa istunnon
 session_start();
+
+function csrfToken(string $name): string
+{
+    $sessionName = 'csrf_' . $name;
+    $_SESSION[$sessionName] ??= bin2hex(random_bytes(32));
+    return $_SESSION[$sessionName];
+}
+
+function csrfIsValid(string $name, mixed $token): bool
+{
+    $sessionName = 'csrf_' . $name;
+    return is_string($token)
+        && isset($_SESSION[$sessionName])
+        && is_string($_SESSION[$sessionName])
+        && hash_equals($_SESSION[$sessionName], $token);
+}

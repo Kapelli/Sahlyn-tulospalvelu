@@ -127,6 +127,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
                                         <?php if ($canEditLineup): ?>
 
                                             <form method="post">
+                                                <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelaajat'), ENT_QUOTES, 'UTF-8') ?>">
 
                                                 <input type="hidden"
                                                     name="player_id"
@@ -172,6 +173,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
 
                                             <form method="post"
                                                 class="settings__dialog-row">
+                                                <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelaajat'), ENT_QUOTES, 'UTF-8') ?>">
 
                                                 <input type="hidden"
                                                     name="player_id"
@@ -223,6 +225,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
                 <?php if ($peliStatus === 0): ?>
 
                     <form method="post">
+                        <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelaajat'), ENT_QUOTES, 'UTF-8') ?>">
 
                         <button type="submit"
                             class="players__start"

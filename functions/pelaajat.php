@@ -293,6 +293,10 @@ function startGame(mysqli $db): void
 $error = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!csrfIsValid('pelaajat', $_POST['token'] ?? null)) {
+        http_response_code(403);
+        exit('Toiminto ei ole sallittu.');
+    }
 
     $action = $_POST['action'] ?? '';
     $redirect = ($assetBasePath ?? '../') . 'index.php?page=pelaajat';
