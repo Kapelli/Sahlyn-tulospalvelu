@@ -21,14 +21,16 @@ function getAllTeams(mysqli $db): array
     )->fetch_all(MYSQLI_ASSOC);
 }
 
-// Hae tai luo nykyinen kausi
-function getOrCreateSeason(mysqli $db): int
+// Hae tai luo pelin vuosilukuun perustuva kausi
+function getOrCreateSeason(mysqli $db, int $year): int
 {
-    $db->query(
+    $stmt = $db->prepare(
         'INSERT INTO kaudet (kausi)
-         VALUES (YEAR(CURDATE()))
+         VALUES (?)
          ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)'
     );
+    $stmt->bind_param('i', $year);
+    $stmt->execute();
 
     return (int) $db->insert_id;
 }
@@ -54,7 +56,8 @@ function getOrCreateGame(mysqli $db): array
         return $peli;
     }
 
-    $kausiId = getOrCreateSeason($db);
+    $peliVuosi = (int) date('Y');
+    $kausiId = getOrCreateSeason($db, $peliVuosi);
 
     $stmt = $db->prepare(
         'INSERT INTO peli (kausi_id, paivamaara, status)
