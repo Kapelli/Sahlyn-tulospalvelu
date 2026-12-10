@@ -70,46 +70,23 @@ document.addEventListener("click", (e) => {
 
 /* ===== Ottelun lisätiedot otteluhistoriassa ===== */
 
-const dialog = document.querySelector(".settings__dialog");
-const content = document.querySelector(".settings__dialog-body");
-const template = document.getElementById("matchDetailsTemplate");
+(() => {
+  const dialog = document.querySelector(".settings__dialog");
+  const content = document.querySelector(".settings__dialog-body");
+  const template = document.getElementById("matchDetailsTemplate");
 
-document.addEventListener("click", async (event) => {
-  const row = event.target.closest("[data-js-match-details]");
+  if (!dialog || !content || !template) return;
 
-  if (!row) return;
+  /**
+   * Create table from fetched data
+   */
+  function createMatchTable(data) {
+    const clone = template.content.cloneNode(true);
+    const tbody = clone.querySelector("tbody");
 
-  const matchId = row.dataset.matchId;
-
-  dialog.showModal();
-
-  content.textContent = "Ladataan...";
-
- try {
-  const response = await fetch(
-    `/sahly-stats/components/match_details.php?matchId=${encodeURIComponent(matchId)}`,
-  );
-
-  if (!response.ok) {
-    throw new Error(`HTTP error: ${response.status}`);
-  }
-
-  const data = await response.json();
-
-  content.replaceChildren();
-
-  if (data.length === 0) {
-    content.textContent = "Ei maaleja tässä ottelussa.";
-    return;
-  }
-
-  // Clone template
-  const clone = template.content.cloneNode(true);
-  const tbody = clone.querySelector("tbody");
-
-  // Make table content
-  data.forEach((goal) => {
-     const tableRow = document.createElement("tr");
+    // Make table content
+    data.forEach((goal) => {
+      const tableRow = document.createElement("tr");
 
       const matchCell = document.createElement("td");
       matchCell.textContent = goal.era;
@@ -122,19 +99,56 @@ document.addEventListener("click", async (event) => {
 
       tableRow.append(matchCell, playerCell, teamCell);
       tbody.appendChild(tableRow);
+    });
+
+    return clone;
+  }
+
+  /**
+   * Load match details
+   */
+  async function loadMatchDetails(matchId) {
+    content.textContent = "Ladataan...";
+
+    try {
+      const response = await fetch(
+        `/sahly-stats/components/match_details.php?matchId=${encodeURIComponent(matchId)}`,
+      );
+
+      if (!response.ok) {
+        throw new Error(`HTTP error: ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      if (data.length === 0) {
+        content.textContent = "Ei maaleja tässä ottelussa.";
+        return;
+      }
+
+      const table = createMatchTable(data);
+
+      content.replaceChildren(table);
+    } catch (error) {
+      console.error("Match details error:", error);
+      content.textContent = "Tilastojen lataaminen epäonnistui.";
+    }
+  }
+
+  document.addEventListener("click", (event) => {
+    const row = event.target.closest("[data-js-match-details]");
+
+    if (!row) return;
+
+    const matchId = row.dataset.matchId;
+
+    dialog.showModal();
+    loadMatchDetails(matchId);
   });
 
-  // Place table content to the modal
-  content.append(clone);
-
- } catch (error) {
-  console.error("Match details error:", error);
-  content.textContent = "Tilastojen lataaminen epäonnistui.";
- }
-});
-
-dialog.addEventListener("click", (event) => {
-  if (event.target.closest("[data-settings-close]")) {
-    dialog.close();
-  }
-});
+  dialog.addEventListener("click", (event) => {
+    if (event.target.closest("[data-settings-close]")) {
+      dialog.close();
+    }
+  });
+})();

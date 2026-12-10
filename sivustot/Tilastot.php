@@ -360,23 +360,7 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                                     <th>Joukkue</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <tr>
-                                    <td>1</td>
-                                    <td>Pelaaja</td>
-                                    <td>Punaiset</td>
-                                </tr>
-                                <tr>
-                                    <td>1</td>
-                                    <td>Pelaaja</td>
-                                    <td>Mustat</td>
-                                </tr>
-                                <tr>
-                                    <td>2</td>
-                                    <td>Pelaaja</td>
-                                    <td>Punaiset</td>
-                                </tr>
-                            </tbody>
+                            <tbody></tbody>
                         </table>
                     </template>
 
