@@ -36,7 +36,7 @@ if (!$peli) {
 
 $peliId = (int) $peli['id'];
 $peliStatus = (int) $peli['status'];
-$peliPaattynyt = $peliStatus === 2;
+$peliPaattynyt = $peliStatus === 3;
 $peliKaynnissa = $peliStatus === 1;
 $peliVainKatselu = !$peliKaynnissa;
 $peliTilaviesti = $peliPaattynyt
