@@ -6,6 +6,10 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Allow: POST");
     exit("Uloskirjautuminen vaatii POST-pyynnön.");
 }
+if (!csrfIsValid("logout", $_POST["token"] ?? null)) {
+    http_response_code(403);
+    exit("Toiminto ei ole sallittu.");
+}
 
 $_SESSION = [];
 // Tuhoaa kaikki istuntotiedot ja poistaa istuntotunnuksen evästeen. HUOM! EI KOSKE VÄLILEHTIÄ!

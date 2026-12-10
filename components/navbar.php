@@ -28,6 +28,7 @@
 
     <div id="NavLogout">
             <form method="post" action="<?= htmlspecialchars($navbarBasePath . 'logout.php', ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken("logout"), ENT_QUOTES, 'UTF-8') ?>">
                 <button id="Uloskirjautuminen" type="submit">
                     <img class="app-icon" src="<?= $navbarBasePath ?>assets/lucide/log-out.svg" alt="">
                     Kirjaudu ulos
