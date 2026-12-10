@@ -339,18 +339,47 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                                 <?php endif; ?>
                             </tbody>
                         </table>
-
-                        <?php
-                        // Modal ikkuna
-                        $dialogId = 'matchDetailsDialog';
-                        $dialogTitle = 'Ottelun lisätiedot';
-                        $dialogCloseLabel = 'Sulje';
-                        $dialogContent = '<div class="settings__dialog-content">Ladataan...</div>';
-
-                        require __DIR__ . '/../components/dialog.php';
-                        ?>
-
                     </div>
+
+                    <?php
+                    // Modal ikkuna
+                    $dialogId = 'match-details-dialog';
+                    $dialogTitle = 'Ottelun lisätiedot';
+                    $dialogCloseLabel = 'Sulje';
+                    $dialogContent = '<div class="settings__dialog-body">Ladataan...</div>';
+
+                    require __DIR__ . '/../components/dialog.php';
+                    ?>
+
+                    <template id="matchDetailsTemplate">
+                        <table class="ottelut">
+                            <thead>
+                                <tr>
+                                    <th>Erä</th>
+                                    <th>Pelaaja</th>
+                                    <th>Joukkue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>Pelaaja</td>
+                                    <td>Punaiset</td>
+                                </tr>
+                                <tr>
+                                    <td>1</td>
+                                    <td>Pelaaja</td>
+                                    <td>Mustat</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>Pelaaja</td>
+                                    <td>Punaiset</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </template>
+
                 </section>
 
 

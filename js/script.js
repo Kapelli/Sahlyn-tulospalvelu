@@ -71,7 +71,8 @@ document.addEventListener("click", (e) => {
 /* ===== Ottelun lisätiedot otteluhistoriassa ===== */
 
 const dialog = document.querySelector(".settings__dialog");
-const content = document.querySelector(".settings__dialog-content");
+const content = document.querySelector(".settings__dialog-body");
+const template = document.getElementById("matchDetailsTemplate");
 
 document.addEventListener("click", async (event) => {
   const row = event.target.closest("[data-js-match-details]");
@@ -84,43 +85,52 @@ document.addEventListener("click", async (event) => {
 
   content.textContent = "Ladataan...";
 
-  // try {
+ try {
   const response = await fetch(
-    `/sahlyn-tulospalvelu/components/match_details.php?matchId=${encodeURIComponent(matchId)}`,
+    `/sahly-stats/components/match_details.php?matchId=${encodeURIComponent(matchId)}`,
   );
 
-  // FIXME:
-  if (!response.ok) return;
-  // throw new Error(`HTTP error: ${response.status}`);
+  if (!response.ok) {
+    throw new Error(`HTTP error: ${response.status}`);
+  }
 
-  // const data = await response.json();
-  // if (!data.success) {
-  //   throw new Error(data.error || "Tuntematon virhe");
-  // }
-
-  // TODO:
-
-  // const text = await response.text();
-
-  // console.log("HTTP status:", response.status);
-  // console.log("PHP response:", text);
-
-  const matches = await response.json();
+  const data = await response.json();
 
   content.replaceChildren();
 
-  matches.forEach( match => {
-    const p = document.createElement('p');
-    p.textContent = `Peli: ${match.peli_id}`;
-    content.append(p);
+  if (data.length === 0) {
+    content.textContent = "Ei maaleja tässä ottelussa.";
+    return;
+  }
+
+  // Clone template
+  const clone = template.content.cloneNode(true);
+  const tbody = clone.querySelector("tbody");
+
+  // Make table content
+  data.forEach((goal) => {
+     const tableRow = document.createElement("tr");
+
+      const matchCell = document.createElement("td");
+      matchCell.textContent = goal.era;
+
+      const playerCell = document.createElement("td");
+      playerCell.textContent = goal.pelaaja;
+
+      const teamCell = document.createElement("td");
+      teamCell.textContent = goal.joukkue;
+
+      tableRow.append(matchCell, playerCell, teamCell);
+      tbody.appendChild(tableRow);
   });
 
-  // FIXME:
-  // } catch (error) {
-  //   console.error("Match details error:", error);
+  // Place table content to the modal
+  content.append(clone);
 
-  //   content.textContent = "Tilastojen lataaminen epäonnistui.";
-  // }
+ } catch (error) {
+  console.error("Match details error:", error);
+  content.textContent = "Tilastojen lataaminen epäonnistui.";
+ }
 });
 
 dialog.addEventListener("click", (event) => {
