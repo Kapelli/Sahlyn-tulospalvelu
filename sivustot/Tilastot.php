@@ -342,7 +342,7 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                     </div>
 
                     <?php
-                    // Modal ikkuna
+                    // Ponnahdusikkuna (ottelun lisätietoja)
                     $dialogId = 'match-details-dialog';
                     $dialogTitle = 'Ottelun lisätiedot';
                     $dialogCloseLabel = 'Sulje';

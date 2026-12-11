@@ -112,7 +112,7 @@ document.addEventListener("click", (e) => {
 
     try {
       const response = await fetch(
-        `/sahly-stats/components/match_details.php?matchId=${encodeURIComponent(matchId)}`,
+        `../components/match_details.php?matchId=${encodeURIComponent(matchId)}`,
       );
 
       if (!response.ok) {

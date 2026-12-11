@@ -12,24 +12,24 @@ if (!$matchId || $matchId <= 0) {
     exit;
 }
 
-// TODO: check that match exists
-// $checkStmt = $conn->prepare(
-//     "SELECT id FROM peli WHERE id = ?"
-// );
+// Varmista, että ottelu on olemassa
+$checkStmt = $conn->prepare(
+    "SELECT id FROM peli WHERE id = ?"
+);
 
-// $checkStmt->bind_param("i", $matchId);
-// $checkStmt->execute();
+$checkStmt->bind_param("i", $matchId);
+$checkStmt->execute();
 
-// $checkResult = $checkStmt->get_result();
-// $matchExists = $checkResult->num_rows > 0;
+$checkResult = $checkStmt->get_result();
+$matchExists = $checkResult->num_rows > 0;
 
-// $checkStmt->close();
+$checkStmt->close();
 
-// if (!$matchExists) {
-//     http_response_code(404);
-//     echo json_encode(['error' => 'Ottelu ei löytynyt']);
-//     exit;
-// }
+if (!$matchExists) {
+    http_response_code(404);
+    echo json_encode(['error' => 'Ottelu ei löytynyt']);
+    exit;
+}
 
 // DB käsittely
 
