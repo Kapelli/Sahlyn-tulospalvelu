@@ -36,7 +36,7 @@ if (!$peli) {
 
 $peliId = (int) $peli['id'];
 $peliStatus = (int) $peli['status'];
-$peliPaattynyt = $peliStatus === 3;
+$peliPaattynyt = $peliStatus === 2;
 $peliKaynnissa = $peliStatus === 1;
 $peliVainKatselu = !$peliKaynnissa;
 $peliTilaviesti = $peliPaattynyt
@@ -173,6 +173,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $action = $_POST['action'] ?? '';
 
+    // Päättyneen pelin voi jatkaa pelitilalta.
+    if ($action === 'resume_game') {
+        if (!$peliPaattynyt) {
+            http_response_code(400);
+            exit('Vain päättynyttä peliä voi jatkaa.');
+        }
+
+        $sql = "UPDATE peli SET status = 1 WHERE id = $peliId";
+        mysqli_query($mysqli, $sql);
+
+        header('Location: ' . $selectedEraUrl);
+        exit;
+    }
+
     // Vain käynnissä olevan pelin tuloksia voi muuttaa.
     if ($peliVainKatselu) {
         http_response_code(403);
@@ -261,7 +275,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     } elseif ($action === 'finish_game') {
         // Merkitään peli päättyneeksi.
-        $sql = "UPDATE peli SET status = 3 WHERE id = $peliId";
+        $sql = "UPDATE peli SET status = 2 WHERE id = $peliId";
         mysqli_query($mysqli, $sql);
 
         header('Location: ' . $tilastotUrl);
@@ -377,11 +391,19 @@ $mustat = mysqli_query($mysqli, $sql);
                 </div>
                                             <!-- Pelin lopettaminen. -->
             <div class="LopetusNappiDiv">
-                <?php if ($peliVainKatselu) { ?>
+                <?php if ($peliPaattynyt) { ?>
+                    <form method="post" action="<?= htmlspecialchars($pelitilaUrl, ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
+                        <button type="submit" name="action" value="resume_game" class="lopetusnappi">
+                            <p>Jatka peliä</p>
+                        </button>
+                    </form>
+                <?php } elseif ($peliVainKatselu) { ?>
                     <p role="status"><?= $peliTilaviesti ?></p>
                 <?php } else { ?>
-                    <form method="post" action="<?= htmlspecialchars($pelitilaUrl, ENT_QUOTES, 'UTF-8') ?>"
-                        onsubmit="return confirm('Haluatko varmasti lopettaa pelin?');">
+                    <form method="post"
+                        action="<?= htmlspecialchars($pelitilaUrl, ENT_QUOTES, 'UTF-8') ?>"
+                        data-confirm-game-end>
                         <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
                         <button type="submit" name="action" value="finish_game" class="lopetusnappi">
                             <p>Lopeta</p>
@@ -500,6 +522,6 @@ $mustat = mysqli_query($mysqli, $sql);
         </main>
     </div>
 
-    <script src="../js/pelitila.js" defer></script>
+    <script src="../js/pelitila.js?v=<?= filemtime(__DIR__ . '/../js/pelitila.js') ?>" defer></script>
 </body>
 </html>
