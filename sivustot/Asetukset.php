@@ -91,7 +91,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                         <?php foreach ($settingsAccounts as $account): ?>
                             <div class="settings__list-row">
                                 <div class="settings__account-identity"><strong><?= htmlspecialchars($roles[(int) $account['rooli']] ?? 'Tuntematon rooli', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></strong>
-                                    <small><?= $roles[(int) $account['rooli']] ?? 'Tuntematon rooli' ?></small>
+                                    <small><?= htmlspecialchars($roles[(int) $account['rooli']] ?? 'Tuntematon rooli', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></small>
                                 </div>
                                 <button type="button" class="settings__icon" data-settings-open="user-<?= (int) $account['id'] ?>"
                                     aria-label="Muokkaa käyttäjää <?= htmlspecialchars($account['rooli'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">

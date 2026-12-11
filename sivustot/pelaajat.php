@@ -1,4 +1,3 @@
-
 <?php
 $pageTitle = 'Pelaajat';
 require_once __DIR__ . "/../Evaste/session.php";
@@ -9,7 +8,7 @@ if (($_SESSION["rooli"] ?? "") !== "admin") {
     exit("Pääsy estetty.");
 }
 require __DIR__ . '/../functions/pelaajat.php';
-$basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
+$basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <!doctype html>
 <html lang="fi">
@@ -51,7 +50,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
                 <?php if (!empty($error)): ?>
 
                     <p class="players__error" role="alert">
-                        <?= htmlspecialchars($error) ?>
+                        <?= htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
                     </p>
 
                 <?php endif; ?>
@@ -84,7 +83,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
                                         src="<?= $basePath ?>assets/lucide/shirt.svg"
                                         alt="">
 
-                                    <?= htmlspecialchars($team['nimi']) ?>
+                                    <?= htmlspecialchars($team['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
 
                                 </h2>
 
@@ -122,7 +121,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
                                         <div class="players__row">
 
                                             <span>
-                                                <?= htmlspecialchars($player['nimi']) ?>
+                                                <?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
                                             </span>
 
                                             <!-- Poista pelaaja -->
@@ -187,7 +186,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
                                                     value="<?= $teamId ?>">
 
                                                 <span>
-                                                    <?= htmlspecialchars($player['nimi']) ?>
+                                                    <?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
                                                 </span>
 
                                                 <button type="submit"
