@@ -3,6 +3,7 @@
 $pageTitle = 'Pelaajat';
 require_once __DIR__ . "/../Evaste/session.php";
 
+// Estää pääsyn sivulle, jos käyttäjä ei ole admin-roolissa. Jos käyttäjä ei ole admin, palautetaan 403 -virhekoodi ja lopetetaan suoritus.
 if (($_SESSION["rooli"] ?? "") !== "admin") {
     http_response_code(403);
     exit("Pääsy estetty.");

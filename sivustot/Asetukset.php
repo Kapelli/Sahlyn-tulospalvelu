@@ -135,6 +135,8 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                 <dialog class="settings__dialog" id="game-rules" aria-labelledby="rules-title">
                     <div class="settings__dialog-header"><h2 id="rules-title">Erän voittomaalimäärä</h2><button type="button" data-settings-close>Sulje</button></div>
                     <form method="post" class="settings__dialog-body">
+                        <!-- Token on piilotettu kenttä, joka sisältää CSRF-tunnisteen. Tämä tunniste tarkistetaan palvelimella,
+                        kun lomake lähetetään, jotta varmistetaan, että pyyntö on peräisin luotettavasta lähteestä eikä ole haitallinen. -->
                         <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['asetukset_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                         <label>Erän voittomaalimäärä
                             <select name="goals">
