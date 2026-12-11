@@ -20,6 +20,7 @@ foreach ($dayNames as $index => $day) {
 }
 // Määritellään käyttäjäroolit
 $roles = ['Pääkäyttäjä','Peruskäyttäjä'];
+$adminCount = count(array_filter($settingsAccounts, static fn(array $account): bool => (int) $account['rooli'] === 0));
 // Määritellään erän voittomaalimäärä
 $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
 ?>
@@ -77,7 +78,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
             <!-- käyttäjien hallinta -->
             <section class="settings__accounts" aria-labelledby="account-settings-title">
                 <h2 id="account-settings-title">Käyttäjien hallinta</h2>
-                <div class="settings__card settings__list">
+                <div class="settings__card settings__list settings__scroll-list" tabindex="0" role="region" aria-labelledby="account-settings-title">
                     <?php if (!$settingsAccounts): ?>
                         <p class="settings__empty">Ei käyttäjiä.</p>
                     <?php else: ?>
@@ -111,7 +112,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                     </button>
                 </div>
                 <!-- pelaajien lista -->
-                <div class="settings__card settings__list">
+                <div class="settings__card settings__list settings__scroll-list" tabindex="0" role="region" aria-labelledby="players-settings-title">
                     <?php if (!$settingsPlayers): ?>
                         <p class="settings__empty">Ei pelaajia.</p>
                     <?php else: ?>
@@ -192,13 +193,17 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                         <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['asetukset_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                         <input type="hidden" name="id" value="<?= $id ?>">
                         <p><?= htmlspecialchars($roles[(int) $account['rooli']] ?? 'Tuntematon rooli', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+                        <?php $roleLocked = $adminCount === 1 && (int) $account['rooli'] === 0; ?>
                         <label>Rooli
-                            <select name="role">
+                            <select name="role"<?php if ($roleLocked): ?> disabled aria-describedby="role-lock-<?= $id ?>"<?php endif; ?>>
                                 <?php foreach ($roles as $value => $role): ?>
                                     <option value="<?= $value ?>"<?= (int) $account['rooli'] === $value ? ' selected' : '' ?>><?= $role ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </label>
+                        <?php if ($roleLocked): ?>
+                            <p id="role-lock-<?= $id ?>">Viimeisen ylläpitäjän roolia ei voi muuttaa.</p>
+                        <?php endif; ?>
                         <label>Uusi salasana <input type="password" name="password" autocomplete="new-password" minlength="8"></label>
                         <label>Vahvista uusi salasana <input type="password" name="confirmation" autocomplete="new-password" minlength="8"></label>
                         <button class="settings__primary" name="action" value="edit-user">Tallenna</button>
