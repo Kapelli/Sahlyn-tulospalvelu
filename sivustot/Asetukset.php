@@ -1,16 +1,26 @@
 <?php
 $pageTitle = 'Asetukset';
+require_once __DIR__ . "/../Evaste/session.php";
+
+if (($_SESSION["rooli"] ?? "") !== "admin") {
+    http_response_code(403);
+    exit("Pääsy estetty.");
+}
 require __DIR__ . '/../functions/asetukset.php';
 $dayNames = [1 => 'Maanantai', 'Tiistai', 'Keskiviikko', 'Torstai', 'Perjantai', 'Lauantai', 'Sunnuntai'];
+// Hae pelipäivien asetukset tietokannasta
 $selectedDayNumbers = explode(',', $gameSettings['pelipaivat_lista'] ?? '');
 $selectedDays = [];
 
+// Käy läpi pelipäivien numerot ja lisää vastaavat nimet taulukkoon
 foreach ($dayNames as $index => $day) {
     if (in_array((string) $index, $selectedDayNumbers, true)) {
         $selectedDays[] = $day;
     }
 }
+// Määritellään käyttäjäroolit
 $roles = ['Pääkäyttäjä','Peruskäyttäjä'];
+// Määritellään erän voittomaalimäärä
 $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
 ?>
 <!doctype html>
@@ -23,6 +33,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
     <link rel="stylesheet" href="../css/header.css">
     <link rel="stylesheet" href="../css/page-layout.css">
     <link rel="stylesheet" href="../css/asetukset.css">
+    <link rel="icon" type="image/x-icon" href="../assets/favicon/favicon.ico">
     <script src="../js/asetukset.js" defer></script>
 </head>
 <body>
@@ -50,6 +61,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                         </button>
                         <small>Maaleja yhden erän voittamiseen.</small>
                     </div>
+                    <!-- pelipäivät -->
                     <div>
                         <div class="settings__row">
                             <p class="settings__label">Pelipäivät</p>
@@ -62,26 +74,21 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                     </div>
                 </div>
             </section>
-            <!-- pelaajien hallinta -->
-            <section class="settings__players settings__card" aria-labelledby="players-settings-title">
-                <h2 id="players-settings-title">Pelaajien hallinta</h2>
-                <p>Lisää ja poista pelaajia.</p>
-                <button type="button" class="settings__primary" data-settings-open="manage-players">Hallitse pelaajia</button>
-            </section>
             <!-- käyttäjien hallinta -->
             <section class="settings__accounts" aria-labelledby="account-settings-title">
                 <h2 id="account-settings-title">Käyttäjien hallinta</h2>
-                <div class="settings__card settings__account-list">
+                <div class="settings__card settings__list">
                     <?php if (!$settingsAccounts): ?>
                         <p class="settings__empty">Ei käyttäjiä.</p>
                     <?php else: ?>
-                        <div class="settings__account-row settings__account-heading">
+                        <div class="settings__list-row settings__list-heading">
                             <span>Nimi<span class="settings__mobile-role"> / Rooli</span></span>
                             <span class="settings__desktop-role">Rooli</span>
                             <span>Toiminnot</span>
                         </div>
+                        <!-- käyttäjälistaus -->
                         <?php foreach ($settingsAccounts as $account): ?>
-                            <div class="settings__account-row">
+                            <div class="settings__list-row">
                                 <div class="settings__account-identity"><strong><?= htmlspecialchars($roles[(int) $account['rooli']] ?? 'Tuntematon rooli', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></strong>
                                     <small><?= $roles[(int) $account['rooli']] ?? 'Tuntematon rooli' ?></small>
                                 </div>
@@ -89,6 +96,34 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                                     aria-label="Muokkaa käyttäjää <?= htmlspecialchars($account['rooli'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                                     <img src="../assets/asetukset/muokkaa.svg" width="21" height="21" alt="">
                                 </button>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+            </section>
+            <!-- pelaajien hallinta -->
+            <section class="settings__players" aria-labelledby="players-settings-title">
+                <div class="settings__row settings__section-heading">
+                    <h2 id="players-settings-title">Pelaajien hallinta</h2>
+                    <button type="button" class="settings__primary" data-settings-open="add-player">
+                        <img class="app-icon" src="../assets/lucide/user-plus.svg" alt="">
+                        Lisää pelaaja
+                    </button>
+                </div>
+                <!-- pelaajien lista -->
+                <div class="settings__card settings__list">
+                    <?php if (!$settingsPlayers): ?>
+                        <p class="settings__empty">Ei pelaajia.</p>
+                    <?php else: ?>
+                        <div class="settings__list-row settings__list-heading">
+                            <span>Nimi</span>
+                            <span>Toiminnot</span>
+                        </div>
+                        <?php foreach ($settingsPlayers as $player): ?>
+                            <div class="settings__list-row">
+                                <span><?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></span>
+                                <button type="button" data-settings-open="remove-<?= (int) $player['id'] ?>"
+                                    aria-label="Poista pelaaja <?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">Poista</button>
                             </div>
                         <?php endforeach; ?>
                     <?php endif; ?>
@@ -128,26 +163,6 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                 require __DIR__ . '/../components/dialog.php';
                 ?>
             <?php endif; ?>
-            <!-- pelaajien hallinta -->
-            <?php ob_start(); ?>
-                <div class="settings__dialog-body">
-                    <button type="button" class="settings__primary" data-settings-open="add-player">+ Lisää pelaaja</button>
-                    <?php if (!$settingsPlayers): ?><p>Ei pelaajia.</p><?php endif; ?>
-                    <?php foreach ($settingsPlayers as $player): ?>
-                        <div class="settings__row">
-                            <span><?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></span>
-                            <button type="button" data-settings-open="remove-<?= (int) $player['id'] ?>">Poista</button>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-            <?php
-            // digalogin sisältö, otsikko ja sulkemispainikkeen teksti määritellään ennen dialog.php:n sisällyttämistä
-            $dialogContent = ob_get_clean();
-            $dialogId = 'manage-players';
-            $dialogTitle = 'Pelaajien hallinta';
-            $dialogCloseLabel = 'Sulje';
-            require __DIR__ . '/../components/dialog.php';
-            ?>
             <!-- lisää pelaaja -dialogi -->
             <dialog class="settings__dialog" id="add-player" aria-labelledby="add-title">
                 <div class="settings__dialog-header"><h2 id="add-title">Lisää pelaaja</h2><button type="button" data-settings-close>Sulje</button></div>

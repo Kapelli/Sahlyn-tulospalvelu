@@ -4,7 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$settingsDb = require __DIR__ . '/../config/db.php';
+$settingsDb = require __DIR__ . '/../database/db.php';
 
 // Asetusten käsittelyyn liittyvät funktiot
 function settingsInteger(mixed $value, int $min, int $max): int

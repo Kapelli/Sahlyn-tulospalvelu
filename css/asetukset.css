@@ -94,17 +94,6 @@
     padding: 0;
 }
 
-/* Pelaajien hallinta */
-.settings__players h2 {
-    margin-bottom: 4px;
-    font-size: 18px;
-}
-
-.settings__players p {
-    margin-bottom: 8px;
-    color: #626d80;
-}
-
 .settings .settings__primary {
     width: 100%;
     min-height: 44px;
@@ -114,13 +103,13 @@
     font-weight: 700;
 }
 
-/* Käyttäjien hallinta */
-.settings__account-list {
+/* Pelaajien ja käyttäjien hallinta */
+.settings__list {
     padding: 0;
     overflow: hidden;
 }
 
-.settings__account-row {
+.settings__list-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
@@ -130,11 +119,28 @@
     overflow-wrap: anywhere;
 }
 
-.settings__account-heading {
+.settings__list-heading {
     min-height: 42px;
     background: #e8ebf1;
     font-size: 13px;
     font-weight: 700;
+}
+
+.settings__section-heading {
+    margin-bottom: 16px;
+}
+
+.settings__section-heading h2 {
+    margin: 0;
+}
+
+.settings__section-heading .settings__primary {
+    width: auto;
+    white-space: nowrap;
+}
+
+.settings__players .settings__list-row {
+    grid-template-columns: minmax(0, 1fr) minmax(80px, auto);
 }
 
 .settings__desktop-role {
@@ -247,15 +253,7 @@
         padding: 24px;
     }
 
-    .settings__players {
-        order: 1;
-    }
-
-    .settings__players .settings__primary {
-        width: auto;
-    }
-
-    .settings__account-row {
+    .settings__accounts .settings__list-row {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(92px, auto);
     }
 
