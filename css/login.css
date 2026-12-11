@@ -15,30 +15,13 @@ body {
     color: #20243a;
 }
 
-.sidebar {
-    width: 175px;
-    flex: 0 0 175px;
-    min-height: 100vh;
-    background: #262A33;
-    color: #f6f7fb;
-    display: flex;
-    justify-content: flex-start;
-    align-items: flex-start;
-    padding: 30px 24px 0;
-}
-
-.sidebar span {
-    margin: 0;
-    width: 127px;
-    height: 65px;
-    display: flex;
-    align-items: center;
-    font-size: 18px;
-    font-weight: 750;
+body.login-page #NavButtons {
+    display: none;
 }
 
 .login-area {
     flex: 1;
+    margin-left: 250px;
     min-height: 100vh;
     display: flex;
     align-items: flex-start;
@@ -170,34 +153,38 @@ button:hover {
     line-height: 1.5;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 800px) {
     body {
         display: block;
     }
 
-    .sidebar {
+    body.login-page #navbar {
+        position: relative;
         width: 100%;
-        min-height: 64px;
         height: 64px;
-        padding: 0 20px;
+        flex-direction: row;
     }
 
-    .sidebar span {
+    body.login-page #navbar h1 {
         width: auto;
         height: 64px;
+        margin: 0;
+        box-shadow: none;
     }
 
     .login-area {
+        margin-left: 0;
         min-height: calc(100vh - 64px);
         padding: 48px 16px;
     }
 
-    .login-card, .brand-banner {
+    .login-card {
         width: 100%;
+        max-width: 505px;
     }
 
-    .brand-banner {
-        height: 116px;
+    .banner {
+        width: 100%;
     }
 
     form {
