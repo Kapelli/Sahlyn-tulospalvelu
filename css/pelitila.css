@@ -17,8 +17,9 @@ main {
     border-radius: 18px;
     width: 100%;
     max-width: 1068px;
-    height: 255px;
+    height: 290px;
     margin: 0 auto;
+        position: relative;
 }
 
 .eranumero {
@@ -335,14 +336,15 @@ main {
 .LopetusNappiDiv {
     display: flex;
     justify-content: center;
+    margin-bottom: 10px;
 }
 
 .lopetusnappi {
     display: flex;
     justify-content: center;
     background-color: #C9002B;
-    width: 170px;
-    height: 80px;
+    width: 100px;
+    height: 55px;
     border-radius: 12px;
     border: 0px
 }
@@ -350,10 +352,13 @@ main {
 .lopetusnappi p {
     color: #FFF;
     font-family: "Segoe UI", sans-serif;
-    font-size: 24px;
+    font-size: 20px;
     font-style: normal;
     font-weight: 700;
     line-height: normal;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 

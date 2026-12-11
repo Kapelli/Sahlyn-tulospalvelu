@@ -337,6 +337,7 @@ $mustat = mysqli_query($mysqli, $sql);
             <div class="pelitaulu">
                 <div class="eranumero">
                     <nav class="eraNav" aria-label="Valitse erä">
+                    
                         <?php foreach ($eras as $row) { ?>
                             <?php $availableEraNumber = (int) $row['eran_numero']; ?>
 
@@ -374,6 +375,20 @@ $mustat = mysqli_query($mysqli, $sql);
                     <p class="pistetauluMaalitMusta"><?= $teamScores[2] ?></p>
                     <p class="pistetauluMusta">MUSTAT</p>
                 </div>
+                                            <!-- Pelin lopettaminen. -->
+            <div class="LopetusNappiDiv">
+                <?php if ($peliVainKatselu) { ?>
+                    <p role="status"><?= $peliTilaviesti ?></p>
+                <?php } else { ?>
+                    <form method="post" action="<?= htmlspecialchars($pelitilaUrl, ENT_QUOTES, 'UTF-8') ?>"
+                        onsubmit="return confirm('Haluatko varmasti lopettaa pelin?');">
+                        <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
+                        <button type="submit" name="action" value="finish_game" class="lopetusnappi">
+                            <p>Lopeta</p>
+                        </button>
+                    </form>
+                <?php } ?>
+            </div>
             </div>
 
             <!-- Joukkueiden pelaajat ja maalit. -->
@@ -481,21 +496,6 @@ $mustat = mysqli_query($mysqli, $sql);
                         <?php } ?>
                     </div>
                 </div>
-            </div>
-
-            <!-- Pelin lopettaminen. -->
-            <div class="LopetusNappiDiv">
-                <?php if ($peliVainKatselu) { ?>
-                    <p role="status"><?= $peliTilaviesti ?></p>
-                <?php } else { ?>
-                    <form method="post" action="<?= htmlspecialchars($pelitilaUrl, ENT_QUOTES, 'UTF-8') ?>"
-                        onsubmit="return confirm('Haluatko varmasti lopettaa pelin?');">
-                        <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
-                        <button type="submit" name="action" value="finish_game" class="lopetusnappi">
-                            <p>Lopeta</p>
-                        </button>
-                    </form>
-                <?php } ?>
             </div>
         </main>
     </div>
