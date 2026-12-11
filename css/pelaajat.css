@@ -135,15 +135,20 @@
 /* Pelaajalista */
 
 .players__roster {
-    display: grid;
-    gap: 4px;
-    margin: 0;
-    padding: 12px 16px 16px;
-    list-style: none;
+    flex: none;
 }
 
-.players__roster:empty {
-    display: none;
+.players__roster,
+.players__dialog-roster {
+    block-size: clamp(12rem, 40vh, 22rem);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+}
+
+.players__roster:focus-visible,
+.players__dialog-roster:focus-visible {
+    outline: 2px solid #525d6d;
+    outline-offset: -2px;
 }
 
 /* Pelaajarivi */
@@ -234,12 +239,23 @@
 .players .settings__dialog {
     box-sizing: border-box;
     width: min(440px, calc(100% - 32px));
-    max-height: 85vh;
-    overflow-y: auto;
+    max-height: 85dvh;
+    overflow: hidden;
 }
 
-.players .settings__dialog-body {
+.players .settings__dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.players .settings__dialog-header {
+    flex-shrink: 0;
+}
+
+.players .players__dialog-roster {
     box-sizing: border-box;
+    align-content: start;
+    min-block-size: 0;
     padding: 16px;
 }
 
@@ -408,12 +424,6 @@
             clamp(16px, 4vw, 52px) 40px;
     }
 
-    .players__roster:not(:empty)::before {
-        content: "PELAAJA";
-        color: #657080;
-        font-size: 14px;
-        font-weight: 700;
-    }
 }
 
 /* Suuri näyttö */
@@ -441,12 +451,6 @@
     .players__team {
         display: flex;
         flex-direction: column;
-    }
-
-    .players__roster {
-        flex: 1;
-        grid-template-rows: auto;
-        grid-auto-rows: minmax(56px, 1fr);
     }
 
     .players__date label {
