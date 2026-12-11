@@ -8,6 +8,7 @@ $navbarBasePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES | ENT_SUB
 $mysqli = require __DIR__ . '/../database/db.php';
 require_once __DIR__ . "/../Evaste/session.php";
 
+// Estää pääsyn sivulle, jos käyttäjä ei ole admin- tai pelaaja-roolissa. Jos käyttäjä ei ole admin tai pelaaja, palautetaan 403 -virhekoodi ja lopetetaan suoritus.
 if (!in_array($_SESSION["rooli"] ?? "", ["admin", "pelaaja"], true)) {
     http_response_code(403);
     exit("Pääsy estetty.");

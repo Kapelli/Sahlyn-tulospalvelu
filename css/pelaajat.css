@@ -135,15 +135,20 @@
 /* Pelaajalista */
 
 .players__roster {
-    display: grid;
-    gap: 4px;
-    margin: 0;
-    padding: 12px 16px 16px;
-    list-style: none;
+    flex: none;
+    block-size: var(--settings-list-height);
+    scrollbar-gutter: stable;
 }
 
-.players__roster:empty {
-    display: none;
+.players__dialog-roster {
+    block-size: clamp(12rem, 40vh, 22rem);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+}
+
+.players__dialog-roster:focus-visible {
+    outline: 2px solid #525d6d;
+    outline-offset: -2px;
 }
 
 /* Pelaajarivi */
@@ -234,12 +239,23 @@
 .players .settings__dialog {
     box-sizing: border-box;
     width: min(440px, calc(100% - 32px));
-    max-height: 85vh;
-    overflow-y: auto;
+    max-height: 85dvh;
+    overflow: hidden;
 }
 
-.players .settings__dialog-body {
+.players .settings__dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.players .settings__dialog-header {
+    flex-shrink: 0;
+}
+
+.players .players__dialog-roster {
     box-sizing: border-box;
+    align-content: start;
+    min-block-size: 0;
     padding: 16px;
 }
 
@@ -331,10 +347,11 @@
 .players__finished {
     display: grid;
     justify-items: center;
-    gap: 16px;
-    max-width: 560px;
+    gap: 8px;
+    width: fit-content;
+    max-width: 100%;
     margin: 0 auto;
-    padding: clamp(20px, 4vw, 32px);
+    padding: 10px 12px;
     border-radius: 12px;
     background: #252a33;
     color: white;
@@ -343,11 +360,13 @@
 
 .players__finished h2 {
     margin: 0;
-    font-size: clamp(18px, 2vw, 22px);
+    font-size: 16px;
 }
 
 .players__finished .players__start {
-    padding-inline: 20px;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 14px;
 }
 
 /* Virheilmoitus */
@@ -408,12 +427,6 @@
             clamp(16px, 4vw, 52px) 40px;
     }
 
-    .players__roster:not(:empty)::before {
-        content: "PELAAJA";
-        color: #657080;
-        font-size: 14px;
-        font-weight: 700;
-    }
 }
 
 /* Suuri näyttö */
@@ -441,12 +454,6 @@
     .players__team {
         display: flex;
         flex-direction: column;
-    }
-
-    .players__roster {
-        flex: 1;
-        grid-template-rows: auto;
-        grid-auto-rows: minmax(56px, 1fr);
     }
 
     .players__date label {

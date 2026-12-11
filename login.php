@@ -1,33 +1,37 @@
 <?php
-
+// session.php tiedosto sisältää session_start() ja CSRF-suojauksen funktiot.
 require_once __DIR__ . "/Evaste/session.php";
-
+// db.php sisältää tietokantayhteyden luomisen ja palauttaa $db muuttujan, jota käytetään tietokantakyselyissä.
 $db = require __DIR__ . "/database/db.php";
 
+// $error muuttujaa käytetään virheilmoitusten näyttämiseen kirjautumislomakkeessa.
 $error = "";
-// Roolit ja niiden vastaavat arvot tietokannassa
+// Roolit ja niiden vastaavat arvot tietokannassa.
 $databaseRoles = [
     "admin" => 0,
     "pelaaja" => 1,
 ];
-// roleRedirects määrittää, mihin sivulle käyttäjä ohjataan roolinsa perusteella.
+// roleRedirects määrittää, mille sivulle käyttäjä ohjataan roolinsa perusteella kirjautumisen yhteydessä.
 $roleRedirects = [
-    "admin" => "sivustot/Pelaajat.php",
-    "pelaaja" => "sivustot/Tilastot.php",
+    "admin" => "/Sahlyn-tulospalvelu/sivustot/pelaajat.php?otsikko=Pelaajat",
+    "pelaaja" => "/Sahlyn-tulospalvelu/sivustot/Tilastot.php?otsikko=Tilastot",
 ];
-
+// Jos käyttäjä on jo kirjautunut sisään, ohjataan hänet suoraan roolinsa mukaiselle sivulle.
 $currentRole = $_SESSION["rooli"] ?? "";
 if (is_string($currentRole) && isset($roleRedirects[$currentRole])) {
     header("Location: " . $roleRedirects[$currentRole]);
     exit;
 }
-
+// Tarkistetaan, onko lomake lähetetty POST-menetelmällä.
+// csrfIsValid tarkistaa, onko CSRF-tunniste (token) voimassa. Tokenin tarkoitus on suojata lomakkeet CSRF-hyökkäyksiltä.
+// Jos tunniste ei ole voimassa, palautetaan 403 -virhekoodi ja lopetetaan suoritus ja näytetään virheilmoitus.
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (!csrfIsValid("login", $_POST["token"] ?? null)) {
         http_response_code(403);
         exit("Toiminto ei ole sallittu.");
     }
-
+// Tarkistetaan, että rooli ja salasana on asetettu ja että ne ovat merkkijonoja.
+// Jos rooli on määritelty tietokannassa ja salasana on merkkijono, suoritetaan tietokantakysely, joka hakee käyttäjän salasanan tietokannasta.
     $rooli = $_POST["rooli"] ?? "";
     $password = $_POST["password"] ?? "";
     if (is_string($rooli) && isset($databaseRoles[$rooli]) && is_string($password)) {
@@ -35,7 +39,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             "SELECT salasana FROM kayttajat WHERE rooli = ?",
             [$databaseRoles[$rooli]]
         );
-
+// Kun tietokantakysely on suoritettu, tarkistetaan jokainen palautettu käyttäjätili.
+// Generoidaan uusi istuntotunnus (session ID) ja asetetaan $_SESSION["rooli"] käyttäjän rooliksi, jos salasana vastaa tietokannassa olevaa hash-arvoa.
+// Jos rooli ja salasana eivät täsmää, asetetaan virheilmoitus, joka näytetään kirjautumislomakkeessa.
+// Jos rooli ja salasana täsmäävät, käyttäjä ohjataan roolinsa mukaiselle sivulle.
         while ($account = $result->fetch_assoc()) {
             if (is_string($account["salasana"] ?? null) && password_verify($password, $account["salasana"])) {
                 session_regenerate_id(true);
@@ -57,7 +64,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sählykerhon tulospalvelu</title>
     <link rel="stylesheet" href="css/login.css">
-    <link rel="icon" type="image/x-icon" href="../assets/favicon/favicon.ico">
+    <link rel="icon" type="image/x-icon" href="assets/favicon/favicon.ico">
 </head>
 <body>
     <aside class="sidebar" aria-label="Sivupalkki">

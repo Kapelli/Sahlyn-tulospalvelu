@@ -139,6 +139,30 @@
     white-space: nowrap;
 }
 
+.settings__scroll-list {
+    --settings-list-height: clamp(12rem, 40vh, 22rem);
+
+    max-block-size: var(--settings-list-height);
+    overflow-y: auto;
+    scroll-padding-block-start: 42px;
+}
+
+.settings__players .settings__scroll-list {
+    block-size: var(--settings-list-height);
+    scrollbar-gutter: stable;
+}
+
+.settings__scroll-list:focus-visible {
+    outline: 2px solid #525d6d;
+    outline-offset: -2px;
+}
+
+.settings__scroll-list .settings__list-heading {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+}
+
 .settings__players .settings__list-row {
     grid-template-columns: minmax(0, 1fr) minmax(80px, auto);
 }
@@ -157,6 +181,12 @@
     border: 1px solid #d9dfe8;
     border-radius: 8px;
     background: white;
+}
+
+.settings__notice--success {
+    border-color: #86bb96;
+    background: #eaf7ed;
+    color: #17613a;
 }
 
 /* Dialogien kehys ja tausta */

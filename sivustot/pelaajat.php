@@ -1,14 +1,14 @@
-
 <?php
 $pageTitle = 'Pelaajat';
 require_once __DIR__ . "/../Evaste/session.php";
 
+// Estää pääsyn sivulle, jos käyttäjä ei ole admin-roolissa. Jos käyttäjä ei ole admin, palautetaan 403 -virhekoodi ja lopetetaan suoritus.
 if (($_SESSION["rooli"] ?? "") !== "admin") {
     http_response_code(403);
     exit("Pääsy estetty.");
 }
 require __DIR__ . '/../functions/pelaajat.php';
-$basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
+$basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <!doctype html>
 <html lang="fi">
@@ -50,7 +50,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
                 <?php if (!empty($error)): ?>
 
                     <p class="players__error" role="alert">
-                        <?= htmlspecialchars($error) ?>
+                        <?= htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
                     </p>
 
                 <?php endif; ?>
@@ -83,7 +83,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
                                         src="<?= $basePath ?>assets/lucide/shirt.svg"
                                         alt="">
 
-                                    <?= htmlspecialchars($team['nimi']) ?>
+                                    <?= htmlspecialchars($team['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
 
                                 </h2>
 
@@ -107,61 +107,63 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
                             </div>
 
                             <!-- Tiimin pelaajat -->
-                            <?php if (empty($teamPlayers)): ?>
+                            <div class="players__roster settings__scroll-list" tabindex="0" role="region" aria-labelledby="team-<?= $teamId ?>">
+                                <?php if (empty($teamPlayers)): ?>
 
-                                <div class="players__row players__row--empty">
-                                    <span>Ei pelaajia.</span>
-                                </div>
-
-                            <?php else: ?>
-
-                                <?php foreach ($teamPlayers as $player): ?>
-
-                                    <div class="players__row">
-
-                                        <span>
-                                            <?= htmlspecialchars($player['nimi']) ?>
-                                        </span>
-
-                                        <!-- Poista pelaaja -->
-                                        <?php if ($canEditLineup): ?>
-
-                                            <form method="post">
-                                                <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelaajat'), ENT_QUOTES, 'UTF-8') ?>">
-
-                                                <input type="hidden"
-                                                    name="player_id"
-                                                    value="<?= (int) $player['id'] ?>">
-
-                                                <input type="hidden"
-                                                    name="team_id"
-                                                    value="<?= $teamId ?>">
-
-                                                <button type="submit"
-                                                    class="players__remove"
-                                                    name="action"
-                                                    value="remove-player-from-team">
-
-                                                    Poista
-
-                                                </button>
-
-                                            </form>
-
-                                        <?php endif; ?>
-
+                                    <div class="players__row players__row--empty">
+                                        <span>Ei pelaajia.</span>
                                     </div>
 
-                                <?php endforeach; ?>
+                                <?php else: ?>
 
-                            <?php endif; ?>
+                                    <?php foreach ($teamPlayers as $player): ?>
+
+                                        <div class="players__row">
+
+                                            <span>
+                                                <?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
+                                            </span>
+
+                                            <!-- Poista pelaaja -->
+                                            <?php if ($canEditLineup): ?>
+
+                                                <form method="post">
+                                                    <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelaajat'), ENT_QUOTES, 'UTF-8') ?>">
+
+                                                    <input type="hidden"
+                                                        name="player_id"
+                                                        value="<?= (int) $player['id'] ?>">
+
+                                                    <input type="hidden"
+                                                        name="team_id"
+                                                        value="<?= $teamId ?>">
+
+                                                    <button type="submit"
+                                                        class="players__remove"
+                                                        name="action"
+                                                        value="remove-player-from-team">
+
+                                                        Poista
+
+                                                    </button>
+
+                                                </form>
+
+                                            <?php endif; ?>
+
+                                        </div>
+
+                                    <?php endforeach; ?>
+
+                                <?php endif; ?>
+                            </div>
 
                             <!-- Lisää pelaaja -dialogi -->
                             <?php if ($canEditLineup): ?>
 
                                 <?php ob_start(); ?>
 
-                                <div class="settings__dialog-body">
+                                <div class="settings__dialog-body players__dialog-roster" tabindex="0" role="region" aria-label="Valittavissa olevat pelaajat">
 
                                     <?php if (empty($allPlayers)): ?>
 
@@ -184,7 +186,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
                                                     value="<?= $teamId ?>">
 
                                                 <span>
-                                                    <?= htmlspecialchars($player['nimi']) ?>
+                                                    <?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
                                                 </span>
 
                                                 <button type="submit"
