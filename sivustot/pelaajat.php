@@ -107,7 +107,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES | ENT_SUBSTITUT
                             </div>
 
                             <!-- Tiimin pelaajat -->
-                            <div class="players__roster" tabindex="0" role="region" aria-labelledby="team-<?= $teamId ?>">
+                            <div class="players__roster settings__scroll-list" tabindex="0" role="region" aria-labelledby="team-<?= $teamId ?>">
                                 <?php if (empty($teamPlayers)): ?>
 
                                     <div class="players__row players__row--empty">

@@ -136,16 +136,16 @@
 
 .players__roster {
     flex: none;
+    block-size: var(--settings-list-height);
+    scrollbar-gutter: stable;
 }
 
-.players__roster,
 .players__dialog-roster {
     block-size: clamp(12rem, 40vh, 22rem);
     overflow-y: auto;
     scrollbar-gutter: stable;
 }
 
-.players__roster:focus-visible,
 .players__dialog-roster:focus-visible {
     outline: 2px solid #525d6d;
     outline-offset: -2px;
