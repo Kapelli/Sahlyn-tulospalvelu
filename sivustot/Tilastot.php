@@ -352,6 +352,17 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                     ?>
 
                     <template id="matchDetailsTemplate">
+
+                        <h2 class="matchDetails-header">Maalitilasto</h2>
+
+                        <div class="paiva-napit" data-js-match-filter>
+                            <button type="button" class="paiva-nappi aktiivinen">Kaikki</button>
+                            <button type="button" class="paiva-nappi">Erä 1</button>
+                            <button type="button" class="paiva-nappi">Erä 2</button>
+                            <button type="button" class="paiva-nappi">Erä 3</button>
+                        </div>
+
+
                         <table class="ottelut">
                             <thead>
                                 <tr>
