@@ -163,7 +163,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
 
                                 <?php ob_start(); ?>
 
-                                <div class="settings__dialog-body">
+                                <div class="settings__dialog-body players__dialog-roster" tabindex="0" role="region" aria-label="Valittavissa olevat pelaajat">
 
                                     <?php if (empty($allPlayers)): ?>
 

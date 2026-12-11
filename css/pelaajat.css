@@ -136,12 +136,17 @@
 
 .players__roster {
     flex: none;
+}
+
+.players__roster,
+.players__dialog-roster {
     block-size: clamp(12rem, 40vh, 22rem);
     overflow-y: auto;
     scrollbar-gutter: stable;
 }
 
-.players__roster:focus-visible {
+.players__roster:focus-visible,
+.players__dialog-roster:focus-visible {
     outline: 2px solid #525d6d;
     outline-offset: -2px;
 }
@@ -234,12 +239,23 @@
 .players .settings__dialog {
     box-sizing: border-box;
     width: min(440px, calc(100% - 32px));
-    max-height: 85vh;
-    overflow-y: auto;
+    max-height: 85dvh;
+    overflow: hidden;
 }
 
-.players .settings__dialog-body {
+.players .settings__dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.players .settings__dialog-header {
+    flex-shrink: 0;
+}
+
+.players .players__dialog-roster {
     box-sizing: border-box;
+    align-content: start;
+    min-block-size: 0;
     padding: 16px;
 }
 
