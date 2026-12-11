@@ -347,10 +347,11 @@
 .players__finished {
     display: grid;
     justify-items: center;
-    gap: 16px;
-    max-width: 560px;
+    gap: 8px;
+    width: fit-content;
+    max-width: 100%;
     margin: 0 auto;
-    padding: clamp(20px, 4vw, 32px);
+    padding: 10px 12px;
     border-radius: 12px;
     background: #252a33;
     color: white;
@@ -359,11 +360,13 @@
 
 .players__finished h2 {
     margin: 0;
-    font-size: clamp(18px, 2vw, 22px);
+    font-size: 16px;
 }
 
 .players__finished .players__start {
-    padding-inline: 20px;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 14px;
 }
 
 /* Virheilmoitus */
