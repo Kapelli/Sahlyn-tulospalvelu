@@ -199,6 +199,7 @@
     background: transparent;
     color: white;
     font-size: 13px;
+    cursor: pointer;
 }
 
 .settings__dialog-body {

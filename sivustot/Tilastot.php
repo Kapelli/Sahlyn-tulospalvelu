@@ -353,21 +353,19 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
                     <template id="matchDetailsTemplate">
 
+                        <!-- FIXME: add class -->
                         <h2 class="matchDetails-header">Maalitilasto</h2>
+                        
+                        <span class="alaotsikko matchDetails-header" data-js-match-date></span>
 
-                        <div class="paiva-napit" data-js-match-filter>
-                            <button type="button" class="paiva-nappi aktiivinen">Kaikki</button>
-                            <button type="button" class="paiva-nappi">Erä 1</button>
-                            <button type="button" class="paiva-nappi">Erä 2</button>
-                            <button type="button" class="paiva-nappi">Erä 3</button>
-                        </div>
+                        <div class="paiva-napit" data-js-match-filter></div>
 
 
                         <table class="ottelut">
                             <thead>
                                 <tr>
-                                    <th>Erä</th>
                                     <th>Pelaaja</th>
+                                    <th>Maalit</th>
                                     <th>Joukkue</th>
                                 </tr>
                             </thead>
