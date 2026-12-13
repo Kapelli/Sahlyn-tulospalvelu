@@ -14,6 +14,19 @@ CREATE TABLE `kayttajat` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS `password_reset_tokens` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `kayttaja_id` INT NOT NULL,
+  `token_hash` CHAR(64) NOT NULL,
+  `expires_at` DATETIME NOT NULL,
+  `used_at` DATETIME NULL DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_password_reset_token_hash` (`token_hash`),
+  KEY `idx_password_reset_user` (`kayttaja_id`),
+  FOREIGN KEY (`kayttaja_id`) REFERENCES `kayttajat` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE `pelaajat` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `nimi` VARCHAR(100) NOT NULL,
