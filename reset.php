@@ -143,15 +143,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Unohtunut salasana</title>
-    <link rel="stylesheet" href="css/page-layout.css">
     <link rel="stylesheet" href="css/login.css">
 </head>
-<body class="login-page">
-    <?php
-    $navbarBasePath = "";
-    include __DIR__ . "/components/navbar.php";
-    ?>
-
+<body>
     <main class="login-area">
         <section class="login-card" aria-labelledby="reset-title">
             <h1 class="banner"><span>SALIBANDY</span></h1>
