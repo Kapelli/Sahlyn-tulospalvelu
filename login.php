@@ -63,13 +63,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sählykerhon tulospalvelu</title>
+    <link rel="stylesheet" href="css/page-layout.css">
     <link rel="stylesheet" href="css/login.css">
     <link rel="icon" type="image/x-icon" href="assets/favicon/favicon.ico">
 </head>
-<body>
-    <aside class="sidebar" aria-label="Sivupalkki">
-        <span>SALIBANDY</span>
-    </aside>
+<body class="login-page">
+    <?php
+    $navbarBasePath = '';
+    include __DIR__ . '/components/navbar.php';
+    ?>
 
     <main class="login-area">
         <section class="login-card" aria-labelledby="login-title">
