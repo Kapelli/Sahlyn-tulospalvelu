@@ -1,25 +1,79 @@
+/* =====================================================
+   PELITILA – RESPONSIIVINEN TYYLITIEDOSTO (v2)
+   Mobile first:
+   1) puhelin pystyssä (oletus)
+   2) tabletit ja leveämmät (min-width: 768px)
+   3) puhelin vaakatasossa (matala näyttö)
+   4) iso näyttö, sivu lukitaan ruudun korkuiseksi
+===================================================== */
+
+main {
+    /* Muuttujat koskevat vain tämän sivun sisältöä, ei navbaria.
+       Navbarin + headerin yhteiskorkeus: säädä tarvittaessa. */
+    --chrome-h: 113px;
+
+    --c-border: #E1E5EB;
+    --c-red: #C9002B;
+    --c-red-dark: #A90025;
+    --c-text: #18191E;
+    --c-muted: #8A91A0;
+}
+
+
+/* ==============================
+   YLEISET ASETUKSET
+============================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
 body {
     margin: 0;
     padding: 0;
 }
 
-main {
-    margin-left: 0;
-    padding: 25px 20px 0;
+/* Vain sivun sisällön napit – navbarin nappeihin ei kosketa */
+main button {
+    font-family: inherit;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
-.pelitaulu {
+main {
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
-    background-color: #FFF;
-    border: 1px solid #E1E5EB;
-    border-radius: 18px;
+    min-width: 0;
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    padding: 12px max(10px, env(safe-area-inset-right)) 24px max(10px, env(safe-area-inset-left));
+}
+
+
+/* ==============================
+   PELITAULU
+============================== */
+
+.pelitaulu {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+
     width: 100%;
     max-width: 1068px;
-    height: 290px;
+    min-height: 190px;
+    height: auto;
     margin: 0 auto;
-        position: relative;
+
+    background-color: #FFF;
+    border: 1px solid var(--c-border);
+    border-radius: 18px;
 }
 
 .eranumero {
@@ -27,17 +81,16 @@ main {
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    gap: 4px;
+    gap: 6px 8px;
+
     width: 100%;
-    padding: 5px 12px 0;
-    box-sizing: border-box;
+    padding: 10px 10px 0;
+
     color: #313743;
-    text-align: center;
-    font-family: "Segoe UI", sans-serif;
-    font-size: 35px;
-    font-style: normal;
+    font-size: clamp(18px, 4vw, 35px);
     font-weight: 700;
     line-height: 1.2;
+    text-align: center;
 }
 
 .eraNav {
@@ -50,17 +103,21 @@ main {
 
 .eraNappi {
     display: flex;
-    min-width: 48px;
-    height: 40px;
-    padding: 0 8px;
     justify-content: center;
     align-items: center;
-    box-sizing: border-box;
+
+    min-width: 44px;
+    height: 40px;
+    padding: 0 10px;
+
     border: 1px solid #C9CDD4;
     border-radius: 8px;
+
     background: #FFF;
-    color: #18191E;
-    font: 700 15px "Segoe UI", sans-serif;
+    color: var(--c-text);
+
+    font-size: clamp(12px, 1.6vw, 15px);
+    font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
 }
@@ -76,8 +133,11 @@ main {
 }
 
 .eraNappi:focus-visible,
-.seuraavaEraNappi:focus-visible {
-    outline: 2px solid #C9002B;
+.seuraavaEraNappi:focus-visible,
+.lopetusnappi:focus-visible,
+.MaalinButton:focus-visible,
+.JoukkueOtsikkoNappi:focus-visible {
+    outline: 2px solid var(--c-red);
     outline-offset: 2px;
 }
 
@@ -86,9 +146,11 @@ main {
     flex: 0 0 100%;
     justify-content: center;
     align-items: center;
+
     color: #313743;
-    font: 700 20px "Segoe UI", sans-serif;
-    white-space: nowrap;
+    font-size: clamp(14px, 2.6vw, 20px);
+    font-weight: 700;
+    text-align: center;
 }
 
 .eranVoittaja--punaiset {
@@ -100,27 +162,45 @@ main {
 }
 
 .eraNextForm {
-    margin: 0;
     display: flex;
+    margin: 0;
 }
 
 .seuraavaEraNappi {
     height: 40px;
-    padding: 0 12px;
-    border: 1px solid #C9002B;
+    padding: 0 14px;
+
+    border: 1px solid var(--c-red);
     border-radius: 8px;
-    background: #C9002B;
+
+    background: var(--c-red);
     color: #FFF;
-    font: 700 14px "Segoe UI", sans-serif;
+
+    font-size: clamp(12px, 1.6vw, 14px);
+    font-weight: 700;
     cursor: pointer;
 }
 
+.seuraavaEraNappi:hover {
+    background: var(--c-red-dark);
+}
+
+
+/* ==============================
+   PISTETAULU
+============================== */
+
 .pistetaulu {
-    display: flex;
-    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
     justify-content: center;
     align-items: center;
-    gap: 40px;
+
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: clamp(6px, 2.5vw, 40px);
+
+    padding: 8px clamp(8px, 2vw, 20px);
 }
 
 .pistetaulu p {
@@ -128,171 +208,354 @@ main {
     white-space: nowrap;
 }
 
+.pistetauluPunainen,
+.pistetauluMusta {
+    text-align: center;
+    font-size: clamp(10px, 3.2vw, 35px);
+    font-weight: 700;
+}
 
 .pistetauluPunainen {
     color: #B91930;
-    text-align: center;
-    font-family: "Segoe UI", sans-serif;
-    font-size: 35px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: normal;
-}
-
-.pistetauluMaalitPunainen {
-    color: #C81E32;
-    font-family: "Segoe UI", sans-serif;
-    font-size: 180px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: 1;
-        margin: 0;
-    padding: 0;
-}
-
-.pistetauluMaalitViiva {
-    color: #101113;
-    text-align: center;
-    font-family: "Segoe UI", sans-serif;
-    font-size: 180px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: 1;
-}
-
-.pistetauluMaalitMusta {
-    color: #101113;
-    text-align: center;
-    font-family: "Segoe UI", sans-serif;
-    font-size: 180px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: 1;
-    margin: 0;
 }
 
 .pistetauluMusta {
     color: #21242B;
-    text-align: center;
-    font-family: "Segoe UI", sans-serif;
-    font-size: 34.856px;
-    font-style: normal;
+}
+
+.pistetauluMaalitPunainen,
+.pistetauluMaalitViiva,
+.pistetauluMaalitMusta {
+    font-size: clamp(48px, 16vw, 130px);
     font-weight: 700;
-    line-height: normal;
+    line-height: 1;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.pistetauluMaalitPunainen {
+    color: #C81E32;
+}
+
+.pistetauluMaalitViiva,
+.pistetauluMaalitMusta {
+    color: #101113;
 }
 
 
+/* ==============================
+   PELIN LOPETTAMINEN
+   Normaalissa virrassa → ei mene numeroiden päälle.
+============================== */
 
-/*
-    PISTEIDEN JAKO
-*/
+.LopetusNappiDiv {
+    position: static;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 0 12px 12px;
+}
+
+.LopetusNappiDiv form {
+    margin: 0;
+}
+
+.LopetusNappiDiv > p {
+    margin: 0;
+    color: #5B6270;
+    font-size: clamp(12px, 2vw, 15px);
+    text-align: center;
+}
+
+.lopetusnappi {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    min-width: 100px;
+    height: 48px;
+    padding: 0 16px;
+
+    border: 0;
+    border-radius: 12px;
+
+    background-color: var(--c-red);
+    cursor: pointer;
+}
+
+.lopetusnappi:hover {
+    background-color: var(--c-red-dark);
+}
+
+.lopetusnappi p,
+.lopetusnappi span {
+    margin: 0;
+    color: #FFF;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+
+/* ==============================
+   JOUKKUEIDEN ASETTELU
+============================== */
 
 .PisteidenJako {
     display: flex;
-    flex-direction: row;
-    justify-content: center;
-    margin-top: 58px;
-    gap: 200px;
-}
+    flex-direction: column;
+    align-items: center;
 
-
-
-/*
-    PUNAINEN JOUKKUE OTSIKKO
-*/
-
-
-.PunainenJoukkue {
-    background-color: #FFF;
-    border: 1px solid #E1E5EB;
-    border-radius: 18px;
-    flex: 1 1 0;
-    max-width: 435px;
-    min-width: 0;
-    height: 450px;
-
-}
-
-
-.PunainenJoukkueOtsikko {
-    color: #FFF;
-    font-family: "Segoe UI", sans-serif;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: normal;
-    background-color: #D21D32;
     width: 100%;
-    padding: 30px;
-    border-radius: 20px;
-    position: relative;
-    display: flex;
-    justify-content: center;
-    margin: 0 auto;
+    max-width: 1068px;
+    margin: 16px auto 0;
+    gap: 16px;
 }
 
-/*
-    Musta JOUKKUE OTSIKKO
-*/
 
-
-.MustaJoukkue {
-    background-color: #FFF;
-    border: 1px solid #E1E5EB;
-    border-radius: 18px;
-    flex: 1 1 0;
-    max-width: 435px;
-    min-width: 0;
-    height: 450px;
-
-}
+/* ==============================
+   JOUKKUEKORTIT
+============================== */
 
 .PunainenJoukkue,
 .MustaJoukkue {
+    container-type: inline-size;
+
+    /* Pelaajarivin sarakkeet: numero | nimi | maalit | -1 | +1 */
+    --num-w: 18px;
+    --score-w: 52px;               /* riittää sanalle "MAALIT" */
+    --btn-w: clamp(40px, 11vw, 62px);
+    --btn-h: 40px;
+    --col-gap: 8px;
+    --row-gap: 12px;
+    --side-pad: 14px;
+
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-}
 
-.PelaajaLista {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-}
-
-
-.MustaJoukkueOtsikko {
-    color: #FFF;
-    font-family: "Segoe UI", sans-serif;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: normal;
-    background-color: #20242C;
     width: 100%;
-    padding: 30px;
-    border-radius: 20px;
+    max-width: 560px;
+    min-width: 0;
+    height: auto;
+
+    overflow: hidden;
+
+    background-color: #FFF;
+    border: 1px solid var(--c-border);
+    border-radius: 18px;
+}
+
+@supports (width: 1cqi) {
+    .PunainenJoukkue,
+    .MustaJoukkue {
+        --btn-w: clamp(40px, 14cqi, 62px);
+        --col-gap: clamp(5px, 2cqi, 12px);
+        --side-pad: clamp(10px, 4cqi, 20px);
+    }
+}
+
+.PunainenJoukkueOtsikko,
+.MustaJoukkueOtsikko {
     position: relative;
+
     display: flex;
     justify-content: center;
-    margin: 0 auto;
+    align-items: center;
+
+    width: 100%;
+    min-height: 60px;
+    padding: 12px 64px;
+
+    border-radius: 20px;
+    color: #FFF;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.PunainenJoukkueOtsikko {
+    background-color: #D21D32;
+}
+
+.MustaJoukkueOtsikko {
+    background-color: #20242C;
 }
 
 .JoukkueOtsikkoNappi {
     position: absolute;
-    right: 14px;
     top: 50%;
-    transform: translateY(-50%);
-    width: 46px;
+    right: 12px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 44px;
     height: 40px;
+    padding: 0;
+
+    transform: translateY(-50%);
+
     border: 1px solid #111318;
     border-radius: 6px;
+
     background-color: #FFF;
     color: #111318;
-    font-size: 25px;
+
+    font-size: 24px;
     line-height: 1;
     cursor: pointer;
+}
+
+.JoukkueOtsikkoNappi:hover:not(:disabled) {
+    background-color: #F0F0F0;
+}
+
+
+/* ==============================
+   PELAAJALISTAT
+============================== */
+
+.PelaajaLista {
+    flex: 0 1 auto;
+    min-height: 0;
+    padding: 16px 0 4px;
+
+    overflow-y: visible;
+    overscroll-behavior: contain;
+}
+
+.PunainenPelaajaPisteet,
+.MustaPelaajaPisteet,
+.PunainenPelaaja,
+.MustaPelaaja {
+    display: grid;
+    grid-template-columns:
+        var(--num-w)
+        minmax(0, 1fr)
+        var(--score-w)
+        var(--btn-w)
+        var(--btn-w);
+    align-items: center;
+    column-gap: var(--col-gap);
+
+    margin: 0 var(--side-pad) var(--row-gap);
+}
+
+
+/* Sarakeotsikot (PELAAJA / MAALIT)
+   Toimivat sekä uusilla luokilla että vanhalla first/last-child-rakenteella. */
+
+.PunainenPelaajaPisteet,
+.MustaPelaajaPisteet {
+    margin-bottom: 12px;
+}
+
+.PunainenPelaajaPisteet p,
+.MustaPelaajaPisteet p {
+    margin: 0;
+
+    color: var(--c-muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.PunainenPelaajaPisteet p:first-child,
+.MustaPelaajaPisteet p:first-child,
+.SarakeNimi {
+    grid-column: 2;
+    justify-self: start;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.PunainenPelaajaPisteet p:last-child,
+.MustaPelaajaPisteet p:last-child,
+.SarakeMaalit {
+    grid-column: 3;
+    justify-self: center;
+    text-align: center;
+}
+
+.PelaajaNumero {
+    margin: 0;
+    color: #CA0B33;
+    font-size: 12px;
+    font-weight: 400;
+    text-align: left;
+}
+
+.PelaajaTeksti {
+    display: -webkit-box;
+
+    min-width: 0;
+    margin: 0;
+
+    overflow: hidden;
+    overflow-wrap: anywhere;
+
+    color: var(--c-text);
+    font-size: clamp(13px, 1.6vw, 16px);
+    font-weight: 700;
+    line-height: 1.25;
+
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+.PelaajanPisteet {
+    margin: 0;
+
+    color: var(--c-text);
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.MaalinForm {
+    display: contents;
+}
+
+.MaalinButton {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: var(--btn-w);
+    height: var(--btn-h);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+
+    border: 1px solid #7D8490;
+    border-radius: 6px;
+
+    background: #FFF;
+    cursor: pointer;
+}
+
+.MaalinButton:hover:not(:disabled) {
+    background-color: #F3F4F6;
+}
+
+.MaalinButton:active:not(:disabled) {
+    background-color: #E6E8EC;
+}
+
+.MaalinButton p,
+.MaalinButton span {
+    margin: 0;
+
+    color: var(--c-text);
+    font-size: 16px;
+    font-weight: 700;
+    pointer-events: none;
 }
 
 .JoukkueOtsikkoNappi:disabled,
@@ -301,224 +564,239 @@ main {
     opacity: 0.55;
 }
 
-.MaalinForm {
-    display: contents;
-}
 
-.PunainenPelaajaPisteet,
-.MustaPelaajaPisteet,
-.PunainenPelaaja,
-.MustaPelaaja {
-    display: grid;
-    grid-template-columns: 20px minmax(0, 1fr) 32px 62px 62px;
-    column-gap: 12px;
-    align-items: center;
-    margin-left: 20px;
-    margin-right: 20px;
-    margin-bottom: 15px;
-}
+/* =====================================================
+   KAPEAT PUHELIMET (alle 400 px)
+===================================================== */
 
-.PunainenPelaajaPisteet,
-.MustaPelaajaPisteet {
-    margin-bottom: 20px;
-}
+@media (max-width: 400px) {
 
-.PunainenPelaajaPisteet p,
-.MustaPelaajaPisteet p {
-    margin: 0;
-    color: #9299A6;
-    font-family: "Segoe UI", sans-serif;
-    font-size: 14.523px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: normal;
-}
+    main {
+        padding-top: 10px;
+    }
 
-.LopetusNappiDiv {
-    position: absolute;
-    bottom: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-}
+    .PunainenJoukkue,
+    .MustaJoukkue {
+        --num-w: 14px;
+        --score-w: 46px;
+    }
 
-.lopetusnappi {
-    display: flex;
-    justify-content: center;
-    background-color: #C9002B;
-    width: 110px;
-    height: 60px;
-    border-radius: 12px;
-    border: 0px;
-}
+    .PunainenPelaajaPisteet p,
+    .MustaPelaajaPisteet p {
+        font-size: 11px;
+        letter-spacing: 0;
+    }
 
-.lopetusnappi p {
-    color: #FFF;
-    font-family: "Segoe UI", sans-serif;
-    font-size: 18px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: normal;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    .PunainenJoukkueOtsikko,
+    .MustaJoukkueOtsikko {
+        min-height: 54px;
+        padding: 8px 56px;
+        font-size: 14px;
+    }
+
+    .JoukkueOtsikkoNappi {
+        right: 8px;
+        width: 38px;
+        height: 36px;
+    }
 }
 
 
-.PunainenPelaaja p,
-.MustaPelaaja p {
-    margin-top: 0;
-    margin-bottom: 0;
-}
+/* =====================================================
+   TABLETIT JA LEVEÄMMÄT (768 px ->)
+===================================================== */
 
-.PunainenPelaajaPisteet p:first-child,
-.MustaPelaajaPisteet p:first-child {
-    grid-column: 2;
-}
+@media (min-width: 768px) {
 
-.PunainenPelaajaPisteet p:last-child,
-.MustaPelaajaPisteet p:last-child {
-    grid-column: 3;
-    text-align: center;
-}
+    main {
+        padding-top: 25px;
+        padding-bottom: 24px;
+    }
 
-.PelaajaNumero {
-    color: #CA0B33;
-    font-family: "Segoe UI", sans-serif;
-    font-size: 12px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: normal
-}
-
-.PelaajaTeksti {
-    color: #18191E;
-    font-family: "Segoe UI", sans-serif;
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: normal;
-    margin: 0;
-    min-width: 0;
-    display: -webkit-box;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-}
-
-.PelaajanPisteet {
-    color: #18191E;
-    text-align: center;
-    font-family: "Segoe UI", sans-serif;
-    font-size: 18px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: normal;
-    margin: 0;
-}
-
-.MaalinButton {
-    display: flex;
-    width: 62px;
-    height: 44px;
-    justify-content: center;
-    align-items: center;
-    border-radius: 6px;
-    border: 1px solid #7D8490;
-    background: #FFF;
-    margin: 0;
-}
-
-.MaalinButton p {
-    color: #18191E;
-    font-family: "Segoe UI", sans-serif;
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: normal;
-}
-
-@media (max-width: 1100px) {
-    .PisteidenJako {
-        gap: 24px;
+    .pelitaulu {
+        min-height: 240px;
     }
 
     .pistetaulu {
-        gap: clamp(8px, 2vw, 24px);
-    }
-
-    .pistetauluPunainen,
-    .pistetauluMusta {
-        font-size: clamp(18px, 2.7vw, 30px);
+        padding-top: 12px;
     }
 
     .pistetauluMaalitPunainen,
     .pistetauluMaalitViiva,
     .pistetauluMaalitMusta {
-        font-size: clamp(80px, 13vw, 150px);
+        font-size: clamp(80px, 14vw, 150px);
     }
 
-    .PunainenPelaajaPisteet,
-    .MustaPelaajaPisteet,
-    .PunainenPelaaja,
-    .MustaPelaaja {
-        grid-template-columns: 16px minmax(0, 1fr) 28px 48px 48px;
-        column-gap: 8px;
-        margin-inline: 12px;
-    }
-
-    .MaalinButton {
-        width: 48px;
-        height: 40px;
-    }
-}
-
-@media (max-width: 767px) {
     .PisteidenJako {
-        flex-direction: column;
-        align-items: center;
-        gap: 24px;
+        flex-direction: row;
+        align-items: stretch;
+        justify-content: center;
+
+        margin-top: clamp(20px, 3vw, 40px);
+        gap: clamp(16px, 4vw, 64px);
     }
 
     .PunainenJoukkue,
     .MustaJoukkue {
-        flex: none;
-        width: 100%;
+        flex: 1 1 0;
+        width: auto;
         max-width: 435px;
-        height: auto;
-        overflow: visible;
     }
 
-    .PelaajaLista {
-        overflow: visible;
-        overscroll-behavior: auto;
+    .PunainenJoukkueOtsikko,
+    .MustaJoukkueOtsikko {
+        min-height: 68px;
     }
 }
 
-@media (min-width: 768px) {
+
+/* =====================================================
+   PUHELIN VAAKATASOSSA (matala näyttö)
+   Toimii myös kun leveys on yli 768 px.
+===================================================== */
+
+@media (orientation: landscape) and (max-height: 520px) {
+
+    main {
+        padding-top: 8px;
+        padding-bottom: 14px;
+    }
+
+    .pelitaulu {
+        min-height: 0;
+    }
+
+    .eranumero {
+        padding: 6px 10px 0;
+        font-size: 16px;
+    }
+
+    .eraNappi,
+    .seuraavaEraNappi {
+        height: 34px;
+        padding: 0 10px;
+    }
+
+    .eranVoittaja {
+        font-size: 14px;
+    }
+
+    .pistetaulu {
+        padding: 4px 12px;
+        gap: clamp(8px, 2vw, 28px);
+    }
+
+    .pistetauluPunainen,
+    .pistetauluMusta {
+        font-size: clamp(11px, 3.4vh, 20px);
+        font-size: clamp(11px, 3.4dvh, 20px);
+    }
+
+    /* Numerot skaalautuvat ruudun KORKEUDEN mukaan */
+    .pistetauluMaalitPunainen,
+    .pistetauluMaalitViiva,
+    .pistetauluMaalitMusta {
+        font-size: clamp(40px, 24vh, 90px);
+        font-size: clamp(40px, 24dvh, 90px);
+    }
+
+    .LopetusNappiDiv {
+        padding-bottom: 8px;
+    }
+
+    .lopetusnappi {
+        min-width: 90px;
+        height: 36px;
+        border-radius: 8px;
+    }
+
+    .lopetusnappi p,
+    .lopetusnappi span {
+        font-size: 14px;
+    }
+
+    .PisteidenJako {
+        flex-direction: row;
+        align-items: stretch;
+        justify-content: center;
+
+        margin-top: 12px;
+        gap: clamp(10px, 2.5vw, 32px);
+    }
+
+    .PunainenJoukkue,
+    .MustaJoukkue {
+        --btn-h: 38px;
+        --row-gap: 8px;
+        --score-w: 46px;
+
+        flex: 1 1 0;
+        width: auto;
+        max-width: 435px;
+        border-radius: 14px;
+    }
+
+    .PunainenJoukkueOtsikko,
+    .MustaJoukkueOtsikko {
+        min-height: 44px;
+        padding: 6px 52px;
+        font-size: 14px;
+        border-radius: 14px;
+    }
+
+    .JoukkueOtsikkoNappi {
+        right: 8px;
+        width: 36px;
+        height: 34px;
+        font-size: 20px;
+    }
+
+    .PelaajaLista {
+        padding-top: 10px;
+    }
+
+    .PunainenPelaajaPisteet,
+    .MustaPelaajaPisteet {
+        margin-bottom: 8px;
+    }
+}
+
+
+/* =====================================================
+   ISO NÄYTTÖ: sivu lukitaan ruudun korkuiseksi
+   (tietokone, iPad). Pelaajalistat vierivät kortin sisällä.
+===================================================== */
+
+@media (min-width: 768px) and (min-height: 640px) {
+
     .app-shell {
+        height: 100vh;
         height: 100dvh;
         overflow: hidden;
     }
 
     main {
-        display: flex;
-        flex-direction: column;
-        height: calc(100dvh - 113px);
+        height: calc(100vh - var(--chrome-h));
+        height: calc(100dvh - var(--chrome-h));
+        min-height: 0;
         padding-bottom: 20px;
         overflow: hidden;
     }
 
     .pelitaulu {
-        flex: 0 0 auto;
-        height: clamp(240px, 40dvh, 290px);
+        min-height: clamp(220px, 32dvh, 290px);
+    }
+
+    .pistetauluMaalitPunainen,
+    .pistetauluMaalitViiva,
+    .pistetauluMaalitMusta {
+        font-size: clamp(72px, 15dvh, 170px);
     }
 
     .PisteidenJako {
         flex: 1 1 auto;
         min-height: 0;
-        margin-top: clamp(24px, 4dvh, 58px);
+        margin-top: clamp(16px, 3dvh, 40px);
     }
 
     .PunainenJoukkue,
@@ -527,81 +805,8 @@ main {
         min-height: 0;
     }
 
-    .pistetaulu {
-        min-height: 0;
-        padding-bottom: 70px;
-    }
-
-    .pistetauluMaalitPunainen,
-    .pistetauluMaalitViiva,
-    .pistetauluMaalitMusta {
-        font-size: clamp(80px, 16dvh, 180px);
-    }
-}
-
-@media (max-width: 600px) {
-    main {
-        padding: 16px 12px 16px;
-    }
-
-    .pelitaulu {
-        height: clamp(180px, 40dvh, 200px);
-    }
-
-    .LopetusNappiDiv {
-        bottom: 6px;
-    }
-
-    .lopetusnappi {
-        width: 90px;
-        height: 44px;
-    }
-
-    .lopetusnappi p {
-        font-size: 16px;
-    }
-
-    .eranumero {
-        font-size: 24px;
-        gap: 6px;
-        padding-top: 6px;
-    }
-
-    .eraNappi {
-        min-width: 42px;
-        height: 34px;
-        padding-inline: 6px;
-        font-size: 13px;
-    }
-
-    .eranVoittaja {
-        font-size: 16px;
-    }
-
-    .seuraavaEraNappi {
-        height: 34px;
-        padding-inline: 8px;
-        font-size: 12px;
-    }
-
-    .pistetaulu {
-        gap: 8px;
-        min-height: 0;
-        padding-bottom: 50px;
-    }
-
-    .pistetauluPunainen,
-    .pistetauluMusta {
-        font-size: 16px;
-    }
-
-    .pistetauluMaalitPunainen,
-    .pistetauluMaalitViiva,
-    .pistetauluMaalitMusta {
-        font-size: clamp(64px, 15vw, 80px);
-    }
-
-    .PisteidenJako {
-        margin-top: 24px;
+    .PelaajaLista {
+        flex: 1 1 auto;
+        overflow-y: auto;
     }
 }
