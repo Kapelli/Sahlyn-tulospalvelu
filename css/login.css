@@ -153,6 +153,22 @@ button:hover {
     line-height: 1.5;
 }
 
+.notice {
+    margin: 14px 0 0;
+    text-align: center;
+    color: #4f7051;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.forgot-link {
+    display: block;
+    margin: 16px auto 0;
+    text-align: center;
+    color: #20243a;
+    font-size: 14px;
+}
+
 @media (max-width: 800px) {
     body {
         display: block;
