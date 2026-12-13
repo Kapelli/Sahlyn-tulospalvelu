@@ -15,13 +15,8 @@ body {
     color: #20243a;
 }
 
-body.login-page #NavButtons {
-    display: none;
-}
-
 .login-area {
     flex: 1;
-    margin-left: 250px;
     min-height: 100vh;
     display: flex;
     align-items: flex-start;
@@ -174,23 +169,7 @@ button:hover {
         display: block;
     }
 
-    body.login-page #navbar {
-        position: relative;
-        width: 100%;
-        height: 64px;
-        flex-direction: row;
-    }
-
-    body.login-page #navbar h1 {
-        width: auto;
-        height: 64px;
-        margin: 0;
-        box-shadow: none;
-    }
-
     .login-area {
-        margin-left: 0;
-        min-height: calc(100vh - 64px);
         padding: 48px 16px;
     }
 
