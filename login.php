@@ -67,10 +67,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <link rel="icon" type="image/x-icon" href="assets/favicon/favicon.ico">
 </head>
 <body>
-    <aside class="sidebar" aria-label="Sivupalkki">
-        <span>SALIBANDY</span>
-    </aside>
-
     <main class="login-area">
         <section class="login-card" aria-labelledby="login-title">
             <h1 class="banner">
@@ -91,6 +87,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <input id="password" name="password" type="password" placeholder="Salasana" autocomplete="current-password" required autofocus>
 
                 <button type="submit">Kirjaudu sisään</button>
+                <a class="forgot-link" href="reset.php">Unohditko salasanasi?</a>
+                <a class="forgot-link" href="sivustot/tieto.php">Tietoa meistä</a>
 
                 <?php if ($error !== ""): ?>
                     <p class="warning" role="alert">
