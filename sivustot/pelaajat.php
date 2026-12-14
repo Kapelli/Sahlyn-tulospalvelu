@@ -251,7 +251,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES | ENT_SUBSTITUT
 
                 <?php elseif ($peliStatus === 1): ?>
 
-                    <a href="<?= $basePath ?>index.php?page=pelitila" class="players__start">
+                    <a href="<?= $basePath ?>index.php?page=pelitila&amp;id=<?= $peliId ?>" class="players__start">
 
                         <img class="app-icon"
                             src="<?= $basePath ?>assets/lucide/play.svg"
