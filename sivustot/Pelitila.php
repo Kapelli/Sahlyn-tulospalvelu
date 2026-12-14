@@ -328,6 +328,7 @@ $mustat = mysqli_query($mysqli, $sql);
 
 <!DOCTYPE html>
 <html lang="fi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -351,12 +352,11 @@ $mustat = mysqli_query($mysqli, $sql);
             <div class="pelitaulu">
                 <div class="eranumero">
                     <nav class="eraNav" aria-label="Valitse erä">
-                    
+
                         <?php foreach ($eras as $row) { ?>
                             <?php $availableEraNumber = (int) $row['eran_numero']; ?>
 
-                            <a
-                                class="eraNappi <?= $eraNumero === $availableEraNumber ? 'eraNappi--active' : '' ?>"
+                            <a class="eraNappi <?= $eraNumero === $availableEraNumber ? 'eraNappi--active' : '' ?>"
                                 href="<?= htmlspecialchars($pelitilaUrl . '&era=' . $availableEraNumber, ENT_QUOTES, 'UTF-8') ?>"
                                 <?= $eraNumero === $availableEraNumber ? 'aria-current="page"' : '' ?>>
                                 Erä <?= $availableEraNumber ?>
@@ -364,8 +364,10 @@ $mustat = mysqli_query($mysqli, $sql);
                         <?php } ?>
 
                         <?php if ($roundWinner !== null && $peliKaynnissa && $eraNumero === $latestEraNumero) { ?>
-                            <form method="post" class="eraNextForm" action="<?= htmlspecialchars($selectedEraUrl, ENT_QUOTES, 'UTF-8') ?>">
-                                <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
+                            <form method="post" class="eraNextForm"
+                                action="<?= htmlspecialchars($selectedEraUrl, ENT_QUOTES, 'UTF-8') ?>">
+                                <input type="hidden" name="token"
+                                    value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
                                 <button type="submit" name="action" value="next_round" class="seuraavaEraNappi">
                                     Seuraava erä
                                 </button>
@@ -374,14 +376,15 @@ $mustat = mysqli_query($mysqli, $sql);
                     </nav>
 
                     <?php if ($roundWinner !== null) { ?>
-                        <div class="eranVoittaja <?= $roundWinner === 1 ? 'eranVoittaja--punaiset' : 'eranVoittaja--mustat' ?>" role="status">
+                        <div class="eranVoittaja <?= $roundWinner === 1 ? 'eranVoittaja--punaiset' : 'eranVoittaja--mustat' ?>"
+                            role="status">
                             <span>
                                 <?= $roundWinner === 1 ? 'Punaiset' : 'Mustat' ?> voittivat erän <?= $eraNumero ?>
                             </span>
                         </div>
                     <?php } ?>
                 </div>
-<!-- pistetaulu-->
+                <!-- pistetaulu-->
                 <div class="pistetaulu">
                     <p class="pistetauluPunainen">PUNAISET</p>
                     <p class="pistetauluMaalitPunainen"><?= $teamScores[1] ?></p>
@@ -389,28 +392,29 @@ $mustat = mysqli_query($mysqli, $sql);
                     <p class="pistetauluMaalitMusta"><?= $teamScores[2] ?></p>
                     <p class="pistetauluMusta">MUSTAT</p>
                 </div>
-                                            <!-- Pelin lopettaminen. -->
-            <div class="LopetusNappiDiv">
-                <?php if ($peliPaattynyt) { ?>
-                    <form method="post" action="<?= htmlspecialchars($pelitilaUrl, ENT_QUOTES, 'UTF-8') ?>">
-                        <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
-                        <button type="submit" name="action" value="resume_game" class="lopetusnappi">
-                            <p>Jatka peliä</p>
-                        </button>
-                    </form>
-                <?php } elseif ($peliVainKatselu) { ?>
-                    <p role="status"><?= $peliTilaviesti ?></p>
-                <?php } else { ?>
-                    <form method="post"
-                        action="<?= htmlspecialchars($pelitilaUrl, ENT_QUOTES, 'UTF-8') ?>"
-                        data-confirm-game-end>
-                        <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
-                        <button type="submit" name="action" value="finish_game" class="lopetusnappi">
-                            <p>Lopeta</p>
-                        </button>
-                    </form>
-                <?php } ?>
-            </div>
+                <!-- Pelin lopettaminen. -->
+                <div class="LopetusNappiDiv">
+                    <?php if ($peliPaattynyt) { ?>
+                        <form method="post" action="<?= htmlspecialchars($pelitilaUrl, ENT_QUOTES, 'UTF-8') ?>">
+                            <input type="hidden" name="token"
+                                value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
+                            <button type="submit" name="action" value="resume_game" class="lopetusnappi">
+                                <p>Jatka peliä</p>
+                            </button>
+                        </form>
+                    <?php } elseif ($peliVainKatselu) { ?>
+                        <p role="status"><?= $peliTilaviesti ?></p>
+                    <?php } else { ?>
+                        <form method="post" action="<?= htmlspecialchars($pelitilaUrl, ENT_QUOTES, 'UTF-8') ?>"
+                            data-confirm-game-end>
+                            <input type="hidden" name="token"
+                                value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
+                            <button type="submit" name="action" value="finish_game" class="lopetusnappi">
+                                <p>Lopeta</p>
+                            </button>
+                        </form>
+                    <?php } ?>
+                </div>
             </div>
 
             <!-- Joukkueiden pelaajat ja maalit. -->
@@ -420,11 +424,11 @@ $mustat = mysqli_query($mysqli, $sql);
                         <span>PUNAISET</span>
 
                         <form method="post" class="MaalinForm">
-                            <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
+                            <input type="hidden" name="token"
+                                value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
                             <input type="hidden" name="action" value="reset_team">
                             <input type="hidden" name="team_id" value="1">
-                            <button class="JoukkueOtsikkoNappi" type="submit"
-                                aria-label="Nollaa punaisten maalit"
+                            <button class="JoukkueOtsikkoNappi" type="submit" aria-label="Nollaa punaisten maalit"
                                 <?= $peliVainKatselu ? 'disabled' : '' ?>>↺</button>
                         </form>
                     </div>
@@ -449,7 +453,8 @@ $mustat = mysqli_query($mysqli, $sql);
                                 </p>
 
                                 <form method="post" class="MaalinForm">
-                                    <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
+                                    <input type="hidden" name="token"
+                                        value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
                                     <input type="hidden" name="peli_tiimi_id" value="<?= (int) $row['peli_tiimi_id'] ?>">
 
                                     <button class="MaalinButton" type="submit" name="action" value="remove_goal"
@@ -472,11 +477,11 @@ $mustat = mysqli_query($mysqli, $sql);
                         <span>MUSTAT</span>
 
                         <form method="post" class="MaalinForm">
-                            <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
+                            <input type="hidden" name="token"
+                                value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
                             <input type="hidden" name="action" value="reset_team">
                             <input type="hidden" name="team_id" value="2">
-                            <button class="JoukkueOtsikkoNappi" type="submit"
-                                aria-label="Nollaa mustien maalit"
+                            <button class="JoukkueOtsikkoNappi" type="submit" aria-label="Nollaa mustien maalit"
                                 <?= $peliVainKatselu ? 'disabled' : '' ?>>↺</button>
                         </form>
                     </div>
@@ -501,7 +506,8 @@ $mustat = mysqli_query($mysqli, $sql);
                                 </p>
 
                                 <form method="post" class="MaalinForm">
-                                    <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
+                                    <input type="hidden" name="token"
+                                        value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
                                     <input type="hidden" name="peli_tiimi_id" value="<?= (int) $row['peli_tiimi_id'] ?>">
 
                                     <button class="MaalinButton" type="submit" name="action" value="remove_goal"
@@ -524,4 +530,5 @@ $mustat = mysqli_query($mysqli, $sql);
 
     <script src="../js/pelitila.js?v=<?= filemtime(__DIR__ . '/../js/pelitila.js') ?>" defer></script>
 </body>
+
 </html>
