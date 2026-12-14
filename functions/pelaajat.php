@@ -3,6 +3,8 @@
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
+const MIN_PLAYERS_PER_TEAM = 1;
+
 $settingsDb = require __DIR__ . '/../database/db.php';
 
 // Hae kaikki pelaajat
@@ -86,41 +88,19 @@ function getGameForUpdate(mysqli $db): array
     return $peli;
 }
 
-function canEditLineup(mysqli $db, array $peli, bool $lockGoals = false): bool
+function canEditLineup(array $peli): bool
 {
-    $status = (int) $peli['status'];
-    if ($status === 0) {
-        return true;
-    }
-
-    if ($status !== 1) {
-        return false;
-    }
-
-    $sql = 'SELECT m.id
-            FROM erat e
-            INNER JOIN maalit m ON m.erat_id = e.id
-            WHERE e.peli_id = ?
-            LIMIT 1';
-    if ($lockGoals) {
-        $sql .= ' FOR UPDATE';
-    }
-
-    $stmt = $db->prepare($sql);
-    $stmt->bind_param('i', $peli['id']);
-    $stmt->execute();
-
-    return $stmt->get_result()->num_rows === 0;
+    return in_array((int) $peli['status'], [0, 1], true);
 }
 
-function getEditableGameId(mysqli $db): int
+function getEditableGame(mysqli $db): array
 {
     $peli = getGameForUpdate($db);
-    if (!canEditLineup($db, $peli, true)) {
+    if (!canEditLineup($peli)) {
         throw new DomainException('Kokoonpanoa ei voi enää muokata.');
     }
 
-    return (int) $peli['id'];
+    return $peli;
 }
 
 // Hae tiimin pelaajat
@@ -137,6 +117,7 @@ function getPlayersByTeam(
              ON p.id = pt.pelaajat_id
          WHERE pt.tiimit_id = ?
          AND pt.peli_id = ?
+         AND pt.kokoonpanossa = 1
          ORDER BY p.id'
     );
 
@@ -157,6 +138,7 @@ function getAvailablePlayers(mysqli $db, int $peliId): array
              FROM peli_tiimi pt
              WHERE pt.pelaajat_id = p.id
              AND pt.peli_id = ?
+             AND pt.kokoonpanossa = 1
          )
          ORDER BY p.nimi'
     );
@@ -170,7 +152,7 @@ function getAvailablePlayers(mysqli $db, int $peliId): array
 // Lisää pelaaja tiimiin
 function addPlayerToTeam(mysqli $db, array $input): void
 {
-    $peliId = getEditableGameId($db);
+    $peliId = (int) getEditableGame($db)['id'];
 
     $playerId = (int) ($input['player_id'] ?? 0);
     $teamId = (int) ($input['team_id'] ?? 0);
@@ -184,7 +166,8 @@ function addPlayerToTeam(mysqli $db, array $input): void
     $stmt = $db->prepare(
         'INSERT INTO peli_tiimi
          (peli_id, tiimit_id, pelaajat_id)
-         VALUES (?, ?, ?)'
+         VALUES (?, ?, ?)
+         ON DUPLICATE KEY UPDATE kokoonpanossa = 1'
     );
 
     $stmt->bind_param('iii', $peliId, $teamId, $playerId);
@@ -198,10 +181,11 @@ function addPlayerToTeam(mysqli $db, array $input): void
     }
 }
 
-// Poista pelaaja tiimistä
+// Poista pelaaja kokoonpanosta ja säilytä maaleihin liittyvä joukkuejäsenyys.
 function removePlayerFromTeam(mysqli $db, array $input): void
 {
-    $peliId = getEditableGameId($db);
+    $peli = getEditableGame($db);
+    $peliId = (int) $peli['id'];
 
     $playerId = (int) ($input['player_id'] ?? 0);
     $teamId = (int) ($input['team_id'] ?? 0);
@@ -212,8 +196,14 @@ function removePlayerFromTeam(mysqli $db, array $input): void
         );
     }
 
+    if ((int) $peli['status'] === 1
+        && count(getPlayersByTeam($db, $teamId, $peliId)) <= MIN_PLAYERS_PER_TEAM) {
+        throw new DomainException('Joukkueessa pitää olla vähintään yksi pelaaja myös poiston jälkeen.');
+    }
+
     $stmt = $db->prepare(
-        'DELETE FROM peli_tiimi
+        'UPDATE peli_tiimi
+         SET kokoonpanossa = 0
          WHERE peli_id = ?
          AND tiimit_id = ?
          AND pelaajat_id = ?'
@@ -249,9 +239,9 @@ function startGame(mysqli $db): void
             $peliId
         );
 
-        if (empty($players)) {
+        if (count($players) < MIN_PLAYERS_PER_TEAM) {
             throw new DomainException(
-                'Molemmissa joukkueissa pitää olla pelaajia.'
+                'Molemmissa joukkueissa pitää olla vähintään yksi pelaaja.'
             );
         }
     }
@@ -349,7 +339,7 @@ $peliId = (int) $peli['id'];
 $peliStatus = (int) $peli['status'];
 
 // Hae valittavissa olevat pelaajat
-$canEditLineup = canEditLineup($settingsDb, $peli);
+$canEditLineup = canEditLineup($peli);
 $allPlayers = $canEditLineup
     ? getAvailablePlayers($settingsDb, $peliId)
     : [];

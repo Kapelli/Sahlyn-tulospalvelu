@@ -1,11 +1,35 @@
 body {
     margin: 0;
     padding: 0;
+    background-color: #F5F6F9;
 }
 
 main {
     margin-left: 0;
     padding: 25px 20px 0;
+}
+
+.pelitila-tyhja {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    padding-block: clamp(32px, 8vw, 72px);
+    text-align: center;
+    font-family: "Segoe UI", sans-serif;
+}
+
+.pelitila-tyhja h2 {
+    margin: 0;
+}
+
+.pelitila-tyhja .seuraavaEraNappi {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: auto;
+    min-height: 44px;
+    padding-inline: 16px;
+    text-decoration: none;
 }
 
 .pelitaulu {
@@ -17,8 +41,9 @@ main {
     border-radius: 18px;
     width: 100%;
     max-width: 1068px;
-    height: 255px;
+    height: 290px;
     margin: 0 auto;
+    position: relative;
 }
 
 .eranumero {
@@ -145,6 +170,8 @@ main {
     font-style: normal;
     font-weight: 700;
     line-height: 1;
+    margin: 0;
+    padding: 0;
 }
 
 .pistetauluMaalitViiva {
@@ -165,8 +192,7 @@ main {
     font-style: normal;
     font-weight: 700;
     line-height: 1;
-    margin-right: 32px;
-    margin-left: 32px;
+    margin: 0;
 }
 
 .pistetauluMusta {
@@ -333,27 +359,83 @@ main {
 }
 
 .LopetusNappiDiv {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.peliAloitusSisalto {
+    transform: translateY(25px);
     display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #252A33;
+    color: #FFF;
+    text-align: center;
+}
+
+.peliAloitusSisalto p {
+    margin: 0;
+    color: inherit;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.peliAloitusLinkki {
+    display: flex;
+    align-items: center;
     justify-content: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 14px 38px;
+    border: 0;
+    border-radius: 8px;
+    background: #CA0B33;
+    color: #FFF;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.peliAloitusLinkki:hover {
+    background: #AE092C;
+}
+
+.peliAloitusLinkki img {
+    width: 1em;
+    height: 1em;
+    flex: none;
+    filter: invert(1);
 }
 
 .lopetusnappi {
     display: flex;
     justify-content: center;
     background-color: #C9002B;
-    width: 170px;
-    height: 80px;
+    width: 110px;
+    height: 60px;
     border-radius: 12px;
-    border: 0px
+    border: 0px;
 }
 
 .lopetusnappi p {
     color: #FFF;
     font-family: "Segoe UI", sans-serif;
-    font-size: 24px;
+    font-size: 18px;
     font-style: normal;
     font-weight: 700;
     line-height: normal;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 
@@ -392,9 +474,12 @@ main {
     line-height: normal;
     margin: 0;
     min-width: 0;
+    display: -webkit-box;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
 }
 
 .PelaajanPisteet {
@@ -429,6 +514,12 @@ main {
     line-height: normal;
 }
 
+@media (max-width: 1300px) {
+    .PisteidenJako {
+        gap: 100PX;
+    }
+}
+
 @media (max-width: 1100px) {
     .PisteidenJako {
         gap: 24px;
@@ -449,10 +540,6 @@ main {
         font-size: clamp(80px, 13vw, 150px);
     }
 
-    .pistetauluMaalitMusta {
-        margin-inline: clamp(0px, 2vw, 20px);
-    }
-
     .PunainenPelaajaPisteet,
     .MustaPelaajaPisteet,
     .PunainenPelaaja,
@@ -468,7 +555,8 @@ main {
     }
 }
 
-@media (max-width: 900px) {
+
+@media (max-width: 885px) {
     .PisteidenJako {
         flex-direction: column;
         align-items: center;
@@ -480,16 +568,79 @@ main {
         flex: none;
         width: 100%;
         max-width: 435px;
+        height: auto;
+        overflow: visible;
+    }
+
+    .PelaajaLista {
+        overflow: visible;
+        overscroll-behavior: auto;
+    }
+}
+
+@media (min-width: 885px) {
+    .app-shell {
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    main {
+        display: flex;
+        flex-direction: column;
+        height: calc(100dvh - 113px);
+        padding-bottom: 20px;
+        overflow: hidden;
+    }
+
+    .pelitaulu {
+        flex: 0 0 auto;
+        height: clamp(240px, 40dvh, 290px);
+    }
+
+    .PisteidenJako {
+        flex: 1 1 auto;
+        min-height: 0;
+        margin-top: clamp(24px, 4dvh, 58px);
+    }
+
+    .PunainenJoukkue,
+    .MustaJoukkue {
+        height: auto;
+        min-height: 0;
+    }
+
+    .pistetaulu {
+        min-height: 0;
+        padding-bottom: 70px;
+    }
+
+    .pistetauluMaalitPunainen,
+    .pistetauluMaalitViiva,
+    .pistetauluMaalitMusta {
+        font-size: clamp(80px, 16dvh, 180px);
     }
 }
 
 @media (max-width: 600px) {
     main {
-        padding: 16px 12px 0;
+        padding: 16px 12px 16px;
     }
 
     .pelitaulu {
-        height: 200px;
+        height: clamp(180px, 40dvh, 200px);
+    }
+
+    .LopetusNappiDiv {
+        bottom: 6px;
+    }
+
+    .lopetusnappi {
+        width: 90px;
+        height: 44px;
+    }
+
+    .lopetusnappi p {
+        font-size: 16px;
     }
 
     .eranumero {
@@ -517,6 +668,8 @@ main {
 
     .pistetaulu {
         gap: 8px;
+        min-height: 0;
+        padding-bottom: 50px;
     }
 
     .pistetauluPunainen,
@@ -527,7 +680,7 @@ main {
     .pistetauluMaalitPunainen,
     .pistetauluMaalitViiva,
     .pistetauluMaalitMusta {
-        font-size: clamp(64px, 17vw, 100px);
+        font-size: clamp(64px, 15vw, 80px);
     }
 
     .PisteidenJako {
