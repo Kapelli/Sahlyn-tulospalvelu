@@ -229,9 +229,14 @@
     white-space: nowrap;
 }
 
-.players__remove:hover {
+.players__remove:not(:disabled):hover {
     background: #fff1f2;
     border-color: #d12238;
+}
+
+.players__remove:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 /* Lisää pelaaja -dialogi */

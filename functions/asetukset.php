@@ -49,6 +49,20 @@ function saveSettings(mysqli $db, array $input): void
         $id = settingsInteger($input['id'] ?? null, 1, PHP_INT_MAX);
         $db->begin_transaction();
         try {
+            $games = $db->execute_query(
+                'SELECT p.status
+                 FROM peli p
+                 JOIN peli_tiimi pt ON pt.peli_id = p.id
+                 WHERE pt.pelaajat_id = ? AND pt.kokoonpanossa = 1
+                 FOR UPDATE',
+                [$id]
+            );
+            while ($game = $games->fetch_assoc()) {
+                if ((int) $game['status'] === 1) {
+                    throw new DomainException('Pelaaja on mukana käynnissä olevassa pelissä. Muokkaa kokoonpanoa Pelaajat-sivulla.');
+                }
+            }
+
             $db->execute_query('DELETE FROM peli_tiimi WHERE pelaajat_id = ?', [$id]);
             $db->execute_query('DELETE FROM pelaajat WHERE id = ?', [$id]);
             $db->commit();
