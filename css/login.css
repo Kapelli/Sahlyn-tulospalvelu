@@ -104,8 +104,10 @@ input {
     padding: 0 18px;
 }
 
-input + input {
-    margin-top: 16px;
+.reset-password-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
 }
 
 input::placeholder {
