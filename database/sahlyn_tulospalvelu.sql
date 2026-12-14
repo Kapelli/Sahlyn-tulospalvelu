@@ -1,7 +1,7 @@
 -- MySQL 8.4 / phpMyAdmin
--- Uuden sahlyn_tulospalvelu-tietokannan asennus. Ei DROP- tai DELETE-komentoja.
--- Olemassa olevalle tietokannalle kayta paivitys_sahlyn_tulospalvelu.sql-tiedostoa.
--- Nimeaminen: pienet kirjaimet, ei ääkkösiä.
+-- Uuden sahlyn_tulospalvelu-tietokannan asennus.
+-- Jos vanhasta tietokannasta puuttuu peli_tiimi.kokoonpanossa,
+-- käytä tiedostoa paivitys_peli_tiimi_kokoonpano.sql.
 SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS `sahlyn_tulospalvelu` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `sahlyn_tulospalvelu`;
@@ -37,19 +37,26 @@ CREATE TABLE `peli` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `kausi_id` INT NOT NULL,
   `paivamaara` DATE NOT NULL,
-  `status` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  `status` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '0 = valmisteilla, 1 = käynnissä, 2 = päättynyt',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_peli_paivamaara` (`paivamaara`),
   FOREIGN KEY (`kausi_id`) REFERENCES `kaudet` (`id`)
 ) ENGINE=InnoDB;
 
+-- Sama pelaaja voi olla aktiivisena vain yhdessä joukkueessa pelin aikana.
+-- Aiempi jäsenyys säilyy, jotta maalit jäävät alkuperäiselle joukkueelle.
 CREATE TABLE `peli_tiimi` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `peli_id` INT NOT NULL,
   `tiimit_id` INT NOT NULL,
   `pelaajat_id` INT NOT NULL,
+  `kokoonpanossa` TINYINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '1 = mukana kokoonpanossa, 0 = poistettu kokoonpanosta',
+  `aktiivinen_pelaaja_id` INT GENERATED ALWAYS AS (
+    CASE WHEN `kokoonpanossa` = 1 THEN `pelaajat_id` END
+  ) STORED,
   PRIMARY KEY (`id`),
-  UNIQUE (`peli_id`, `pelaajat_id`),
+  UNIQUE KEY `uq_peli_tiimi_pelaaja` (`peli_id`, `tiimit_id`, `pelaajat_id`),
+  UNIQUE KEY `uq_peli_aktiivinen_pelaaja` (`peli_id`, `aktiivinen_pelaaja_id`),
   FOREIGN KEY (`peli_id`) REFERENCES `peli` (`id`),
   FOREIGN KEY (`tiimit_id`) REFERENCES `tiimit` (`id`),
   FOREIGN KEY (`pelaajat_id`) REFERENCES `pelaajat` (`id`)
@@ -72,9 +79,7 @@ CREATE TABLE `maalit` (
   FOREIGN KEY (`peli_tiimi_id`) REFERENCES `peli_tiimi` (`id`),
   FOREIGN KEY (`erat_id`) REFERENCES `erat` (`id`)
 ) ENGINE=InnoDB;
--- Sovelluksen tulee tarkistaa, etta maalin pelaaja ja era kuuluvat samaan peliin.
-
--- PHP-validointi: rooli 0 tai 1, status 0, 1 tai 2, eran_numero > 0.
+-- Sovellus tarkistaa, että maalin pelaaja ja erä kuuluvat samaan peliin.
 
 -- Peliasetukset
 CREATE TABLE IF NOT EXISTS `peliasetukset` (
@@ -84,18 +89,15 @@ CREATE TABLE IF NOT EXISTS `peliasetukset` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB;
 
--- Oletustiedot: kiinteat tiimit ja peliasetukset.
+-- Oletustiedot: kiinteät tiimit ja peliasetukset.
 INSERT INTO `tiimit` (`id`, `nimi`)
 VALUES (1, 'Punaiset'), (2, 'Mustat');
 
 INSERT INTO `peliasetukset` (`id`) VALUES (1)
 ON DUPLICATE KEY UPDATE `id` = `id`;
 
--- Kayttajat: ensimmainen tili luodaan sovelluksen tai erillisen asennuksen kautta.
--- Pelaajat: lisataan asetuksissa.
--- Kausi: yksi kalenterivuosi; PHP luo tarvittaessa.
--- Peli: yksi peli paivassa; PHP luo ennen joukkueiden muodostamista (status 0).
--- Peli_tiimi: luodaan pelaajia valittaessa.
--- Erat: ensimmainen era luodaan pelia aloitettaessa (status 1), seuraavat pelitilassa.
--- Maalit: luodaan pelitilassa. Paattyneen pelin status on 2.
--- Ei testikayttajia, testipelaajia, kausia, peleja, eria tai maaleja.
+-- Ensimmäinen käyttäjätili luodaan sovelluksen tai erillisen asennuksen kautta.
+-- Pelaajat lisätään asetuksissa. Sovellus luo kauden ja päivän pelin tarvittaessa.
+-- Kokoonpanoa voi muokata ennen pelin alkua ja pelin aikana (status 0 tai 1).
+-- Ensimmäinen erä luodaan peliä aloitettaessa, seuraavat Pelitilassa.
+-- Maalit kirjataan Pelitilassa pelin ollessa käynnissä (status 1).

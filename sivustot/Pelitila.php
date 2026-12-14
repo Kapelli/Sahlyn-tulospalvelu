@@ -8,6 +8,7 @@ if (($_SESSION["rooli"] ?? "") !== "admin") {
     exit("Pääsy estetty.");
 }
 $mysqli = require __DIR__ . '/../database/db.php';
+$stylesBasePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
 
 // Haetaan URL-osoitteesta pelin ID.
 if (isset($_GET['id'])) {
@@ -30,13 +31,41 @@ if (isset($_GET['id'])) {
 
 // Tarkistetaan, löytyikö peli.
 if (!$peli) {
-    http_response_code(404);
-    exit('Peliä ei löytynyt tietokannasta.');
+    $tiettyPeliPuuttuu = isset($_GET['id']);
+    if ($tiettyPeliPuuttuu) {
+        http_response_code(404);
+    }
+
+    $navbarBasePath = $stylesBasePath;
+    ?>
+    <!doctype html>
+    <html lang="fi">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Pelitila</title>
+        <link rel="stylesheet" href="<?= $stylesBasePath ?>css/header.css">
+        <link rel="stylesheet" href="<?= $stylesBasePath ?>css/page-layout.css">
+        <link rel="stylesheet" href="<?= $stylesBasePath ?>css/pelitila.css?v=<?= filemtime(__DIR__ . '/../css/pelitila.css') ?>">
+    </head>
+    <body>
+        <div class="app-shell">
+            <?php include __DIR__ . '/../components/navbar.php'; ?>
+            <?php include __DIR__ . '/../components/header.php'; ?>
+            <main class="pelitila-tyhja">
+                <h2><?= $tiettyPeliPuuttuu ? 'Peliä ei löytynyt' : 'Peliä ei ole vielä aloitettu' ?></h2>
+                <a class="seuraavaEraNappi" href="<?= $stylesBasePath ?>index.php?page=pelaajat">Siirry Pelaajat-sivulle</a>
+            </main>
+        </div>
+    </body>
+    </html>
+    <?php
+    return;
 }
 
 $peliId = (int) $peli['id'];
 $peliStatus = (int) $peli['status'];
-$peliPaattynyt = $peliStatus === 3;
+$peliPaattynyt = $peliStatus === 2 || $peliStatus === 3;
 $peliKaynnissa = $peliStatus === 1;
 $peliVainKatselu = !$peliKaynnissa;
 $peliTilaviesti = $peliPaattynyt
@@ -44,8 +73,6 @@ $peliTilaviesti = $peliPaattynyt
     : ($peliStatus === 0
         ? 'Peliä ei ole aloitettu. Aloita peli Pelaajat sivulta.'
         : 'Peli ei ole käynnissä. Aloita peli Pelaajat sivulta.');
-
-$stylesBasePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
 
 // Muodostetaan sivujen osoitteet.
 $frontController = basename($_SERVER['SCRIPT_NAME']) === 'index.php';
@@ -192,7 +219,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Tarkistetaan, että pelaaja kuuluu tähän peliin.
         $sql = "SELECT id FROM peli_tiimi
-                WHERE id = $peliTiimiId AND peli_id = $peliId";
+                WHERE id = $peliTiimiId AND peli_id = $peliId AND kokoonpanossa = 1";
         $result = mysqli_query($mysqli, $sql);
         $membership = mysqli_fetch_assoc($result);
 
@@ -261,7 +288,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     } elseif ($action === 'finish_game') {
         // Merkitään peli päättyneeksi.
-        $sql = "UPDATE peli SET status = 3 WHERE id = $peliId";
+        $sql = "UPDATE peli SET status = 2 WHERE id = $peliId AND status = 1";
         mysqli_query($mysqli, $sql);
 
         header('Location: ' . $tilastotUrl);
@@ -281,6 +308,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
+// Käynnissä olevan pelin pelaajalistoissa näytetään nykyinen kokoonpano.
+$kokoonpanoEhto = 'peli_tiimi.kokoonpanossa = 1';
+if ($peliPaattynyt) {
+    $kokoonpanoEhto .= ' OR EXISTS (
+        SELECT 1 FROM maalit WHERE maalit.peli_tiimi_id = peli_tiimi.id
+    )';
+}
+
 // Haetaan punaisten pelaajat ja heidän maalinsa.
 $sql = "SELECT peli_tiimi.id AS peli_tiimi_id, pelaajat.nimi,
         (SELECT COUNT(*) FROM maalit
@@ -292,6 +327,7 @@ $sql = "SELECT peli_tiimi.id AS peli_tiimi_id, pelaajat.nimi,
         JOIN pelaajat ON pelaajat.id = peli_tiimi.pelaajat_id
         WHERE peli_tiimi.peli_id = $peliId
         AND peli_tiimi.tiimit_id = 1
+        AND ($kokoonpanoEhto)
         ORDER BY pelaajat.id";
 
 $punaiset = mysqli_query($mysqli, $sql);
@@ -307,6 +343,7 @@ $sql = "SELECT peli_tiimi.id AS peli_tiimi_id, pelaajat.nimi,
         JOIN pelaajat ON pelaajat.id = peli_tiimi.pelaajat_id
         WHERE peli_tiimi.peli_id = $peliId
         AND peli_tiimi.tiimit_id = 2
+        AND ($kokoonpanoEhto)
         ORDER BY pelaajat.id";
 
 $mustat = mysqli_query($mysqli, $sql);

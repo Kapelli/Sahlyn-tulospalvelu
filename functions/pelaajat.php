@@ -86,37 +86,15 @@ function getGameForUpdate(mysqli $db): array
     return $peli;
 }
 
-function canEditLineup(mysqli $db, array $peli, bool $lockGoals = false): bool
+function canEditLineup(array $peli): bool
 {
-    $status = (int) $peli['status'];
-    if ($status === 0) {
-        return true;
-    }
-
-    if ($status !== 1) {
-        return false;
-    }
-
-    $sql = 'SELECT m.id
-            FROM erat e
-            INNER JOIN maalit m ON m.erat_id = e.id
-            WHERE e.peli_id = ?
-            LIMIT 1';
-    if ($lockGoals) {
-        $sql .= ' FOR UPDATE';
-    }
-
-    $stmt = $db->prepare($sql);
-    $stmt->bind_param('i', $peli['id']);
-    $stmt->execute();
-
-    return $stmt->get_result()->num_rows === 0;
+    return in_array((int) $peli['status'], [0, 1], true);
 }
 
 function getEditableGameId(mysqli $db): int
 {
     $peli = getGameForUpdate($db);
-    if (!canEditLineup($db, $peli, true)) {
+    if (!canEditLineup($peli)) {
         throw new DomainException('Kokoonpanoa ei voi enää muokata.');
     }
 
@@ -137,6 +115,7 @@ function getPlayersByTeam(
              ON p.id = pt.pelaajat_id
          WHERE pt.tiimit_id = ?
          AND pt.peli_id = ?
+         AND pt.kokoonpanossa = 1
          ORDER BY p.id'
     );
 
@@ -157,6 +136,7 @@ function getAvailablePlayers(mysqli $db, int $peliId): array
              FROM peli_tiimi pt
              WHERE pt.pelaajat_id = p.id
              AND pt.peli_id = ?
+             AND pt.kokoonpanossa = 1
          )
          ORDER BY p.nimi'
     );
@@ -184,7 +164,8 @@ function addPlayerToTeam(mysqli $db, array $input): void
     $stmt = $db->prepare(
         'INSERT INTO peli_tiimi
          (peli_id, tiimit_id, pelaajat_id)
-         VALUES (?, ?, ?)'
+         VALUES (?, ?, ?)
+         ON DUPLICATE KEY UPDATE kokoonpanossa = 1'
     );
 
     $stmt->bind_param('iii', $peliId, $teamId, $playerId);
@@ -198,7 +179,7 @@ function addPlayerToTeam(mysqli $db, array $input): void
     }
 }
 
-// Poista pelaaja tiimistä
+// Poista pelaaja kokoonpanosta ja säilytä maaleihin liittyvä joukkuejäsenyys.
 function removePlayerFromTeam(mysqli $db, array $input): void
 {
     $peliId = getEditableGameId($db);
@@ -213,7 +194,8 @@ function removePlayerFromTeam(mysqli $db, array $input): void
     }
 
     $stmt = $db->prepare(
-        'DELETE FROM peli_tiimi
+        'UPDATE peli_tiimi
+         SET kokoonpanossa = 0
          WHERE peli_id = ?
          AND tiimit_id = ?
          AND pelaajat_id = ?'
@@ -349,7 +331,7 @@ $peliId = (int) $peli['id'];
 $peliStatus = (int) $peli['status'];
 
 // Hae valittavissa olevat pelaajat
-$canEditLineup = canEditLineup($settingsDb, $peli);
+$canEditLineup = canEditLineup($peli);
 $allPlayers = $canEditLineup
     ? getAvailablePlayers($settingsDb, $peliId)
     : [];
