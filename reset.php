@@ -3,6 +3,7 @@
 require_once __DIR__ . "/Evaste/session.php";
 
 $db = require __DIR__ . "/database/db.php";
+$appConfig = require __DIR__ . "/config/config.php";
 
 $db->execute_query(
     "CREATE TABLE IF NOT EXISTS password_reset_tokens (
@@ -77,22 +78,32 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 );
                 $emailSent = false;
 
-                $scheme = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") ? "https" : "http";
-                $host = $_SERVER["HTTP_HOST"] ?? "localhost";
-                if (!preg_match('/\A[A-Za-z0-9.-]+(?::[0-9]{1,5})?\z/', $host)) {
-                    $host = "localhost";
+                $appBaseUrl = is_array($appConfig) && is_string($appConfig["app_base_url"] ?? null)
+                    ? rtrim($appConfig["app_base_url"], "/")
+                    : "";
+                $baseUrlParts = parse_url($appBaseUrl);
+                $validBaseUrl = is_array($baseUrlParts)
+                    && in_array($baseUrlParts["scheme"] ?? "", ["http", "https"], true)
+                    && !empty($baseUrlParts["host"])
+                    && !isset($baseUrlParts["query"])
+                    && !isset($baseUrlParts["fragment"])
+                    && !isset($baseUrlParts["user"])
+                    && !isset($baseUrlParts["pass"]);
+
+                if ($validBaseUrl) {
+                    $resetUrl = $appBaseUrl . "/reset.php?token=" . rawurlencode($newToken);
+                } else {
+                    error_log("Salasanan palautusviestiä ei lähetetty: app_base_url puuttuu tai on virheellinen.");
                 }
-                $basePath = rtrim(str_replace("\\", "/", dirname($_SERVER["SCRIPT_NAME"])), "/");
-                $resetUrl = $scheme . "://" . $host . $basePath . "/reset.php?token=" . urlencode($newToken);
 
                 $autoloadPath = __DIR__ . "/vendor/autoload.php";
                 $mailConfigPath = __DIR__ . "/config/mail.php";
 
-                if (!is_file($autoloadPath)) {
+                if ($validBaseUrl && !is_file($autoloadPath)) {
                     error_log("Salasanan palautusviestiä ei lähetetty: Composer-riippuvuudet puuttuvat. Suorita composer install.");
-                } elseif (!is_file($mailConfigPath)) {
+                } elseif ($validBaseUrl && !is_file($mailConfigPath)) {
                     error_log("Salasanan palautusviestiä ei lähetetty: config/mail.php puuttuu. Kopioi config/mail.php.example ja määritä SMTP-asetukset.");
-                } else {
+                } elseif ($validBaseUrl) {
                     require_once $autoloadPath;
                     $mailConfig = require $mailConfigPath;
 
