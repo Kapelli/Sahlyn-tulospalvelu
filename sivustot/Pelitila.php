@@ -53,9 +53,11 @@ $frontController = basename($_SERVER['SCRIPT_NAME']) === 'index.php';
 if ($frontController) {
     $pelitilaUrl = $_SERVER['SCRIPT_NAME'] . '?page=pelitila&id=' . $peliId;
     $tilastotUrl = $_SERVER['SCRIPT_NAME'] . '?page=tilastot&id=' . $peliId;
+    $pelaajatUrl = $_SERVER['SCRIPT_NAME'] . '?page=pelaajat';
 } else {
     $pelitilaUrl = 'Pelitila.php?id=' . $peliId;
     $tilastotUrl = 'Tilastot.php';
+    $pelaajatUrl = 'pelaajat.php';
 }
 
 // Lisätään pelin ID osoitteeseen, jos sitä ei vielä ole.
@@ -402,6 +404,14 @@ $mustat = mysqli_query($mysqli, $sql);
                                 <p>Jatka peliä</p>
                             </button>
                         </form>
+                    <?php } elseif ($peliVainKatselu && $peliStatus === 0) { ?>
+                        <div class="peliAloitusSisalto" role="status">
+                            <p><?= $peliTilaviesti ?></p>
+                            <a class="peliAloitusLinkki" href="<?= htmlspecialchars($pelaajatUrl, ENT_QUOTES, 'UTF-8') ?>">
+                                <img src="../assets/lucide/play.svg" alt="">
+                                Pelaajat-sivulle
+                            </a>
+                        </div>
                     <?php } elseif ($peliVainKatselu) { ?>
                         <p role="status"><?= $peliTilaviesti ?></p>
                     <?php } else { ?>

@@ -1,6 +1,7 @@
 body {
     margin: 0;
     padding: 0;
+    background-color: #F5F6F9;
 }
 
 main {
@@ -339,6 +340,57 @@ main {
     bottom: 10px;
     left: 50%;
     transform: translateX(-50%);
+}
+
+.peliAloitusSisalto {
+    transform: translateY(25px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #252A33;
+    color: #FFF;
+    text-align: center;
+}
+
+.peliAloitusSisalto p {
+    margin: 0;
+    color: inherit;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.peliAloitusLinkki {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 14px 38px;
+    border: 0;
+    border-radius: 8px;
+    background: #CA0B33;
+    color: #FFF;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.peliAloitusLinkki:hover {
+    background: #AE092C;
+}
+
+.peliAloitusLinkki img {
+    width: 1em;
+    height: 1em;
+    flex: none;
+    filter: invert(1);
 }
 
 .lopetusnappi {
