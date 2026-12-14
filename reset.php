@@ -19,7 +19,7 @@ $db->execute_query(
         FOREIGN KEY (kayttaja_id) REFERENCES kayttajat (id) ON DELETE CASCADE
     ) ENGINE=InnoDB"
 );
-
+// HUOM! Tämä luo taulun vain, jos sitä ei ole jo olemassa. Jos tietokannassa on useampi kuin yksi ylläpitäjätili, salasanan palautusviestiä ei lähetetä.
 $error = "";
 $notice = "";
 $token = is_string($_GET["token"] ?? null) ? $_GET["token"] : "";
@@ -233,10 +233,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     <input type="hidden" name="action" value="reset">
                     <input type="hidden" name="token" value="<?= htmlspecialchars($token, ENT_QUOTES, "UTF-8") ?>">
                     <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrfToken("reset-password"), ENT_QUOTES, "UTF-8") ?>">
-                    <label class="sr-only" for="password">Uusi salasana</label>
-                    <input id="password" name="password" type="password" placeholder="Uusi salasana" minlength="8" maxlength="72" autocomplete="new-password" required autofocus>
-                    <label class="sr-only" for="confirmation">Vahvista salasana</label>
-                    <input id="confirmation" name="confirmation" type="password" placeholder="Vahvista salasana" minlength="8" maxlength="72" autocomplete="new-password" required>
+                    <div class="reset-password-fields">
+                        <label class="sr-only" for="password">Uusi salasana</label>
+                        <input id="password" name="password" type="password" placeholder="Uusi salasana" minlength="8" maxlength="72" autocomplete="new-password" required autofocus>
+                        <label class="sr-only" for="confirmation">Vahvista salasana</label>
+                        <input id="confirmation" name="confirmation" type="password" placeholder="Vahvista salasana" minlength="8" maxlength="72" autocomplete="new-password" required>
+                    </div>
                     <button type="submit">Vaihda salasana</button>
                     <a class="forgot-link" href="login.php">Takaisin kirjautumiseen</a>
                 </form>
