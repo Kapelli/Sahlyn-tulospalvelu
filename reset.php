@@ -28,7 +28,7 @@ if ($token !== "") {
     $tokenHash = hash("sha256", $token);
     $reset = $db->execute_query(
         "SELECT kayttaja_id FROM password_reset_tokens
-         WHERE token_hash = ? AND used_at IS NULL AND expires_at > NOW()",
+         WHERE token_hash = ? AND used_at IS NULL AND expires_at > UTC_TIMESTAMP()",
         [$tokenHash]
     )->fetch_assoc();
     $resetUserId = $reset ? (int) $reset["kayttaja_id"] : null;
@@ -43,21 +43,31 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             exit("Toiminto ei ole sallittu.");
         }
 
-        $email = strtolower(trim((string) ($_POST["email"] ?? "")));
-        if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $account = $db->execute_query(
-                "SELECT id FROM kayttajat WHERE LOWER(sahkoposti) = ?",
-                [$email]
+        $adminAccounts = $db->execute_query(
+            "SELECT id, sahkoposti FROM kayttajat WHERE rooli = ?",
+            [0]
+        )->fetch_all(MYSQLI_ASSOC);
+
+        if (count($adminAccounts) === 1) {
+            $account = $adminAccounts[0];
+            $email = (string) $account["sahkoposti"];
+            $recentRequest = $db->execute_query(
+                "SELECT id FROM password_reset_tokens
+                 WHERE kayttaja_id = ? AND created_at > DATE_SUB(NOW(), INTERVAL 5 MINUTE)
+                 LIMIT 1",
+                [(int) $account["id"]]
             )->fetch_assoc();
 
-            if ($account) {
+            if (!$recentRequest) {
                 $newToken = bin2hex(random_bytes(32));
                 $tokenHash = hash("sha256", $newToken);
-                $expiresAt = (new DateTimeImmutable("+1 hour"))->format("Y-m-d H:i:s");
+                $expiresAt = (new DateTimeImmutable("now", new DateTimeZone("UTC")))
+                    ->modify("+1 hour")
+                    ->format("Y-m-d H:i:s");
 
                 $db->execute_query(
                     "DELETE FROM password_reset_tokens
-                     WHERE kayttaja_id = ? OR expires_at <= NOW()",
+                     WHERE kayttaja_id = ? OR expires_at <= UTC_TIMESTAMP()",
                     [(int) $account["id"]]
                 );
                 $db->execute_query(
@@ -65,6 +75,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                      VALUES (?, ?, ?)",
                     [(int) $account["id"], $tokenHash, $expiresAt]
                 );
+                $emailSent = false;
 
                 $scheme = (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") ? "https" : "http";
                 $host = $_SERVER["HTTP_HOST"] ?? "localhost";
@@ -74,16 +85,68 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $basePath = rtrim(str_replace("\\", "/", dirname($_SERVER["SCRIPT_NAME"])), "/");
                 $resetUrl = $scheme . "://" . $host . $basePath . "/reset.php?token=" . urlencode($newToken);
 
-                mail(
-                    $email,
-                    "Salasanan nollaus",
-                    "Vaihda salasanasi tunnin kuluessa tästä linkistä:\n\n" . $resetUrl,
-                    "Content-Type: text/plain; charset=UTF-8\r\nX-Mailer: PHP/" . phpversion()
-                );
+                $autoloadPath = __DIR__ . "/vendor/autoload.php";
+                $mailConfigPath = __DIR__ . "/config/mail.php";
+
+                if (!is_file($autoloadPath)) {
+                    error_log("Salasanan palautusviestiä ei lähetetty: Composer-riippuvuudet puuttuvat. Suorita composer install.");
+                } elseif (!is_file($mailConfigPath)) {
+                    error_log("Salasanan palautusviestiä ei lähetetty: config/mail.php puuttuu. Kopioi config/mail.php.example ja määritä SMTP-asetukset.");
+                } else {
+                    require_once $autoloadPath;
+                    $mailConfig = require $mailConfigPath;
+
+                    if (
+                        !is_array($mailConfig)
+                        || empty($mailConfig["username"])
+                        || empty($mailConfig["app_password"])
+                        || empty($mailConfig["from_email"])
+                        || empty($mailConfig["from_name"])
+                    ) {
+                        error_log("Salasanan palautusviestiä ei lähetetty: config/mail.php-tiedoston asetuksia puuttuu tai ne ovat virheellisiä.");
+                    } else {
+                        try {
+                            $mailer = new \PHPMailer\PHPMailer\PHPMailer(true);
+                            $mailer->isSMTP();
+                            $mailer->Host = "smtp.gmail.com";
+                            $mailer->SMTPAuth = true;
+                            $mailer->Username = $mailConfig["username"];
+                            $mailer->Password = str_replace(
+                                [" ", "\t", "\r", "\n"],
+                                "",
+                                trim((string) $mailConfig["app_password"])
+                            );
+                            $mailer->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+                            $mailer->Port = 587;
+                            $mailer->CharSet = "UTF-8";
+                            $mailer->setFrom($mailConfig["from_email"], $mailConfig["from_name"]);
+                            $mailer->addAddress($email);
+                            $mailer->Subject = "Salasanan nollaus";
+                            $mailer->Body = "Vaihda salasanasi tunnin kuluessa tästä linkistä:\n\n" . $resetUrl;
+                            $emailSent = $mailer->send();
+                            if (!$emailSent) {
+                                error_log("Salasanan palautusviestin lähetys epäonnistui: PHPMailer ei vahvistanut viestin lähettämistä.");
+                            }
+                        } catch (\PHPMailer\PHPMailer\Exception $exception) {
+                            error_log("Salasanan palautusviestin lähetys epäonnistui: " . $exception->getMessage());
+                        }
+                    }
+                }
+
+                if (!$emailSent) {
+                    $db->execute_query(
+                        "DELETE FROM password_reset_tokens WHERE token_hash = ?",
+                        [$tokenHash]
+                    );
+                }
             }
+        } elseif (count($adminAccounts) > 1) {
+            error_log("Salasanan palautusviestiä ei lähetetty: tietokannassa on useampi kuin yksi ylläpitäjätili.");
+        } else {
+            error_log("Salasanan palautusviestiä ei lähetetty: tietokannasta ei löytynyt ylläpitäjätiliä.");
         }
 
-        $notice = "Jos sähköposti kuuluu tiliin, nollauslinkki lähetetään siihen.";
+        $notice = "Jos ylläpitäjän tili löytyy, nollauslinkki lähetetään siihen liitettyyn sähköpostiin.";
     } elseif ($action === "reset") {
         if (!csrfIsValid("reset-password", $_POST["csrf"] ?? null)) {
             http_response_code(403);
@@ -103,7 +166,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $tokenHash = hash("sha256", $submittedToken);
             $reset = $db->execute_query(
                 "SELECT kayttaja_id FROM password_reset_tokens
-                 WHERE token_hash = ? AND used_at IS NULL AND expires_at > NOW()",
+                 WHERE token_hash = ? AND used_at IS NULL AND expires_at > UTC_TIMESTAMP()",
                 [$tokenHash]
             )->fetch_assoc();
 
@@ -170,9 +233,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <form method="post" action="reset.php">
                     <input type="hidden" name="action" value="request">
                     <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken("reset-request"), ENT_QUOTES, "UTF-8") ?>">
-                    <label class="sr-only" for="email">Sähköposti</label>
-                    <input id="email" name="email" type="email" placeholder="Sähköposti" maxlength="254" autocomplete="email" required autofocus>
-                    <button type="submit">Lähetä nollauslinkki</button>
+                    <button type="submit">Lähetä ylläpitäjälle nollauslinkki</button>
                     <a class="forgot-link" href="login.php">Takaisin kirjautumiseen</a>
                 </form>
             <?php endif; ?>
