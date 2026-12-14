@@ -354,9 +354,9 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                     <template id="matchDetailsTemplate">
 
                         <!-- FIXME: add class -->
-                        <h2 class="matchDetails-header">Maalitilasto</h2>
+                        <h2 data-js-match-header>Maalitilasto</h2>
                         
-                        <span class="alaotsikko matchDetails-header" data-js-match-date></span>
+                        <span class="alaotsikko" data-js-match-date></span>
 
                         <div class="paiva-napit" data-js-match-filter></div>
 

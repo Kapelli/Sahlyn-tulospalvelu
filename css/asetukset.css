@@ -220,6 +220,20 @@
     border-radius: 6px;
 }
 
+.settings__dialog-body [data-js-match-header], 
+.settings__dialog-body [data-js-match-date] {
+  text-align: center;
+}
+
+.settings__dialog-body > .ottelut tbody {
+  text-align: left;
+}
+
+.settings__dialog-body > .ottelut th:nth-child(2),
+.settings__dialog-body > .ottelut th:nth-child(3) {
+  text-align: left;
+}
+
 /* Viikonpäivien valinnat */
 .settings__day {
     display: flex;
