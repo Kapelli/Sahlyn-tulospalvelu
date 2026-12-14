@@ -87,7 +87,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <input id="password" name="password" type="password" placeholder="Salasana" autocomplete="current-password" required autofocus>
 
                 <button type="submit">Kirjaudu sisään</button>
-                <a class="forgot-link" href="reset.php">Forgot your password?</a>
+                <a class="forgot-link" href="reset.php">Unohditko salasanasi?</a>
                 <a class="forgot-link" href="sivustot/tieto.php">Tietoa meistä</a>
 
                 <?php if ($error !== ""): ?>
