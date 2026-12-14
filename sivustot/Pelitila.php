@@ -216,13 +216,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    // Vain käynnissä olevan pelin tuloksia voi muuttaa.
-    if ($peliVainKatselu) {
-        http_response_code(403);
-        exit($peliPaattynyt
-            ? 'Peli on päättynyt. Maaleja ei voi enää muuttaa.'
-            : 'Peli ei ole käynnissä. Maaleja ei voi muuttaa.');
-    }
 
     // Maalin lisääminen tai poistaminen.
     if ($action === 'add_goal' || $action === 'remove_goal') {
