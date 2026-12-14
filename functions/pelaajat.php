@@ -3,6 +3,8 @@
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
+const MIN_PLAYERS_PER_TEAM = 1;
+
 $settingsDb = require __DIR__ . '/../database/db.php';
 
 // Hae kaikki pelaajat
@@ -91,14 +93,14 @@ function canEditLineup(array $peli): bool
     return in_array((int) $peli['status'], [0, 1], true);
 }
 
-function getEditableGameId(mysqli $db): int
+function getEditableGame(mysqli $db): array
 {
     $peli = getGameForUpdate($db);
     if (!canEditLineup($peli)) {
         throw new DomainException('Kokoonpanoa ei voi enää muokata.');
     }
 
-    return (int) $peli['id'];
+    return $peli;
 }
 
 // Hae tiimin pelaajat
@@ -150,7 +152,7 @@ function getAvailablePlayers(mysqli $db, int $peliId): array
 // Lisää pelaaja tiimiin
 function addPlayerToTeam(mysqli $db, array $input): void
 {
-    $peliId = getEditableGameId($db);
+    $peliId = (int) getEditableGame($db)['id'];
 
     $playerId = (int) ($input['player_id'] ?? 0);
     $teamId = (int) ($input['team_id'] ?? 0);
@@ -182,7 +184,8 @@ function addPlayerToTeam(mysqli $db, array $input): void
 // Poista pelaaja kokoonpanosta ja säilytä maaleihin liittyvä joukkuejäsenyys.
 function removePlayerFromTeam(mysqli $db, array $input): void
 {
-    $peliId = getEditableGameId($db);
+    $peli = getEditableGame($db);
+    $peliId = (int) $peli['id'];
 
     $playerId = (int) ($input['player_id'] ?? 0);
     $teamId = (int) ($input['team_id'] ?? 0);
@@ -191,6 +194,11 @@ function removePlayerFromTeam(mysqli $db, array $input): void
         throw new DomainException(
             'Tarvittavat tiedot puuttuvat.'
         );
+    }
+
+    if ((int) $peli['status'] === 1
+        && count(getPlayersByTeam($db, $teamId, $peliId)) <= MIN_PLAYERS_PER_TEAM) {
+        throw new DomainException('Joukkueessa pitää olla vähintään yksi pelaaja myös poiston jälkeen.');
     }
 
     $stmt = $db->prepare(
@@ -231,9 +239,9 @@ function startGame(mysqli $db): void
             $peliId
         );
 
-        if (empty($players)) {
+        if (count($players) < MIN_PLAYERS_PER_TEAM) {
             throw new DomainException(
-                'Molemmissa joukkueissa pitää olla pelaajia.'
+                'Molemmissa joukkueissa pitää olla vähintään yksi pelaaja.'
             );
         }
     }
