@@ -68,7 +68,9 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES | ENT_SUBSTITUT
                             $teamId,
                             $peliId
                         );
-                        $canStartGame = $canStartGame && !empty($teamPlayers);
+                        $teamPlayerCount = count($teamPlayers);
+                        $canStartGame = $canStartGame && $teamPlayerCount >= MIN_PLAYERS_PER_TEAM;
+                        $canRemovePlayer = $peliStatus === 0 || $teamPlayerCount > MIN_PLAYERS_PER_TEAM;
                         ?>
 
                         <section
@@ -141,7 +143,8 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES | ENT_SUBSTITUT
                                                     <button type="submit"
                                                         class="players__remove"
                                                         name="action"
-                                                        value="remove-player-from-team">
+                                                        value="remove-player-from-team"
+                                                        <?= $canRemovePlayer ? '' : 'disabled' ?>>
 
                                                         Poista
 
@@ -250,6 +253,8 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES | ENT_SUBSTITUT
                     </form>
 
                 <?php elseif ($peliStatus === 1): ?>
+
+                    <p class="players__start-hint">Kesken pelin kummassakin joukkueessa pitää olla vähintään yksi pelaaja.</p>
 
                     <a href="<?= $basePath ?>index.php?page=pelitila&amp;id=<?= $peliId ?>" class="players__start">
 
