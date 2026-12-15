@@ -191,7 +191,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
             <?php foreach ($settingsAccounts as $account): $id = (int) $account['id']; ?>
                 <dialog class="settings__dialog" id="user-<?= $id ?>" aria-labelledby="user-title-<?= $id ?>">
                     <div class="settings__dialog-header"><h2 id="user-title-<?= $id ?>">Muokkaa käyttäjää</h2><button type="button" data-settings-close>Peruuta</button></div>
-                    <form method="post" class="settings__dialog-body">
+                    <form method="post" class="settings__dialog-body" data-settings-reset-on-close>
                         <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['asetukset_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                         <input type="hidden" name="id" value="<?= $id ?>">
                         <p><?= htmlspecialchars($roles[(int) $account['rooli']] ?? 'Tuntematon rooli', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
@@ -206,8 +206,8 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                         <?php if ($roleLocked): ?>
                             <p id="role-lock-<?= $id ?>">Viimeisen ylläpitäjän roolia ei voi muuttaa.</p>
                         <?php endif; ?>
-                        <label>Uusi salasana <input type="password" name="password" autocomplete="new-password" minlength="8"></label>
-                        <label>Vahvista uusi salasana <input type="password" name="confirmation" autocomplete="new-password" minlength="8"></label>
+                        <label>Uusi salasana <input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="32" required></label>
+                        <label>Vahvista uusi salasana <input type="password" name="confirmation" autocomplete="new-password" minlength="8" maxlength="32" required></label>
                         <button class="settings__primary" name="action" value="edit-user">Tallenna</button>
                     </form>
                 </dialog>
