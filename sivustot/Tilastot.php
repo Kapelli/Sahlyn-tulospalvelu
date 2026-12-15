@@ -121,7 +121,7 @@ $sql = <<<SQL
         LEFT JOIN peli_tiimi pt ON pt.id = m.peli_tiimi_id
         GROUP BY e.id, e.peli_id
     ) era ON era.peli_id = p.id
-    WHERE k.kausi = ?
+    WHERE YEAR(p.paivamaara) = ?
       AND p.status >= 2
     SQL;
 
@@ -194,10 +194,10 @@ $stmt = $mysqli->prepare(
      JOIN pelaajat pl   ON pl.id = pt.pelaajat_id
      JOIN peli p        ON p.id = pt.peli_id
      JOIN kaudet k      ON k.id = p.kausi_id
-     WHERE k.kausi = ?
+     WHERE YEAR(p.paivamaara) = ?
+       AND p.status >= 2
      GROUP BY pl.id, pl.nimi
-     ORDER BY maaleja DESC, pl.nimi ASC
-     LIMIT 5"
+     ORDER BY maaleja DESC, pl.nimi ASC"
 );
 $stmt->bind_param("i", $kausiNro);
 $stmt->execute();

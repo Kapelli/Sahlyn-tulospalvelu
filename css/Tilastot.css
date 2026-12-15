@@ -257,12 +257,12 @@ body {
 
 /* ===== Otteluhistoria-taulukko ===== */
 .ottelu-kortti {
-    min-height: 420px;
+    max-height: 420px;
     background: #fff;
     border: 1px solid #e1e3e9;
     border-radius: 20px;
     overflow-x: auto;
-    overflow-y: hidden;
+    overflow-y: scroll;
 }
 
 .ottelut {
