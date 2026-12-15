@@ -44,7 +44,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
         <!-- asetukset -->
         <main class="settings">
             <?php if ($settingsNotice !== ''): ?>
-                <p class="settings__notice<?= $settingsNoticeSuccess ? ' settings__notice--success' : '' ?>" role="status"><?= htmlspecialchars($settingsNotice, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+                <p class="settings__notice <?= $settingsNoticeSuccess ? 'settings__notice--success' : 'settings__notice--error' ?>" role="status"><?= htmlspecialchars($settingsNotice, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
             <?php endif; ?>
             <?php if (!$settingsReady): ?>
                 <p class="settings__notice" role="status">Pelin asetuksia ei ole alustettu tietokantaan.</p>

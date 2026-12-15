@@ -381,7 +381,7 @@ $mustat = mysqli_query($mysqli, $sql);
 
         <main>
             <!-- Erän valinta ja pistetaulu. -->
-            <div class="pelitaulu">
+            <div class="pelitaulu<?= $peliStatus === 0 ? ' pelitaulu--aloittamatta' : '' ?>">
                 <div class="eranumero">
                     <nav class="eraNav" aria-label="Valitse erä">
 

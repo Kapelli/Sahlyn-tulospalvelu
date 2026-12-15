@@ -178,7 +178,13 @@
 .settings__notice {
   border: 1px solid #d9dfe8;
   border-radius: 8px;
-  background: white;
+  background: #fff;
+}
+
+.settings__notice--error {
+    border-color: #efb9bf;
+    background: #fff1f2;
+    color: #861d31;
 }
 
 .settings__notice--success {
