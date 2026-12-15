@@ -11,6 +11,7 @@ main {
 
 .pelitila-tyhja {
     display: grid;
+    align-content: start;
     justify-items: center;
     gap: 16px;
     padding-block: clamp(32px, 8vw, 72px);
@@ -615,7 +616,7 @@ main {
         overflow: hidden;
     }
 
-    main {
+    main:not(.pelitila-tyhja) {
         display: flex;
         flex-direction: column;
         height: calc(100dvh - 113px);
