@@ -206,8 +206,8 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                         <?php if ($roleLocked): ?>
                             <p id="role-lock-<?= $id ?>">Viimeisen ylläpitäjän roolia ei voi muuttaa.</p>
                         <?php endif; ?>
-                        <label>Uusi salasana <input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="32"></label>
-                        <label>Vahvista uusi salasana <input type="password" name="confirmation" autocomplete="new-password" minlength="8" maxlength="32"></label>
+                        <label>Uusi salasana <input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="32" required></label>
+                        <label>Vahvista uusi salasana <input type="password" name="confirmation" autocomplete="new-password" minlength="8" maxlength="32" required></label>
                         <button class="settings__primary" name="action" value="edit-user">Tallenna</button>
                     </form>
                 </dialog>
