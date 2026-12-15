@@ -135,11 +135,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                                         <?php if ($player['nimi'] === 'Anonyymi pelaaja'): ?>
                                             <small>Alkuperäinen nimi ei ole tallessa.</small>
                                         <?php else: ?>
-                                            <form method="post">
-                                                <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['asetukset_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
-                                                <input type="hidden" name="id" value="<?= (int) $player['id'] ?>">
-                                                <button type="submit" name="action" value="restore-player-name">Palauta nimi</button>
-                                            </form>
+                                            <button type="button" data-settings-open="remove-<?= (int) $player['id'] ?>">Palauta nimi</button>
                                         <?php endif; ?>
                                     <?php else: ?>
                                         <button type="button"<?= $hasGoals ? ' disabled title="Pelaajalla on tallennettuja maaleja."' : '' ?>
@@ -200,21 +196,34 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                     <button class="settings__primary" name="action" value="add-player">Tallenna</button>
                 </form>
             </dialog>
-            <!-- poista pelaaja -dialogi -->
+            <!-- Pelaajan tietojen vahvistusdialogi -->
             <?php foreach ($settingsPlayers as $player): $id = (int) $player['id']; ?>
-                <?php if ($player['anonymisoitu']) { continue; } ?>
-                <?php $hasGoals = (bool) $player['on_maaleja']; ?>
+                <?php
+                $isHidden = (bool) $player['anonymisoitu'];
+                if ($isHidden && $player['nimi'] === 'Anonyymi pelaaja') {
+                    continue;
+                }
+                $hasGoals = (bool) $player['on_maaleja'];
+                $action = $isHidden ? 'restore-player-name' : ($hasGoals ? 'anonymize-player' : 'remove-player');
+                $actionTitle = match ($action) {
+                    'restore-player-name' => 'Palauta pelaajan nimi',
+                    'anonymize-player' => 'Piilota pelaajan nimi',
+                    'remove-player' => 'Poista pelaaja',
+                };
+                ?>
                 <dialog class="settings__dialog" id="remove-<?= $id ?>" aria-labelledby="remove-title-<?= $id ?>">
-                    <div class="settings__dialog-header"><h2 id="remove-title-<?= $id ?>"><?= $hasGoals ? 'Piilota pelaajan nimi' : 'Poista pelaaja' ?></h2><button type="button" data-settings-close>Peruuta</button></div>
+                    <div class="settings__dialog-header"><h2 id="remove-title-<?= $id ?>"><?= $actionTitle ?></h2><button type="button" data-settings-close>Peruuta</button></div>
                     <form method="post" class="settings__dialog-body">
                         <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['asetukset_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                         <input type="hidden" name="id" value="<?= $id ?>">
-                        <?php if ($hasGoals): ?>
+                        <?php if ($isHidden): ?>
+                            <p>Pelaajan nimi näkyy taas Pelitilassa ja tilastoissa.</p>
+                        <?php elseif ($hasGoals): ?>
                             <p>Pelitilassa ja tilastoissa näytetään Anonyymi pelaaja. Voit palauttaa nimen Asetuksissa.</p>
                         <?php else: ?>
                             <p><?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?> poistetaan pelipäivien joukkueista.</p>
                         <?php endif; ?>
-                        <button class="settings__primary" name="action" value="<?= $hasGoals ? 'anonymize-player' : 'remove-player' ?>"><?= $hasGoals ? 'Piilota nimi' : 'Poista pelaaja' ?></button>
+                        <button type="submit" class="settings__primary" name="action" value="<?= $action ?>"><?= $actionTitle ?></button>
                     </form>
                 </dialog>
             <?php endforeach; ?>

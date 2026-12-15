@@ -148,7 +148,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     unset($_SESSION['asetukset_notice_success']);
     try {
         saveSettings($settingsDb, $_POST);
-        $_SESSION['asetukset_notice'] = 'Muutokset tallennettu.';
+        $_SESSION['asetukset_notice'] = ($_POST['action'] ?? '') === 'restore-player-name'
+            ? 'Pelaajan nimi palautettiin.'
+            : 'Muutokset tallennettu.';
         $_SESSION['asetukset_notice_success'] = true;
     } catch (DomainException $error) {
         $_SESSION['asetukset_notice'] = $error->getMessage();
