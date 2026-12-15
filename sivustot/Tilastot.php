@@ -410,5 +410,7 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 <!-- Sivun JavaScript (kausivalikon avaaminen ja sulkeminen) -->
 <script src="<?= $navbarBasePath ?>js/script.js"></script>
 
+<!-- moi -->
+
 </body>
 </html>
