@@ -365,17 +365,17 @@ main {
     transform: translateX(-50%);
 }
 
-.pelitaulu.pelitaulu--aloittamatta {
+.pelitaulu.pelitaulu--tilaviesti {
     box-sizing: border-box;
     height: auto;
     padding-bottom: 16px;
 }
 
-.pelitaulu--aloittamatta .pistetaulu {
+.pelitaulu--tilaviesti .pistetaulu {
     padding-bottom: 0;
 }
 
-.pelitaulu--aloittamatta .LopetusNappiDiv {
+.pelitaulu--tilaviesti .LopetusNappiDiv {
     position: static;
     transform: none;
     padding-inline: 12px;
