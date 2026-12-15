@@ -387,7 +387,7 @@ body {
     font-weight: 700;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1400px) {
     .tilastot-sisalto {
         grid-template-columns: minmax(0, 1fr);
     }
