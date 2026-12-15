@@ -214,6 +214,7 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
     <link rel="stylesheet" href="<?= $navbarBasePath ?>css/header.css">
     <link rel="stylesheet" href="<?= $navbarBasePath ?>css/page-layout.css">
+    <link rel="stylesheet" href="<?= $navbarBasePath ?>css/asetukset.css">
     <link rel="stylesheet" href="<?= $navbarBasePath ?>css/Tilastot.css">
     <link rel="icon" type="image/x-icon" href="<?= $navbarBasePath ?>assets/favicon/favicon.ico">
 </head>
