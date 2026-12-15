@@ -257,12 +257,12 @@ body {
 
 /* ===== Otteluhistoria-taulukko ===== */
 .ottelu-kortti {
-    min-height: 420px;
     max-height: 420px;
     background: #fff;
     border: 1px solid #e1e3e9;
     border-radius: 20px;
-    overflow: auto;
+    overflow-x: auto;
+    overflow-y: scroll;
 }
 
 .ottelut {
@@ -271,9 +271,6 @@ body {
 }
 
 .ottelut th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
     padding: 18px 24px;
     background: #f0f1f5;
     color: #565b69;
@@ -343,9 +340,6 @@ body {
 }
 
 .pelaajat th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
     padding: 18px 24px;
     background: #f0f1f5;
     color: #565b69;
@@ -387,7 +381,7 @@ body {
     font-weight: 700;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1400px) {
     .tilastot-sisalto {
         grid-template-columns: minmax(0, 1fr);
     }

@@ -11,7 +11,7 @@ $settingsDb = require __DIR__ . '/../database/db.php';
 function getAllPlayers(mysqli $db): array
 {
     return $db->query(
-        'SELECT id, nimi FROM pelaajat ORDER BY nimi'
+        'SELECT id, nimi FROM pelaajat WHERE anonymisoitu = 0 ORDER BY nimi'
     )->fetch_all(MYSQLI_ASSOC);
 }
 
@@ -133,7 +133,7 @@ function getAvailablePlayers(mysqli $db, int $peliId): array
     $stmt = $db->prepare(
         'SELECT p.id, p.nimi
          FROM pelaajat p
-         WHERE NOT EXISTS (
+         WHERE p.anonymisoitu = 0 AND NOT EXISTS (
              SELECT 1
              FROM peli_tiimi pt
              WHERE pt.pelaajat_id = p.id
@@ -166,7 +166,7 @@ function addPlayerToTeam(mysqli $db, array $input): void
     $stmt = $db->prepare(
         'INSERT INTO peli_tiimi
          (peli_id, tiimit_id, pelaajat_id)
-         VALUES (?, ?, ?)
+         SELECT ?, ?, id FROM pelaajat WHERE id = ? AND anonymisoitu = 0
          ON DUPLICATE KEY UPDATE kokoonpanossa = 1'
     );
 
