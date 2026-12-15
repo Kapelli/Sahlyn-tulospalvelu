@@ -364,7 +364,8 @@ if ($peliPaattynyt) {
 }
 
 // Haetaan punaisten pelaajat ja heidän maalinsa.
-$sql = "SELECT peli_tiimi.id AS peli_tiimi_id, pelaajat.nimi,
+$sql = "SELECT peli_tiimi.id AS peli_tiimi_id,
+        IF(pelaajat.anonymisoitu = 1, 'Anonyymi pelaaja', pelaajat.nimi) AS nimi,
         (SELECT COUNT(*) FROM maalit
          WHERE maalit.peli_tiimi_id = peli_tiimi.id
          AND maalit.erat_id = $eraId) AS eranmaalit
@@ -378,7 +379,8 @@ $sql = "SELECT peli_tiimi.id AS peli_tiimi_id, pelaajat.nimi,
 $punaiset = mysqli_query($mysqli, $sql);
 
 // Haetaan mustien pelaajat ja heidän maalinsa.
-$sql = "SELECT peli_tiimi.id AS peli_tiimi_id, pelaajat.nimi,
+$sql = "SELECT peli_tiimi.id AS peli_tiimi_id,
+        IF(pelaajat.anonymisoitu = 1, 'Anonyymi pelaaja', pelaajat.nimi) AS nimi,
         (SELECT COUNT(*) FROM maalit
          WHERE maalit.peli_tiimi_id = peli_tiimi.id
          AND maalit.erat_id = $eraId) AS eranmaalit

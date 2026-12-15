@@ -185,15 +185,15 @@ foreach ($pelit as $peli) {
 
 // Valitun kauden eniten maaleja tehneet pelaajat (tasatilanteessa aakkosjärjestys)
 $stmt = $mysqli->prepare(
-    "SELECT pl.nimi, COUNT(m.id) AS maaleja
+    "SELECT IF(pl.anonymisoitu = 1, 'Anonyymi pelaaja', pl.nimi) AS nimi, COUNT(m.id) AS maaleja
      FROM maalit m
      JOIN peli_tiimi pt ON pt.id = m.peli_tiimi_id
      JOIN pelaajat pl   ON pl.id = pt.pelaajat_id
      JOIN peli p        ON p.id = pt.peli_id
      WHERE YEAR(p.paivamaara) = ?
        AND p.status >= 2
-     GROUP BY pl.id, pl.nimi
-     ORDER BY maaleja DESC, pl.nimi ASC"
+     GROUP BY pl.id, pl.nimi, pl.anonymisoitu
+     ORDER BY maaleja DESC, nimi ASC"
 );
 $stmt->bind_param("i", $kausiNro);
 $stmt->execute();
