@@ -207,10 +207,10 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Salibandy - Tilastot</title>
 
-    <link rel="stylesheet" href="../css/header.css">
-    <link rel="stylesheet" href="../css/page-layout.css">
-    <link rel="stylesheet" href="../css/Tilastot.css">
-    <link rel="icon" type="image/x-icon" href="../assets/favicon/favicon.ico">
+    <link rel="stylesheet" href="<?= $navbarBasePath ?>css/header.css">
+    <link rel="stylesheet" href="<?= $navbarBasePath ?>css/page-layout.css">
+    <link rel="stylesheet" href="<?= $navbarBasePath ?>css/Tilastot.css">
+    <link rel="icon" type="image/x-icon" href="<?= $navbarBasePath ?>assets/favicon/favicon.ico">
 </head>
 
 <body>
@@ -408,7 +408,7 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 </div><!-- /app-shell -->
 
 <!-- Sivun JavaScript (kausivalikon avaaminen ja sulkeminen) -->
-<script src="../js/script.js"></script>
+<script src="<?= $navbarBasePath ?>js/script.js"></script>
 
 </body>
 </html>
