@@ -78,8 +78,14 @@ function saveSettings(mysqli $db, array $input): void
         if (!is_string($password) || $password !== ($input['confirmation'] ?? '')) {
             throw new DomainException('Salasanat eivät täsmää.');
         }
-        if ($password !== '' && (strlen($password) < 8 || strlen($password) > 72 || str_contains($password, "\0"))) {
-            throw new DomainException('Salasanan pituuden on oltava 8–72 tavua.');
+        if ($password !== '' && mb_strlen($password, 'UTF-8') < 8) {
+            throw new DomainException('Salasanassa on oltava vähintään 8 merkkiä.');
+        }
+        if (mb_strlen($password, 'UTF-8') > 32) {
+            throw new DomainException('Salasanassa saa olla enintään 32 merkkiä.');
+        }
+        if (strlen($password) > 72 || str_contains($password, "\0")) {
+            throw new DomainException('Salasanan enimmäispituus on 72 tavua, eikä se saa sisältää nollamerkkiä.');
         }
         $hash = $password === '' ? null : password_hash($password, PASSWORD_DEFAULT);
 
