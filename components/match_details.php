@@ -21,7 +21,7 @@ $sql = [
 
     "goals_all" =>
     "SELECT
-            p.nimi AS pelaaja,
+            IF(p.anonymisoitu = 1, 'Anonyymi pelaaja', p.nimi) AS pelaaja,
             COUNT(m.id) AS maalit,
             t.nimi AS joukkue
         FROM erat e
@@ -35,12 +35,12 @@ $sql = [
         JOIN tiimit t
             ON t.id = pt.tiimit_id
         WHERE e.peli_id = ?
-        GROUP BY p.id, p.nimi, t.id, t.nimi
-        ORDER BY maalit DESC, p.nimi ASC",
+        GROUP BY p.id, p.nimi, p.anonymisoitu, t.id, t.nimi
+        ORDER BY maalit DESC, pelaaja ASC",
 
     "goals_by_period" =>
     "SELECT
-            p.nimi AS pelaaja,
+            IF(p.anonymisoitu = 1, 'Anonyymi pelaaja', p.nimi) AS pelaaja,
             COUNT(m.id) AS maalit,
             t.nimi AS joukkue
         FROM erat e
@@ -54,8 +54,8 @@ $sql = [
         JOIN tiimit t
             ON t.id = pt.tiimit_id
         WHERE e.peli_id = ? AND e.eran_numero = ?
-        GROUP BY p.id, p.nimi, t.id, t.nimi
-        ORDER BY maalit DESC, p.nimi ASC"
+        GROUP BY p.id, p.nimi, p.anonymisoitu, t.id, t.nimi
+        ORDER BY maalit DESC, pelaaja ASC"
 ];
 
 if (!$matchId || $matchId <= 0) {
