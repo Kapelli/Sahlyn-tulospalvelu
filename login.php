@@ -13,8 +13,8 @@ $databaseRoles = [
 ];
 // roleRedirects määrittää, mille sivulle käyttäjä ohjataan roolinsa perusteella kirjautumisen yhteydessä.
 $roleRedirects = [
-    "admin" => "/Sahlyn-tulospalvelu/sivustot/pelaajat.php?otsikko=Pelaajat",
-    "pelaaja" => "/Sahlyn-tulospalvelu/sivustot/Tilastot.php?otsikko=Tilastot",
+    "admin" => "/sivustot/pelaajat.php?otsikko=Pelaajat",
+    "pelaaja" => "/sivustot/Tilastot.php?otsikko=Tilastot",
 ];
 // Jos käyttäjä on jo kirjautunut sisään, ohjataan hänet suoraan roolinsa mukaiselle sivulle.
 $currentRole = $_SESSION["rooli"] ?? "";
