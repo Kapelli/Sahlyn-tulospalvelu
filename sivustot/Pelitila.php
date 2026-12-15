@@ -328,8 +328,6 @@ if ($peliPaattynyt) {
 // Haetaan punaisten pelaajat ja heidän maalinsa.
 $sql = "SELECT peli_tiimi.id AS peli_tiimi_id, pelaajat.nimi,
         (SELECT COUNT(*) FROM maalit
-         WHERE maalit.peli_tiimi_id = peli_tiimi.id) AS kokonaismaalit,
-        (SELECT COUNT(*) FROM maalit
          WHERE maalit.peli_tiimi_id = peli_tiimi.id
          AND maalit.erat_id = $eraId) AS eranmaalit
         FROM peli_tiimi
@@ -343,8 +341,6 @@ $punaiset = mysqli_query($mysqli, $sql);
 
 // Haetaan mustien pelaajat ja heidän maalinsa.
 $sql = "SELECT peli_tiimi.id AS peli_tiimi_id, pelaajat.nimi,
-        (SELECT COUNT(*) FROM maalit
-         WHERE maalit.peli_tiimi_id = peli_tiimi.id) AS kokonaismaalit,
         (SELECT COUNT(*) FROM maalit
          WHERE maalit.peli_tiimi_id = peli_tiimi.id
          AND maalit.erat_id = $eraId) AS eranmaalit
@@ -476,7 +472,7 @@ $mustat = mysqli_query($mysqli, $sql);
                     <div class="PelaajaLista">
                         <div class="PunainenPelaajaPisteet">
                             <p>PELAAJA</p>
-                            <p>Maalit</p>
+                            <p>Erä maalit</p>
                         </div>
 
                         <?php $playerNumber = 0; ?>
@@ -489,10 +485,10 @@ $mustat = mysqli_query($mysqli, $sql);
                                 <p class="PelaajaTeksti"><?= htmlspecialchars($row['nimi'], ENT_QUOTES, 'UTF-8') ?></p>
 
                                 <p class="PelaajanPisteet" data-round-goals="<?= (int) $row['eranmaalit'] ?>">
-                                    <?= (int) $row['kokonaismaalit'] ?>
+                                    <?= (int) $row['eranmaalit'] ?>
                                 </p>
 
-                                <form method="post" class="MaalinForm">
+                                <form method="post" class="MaalinForm PelaajaMaalinForm">
                                     <input type="hidden" name="token"
                                         value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
                                     <input type="hidden" name="peli_tiimi_id" value="<?= (int) $row['peli_tiimi_id'] ?>">
@@ -529,7 +525,7 @@ $mustat = mysqli_query($mysqli, $sql);
                     <div class="PelaajaLista">
                         <div class="MustaPelaajaPisteet">
                             <p>PELAAJA</p>
-                            <p>Maalit</p>
+                            <p>Erä maalit</p>
                         </div>
 
                         <?php $playerNumber = 0; ?>
@@ -542,10 +538,10 @@ $mustat = mysqli_query($mysqli, $sql);
                                 <p class="PelaajaTeksti"><?= htmlspecialchars($row['nimi'], ENT_QUOTES, 'UTF-8') ?></p>
 
                                 <p class="PelaajanPisteet" data-round-goals="<?= (int) $row['eranmaalit'] ?>">
-                                    <?= (int) $row['kokonaismaalit'] ?>
+                                    <?= (int) $row['eranmaalit'] ?>
                                 </p>
 
-                                <form method="post" class="MaalinForm">
+                                <form method="post" class="MaalinForm PelaajaMaalinForm">
                                     <input type="hidden" name="token"
                                         value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
                                     <input type="hidden" name="peli_tiimi_id" value="<?= (int) $row['peli_tiimi_id'] ?>">
