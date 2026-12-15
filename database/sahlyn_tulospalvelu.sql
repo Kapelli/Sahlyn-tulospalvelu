@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS `password_reset_tokens` (
 CREATE TABLE `pelaajat` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `nimi` VARCHAR(100) NOT NULL,
+  `anonymisoitu` TINYINT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB;
 

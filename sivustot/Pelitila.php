@@ -193,6 +193,20 @@ if ($teamScores[1] >= $winningGoals || $teamScores[2] >= $winningGoals) {
     }
 }
 
+function canResumeWithLineup(mysqli $db, int $gameId): bool
+{
+    $result = $db->execute_query(
+        'SELECT COUNT(DISTINCT tiimit_id)
+         FROM peli_tiimi
+         WHERE peli_id = ? AND kokoonpanossa = 1 AND tiimit_id IN (1, 2)',
+        [$gameId]
+    );
+
+    return (int) $result->fetch_row()[0] === 2;
+}
+
+$jatkamisenEste = 'Peliä ei voi jatkaa, koska toisesta joukkueesta puuttuu pelaaja.';
+
 // Käsitellään lomakkeiden lähettämät toiminnot.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrfIsValid('pelitila', $_POST['token'] ?? null)) {
@@ -209,8 +223,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit('Vain päättynyttä peliä voi jatkaa.');
         }
 
-        $sql = "UPDATE peli SET status = 1 WHERE id = $peliId";
-        mysqli_query($mysqli, $sql);
+        $mysqli->begin_transaction();
+        try {
+            $currentGame = $mysqli->execute_query(
+                'SELECT status FROM peli WHERE id = ? FOR UPDATE',
+                [$peliId]
+            )->fetch_assoc();
+
+            if (!$currentGame || !in_array((int) $currentGame['status'], [2, 3], true)) {
+                throw new DomainException('Vain päättynyttä peliä voi jatkaa.');
+            }
+            if (!canResumeWithLineup($mysqli, $peliId)) {
+                throw new DomainException($jatkamisenEste);
+            }
+
+            $mysqli->execute_query('UPDATE peli SET status = 1 WHERE id = ?', [$peliId]);
+            $mysqli->commit();
+        } catch (DomainException $error) {
+            $mysqli->rollback();
+            http_response_code(409);
+            exit($error->getMessage());
+        } catch (Throwable $error) {
+            $mysqli->rollback();
+            throw $error;
+        }
 
         header('Location: ' . $selectedEraUrl);
         exit;
@@ -317,6 +353,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
+$jatkaminenEstetty = $peliPaattynyt && !canResumeWithLineup($mysqli, $peliId);
+
 // Käynnissä olevan pelin pelaajalistoissa näytetään nykyinen kokoonpano.
 $kokoonpanoEhto = 'peli_tiimi.kokoonpanossa = 1';
 if ($peliPaattynyt) {
@@ -377,7 +415,7 @@ $mustat = mysqli_query($mysqli, $sql);
 
         <main>
             <!-- Erän valinta ja pistetaulu. -->
-            <div class="pelitaulu<?= $peliStatus === 0 ? ' pelitaulu--aloittamatta' : '' ?>">
+            <div class="pelitaulu<?= $peliStatus === 0 || $jatkaminenEstetty ? ' pelitaulu--tilaviesti' : '' ?>">
                 <div class="eranumero">
                     <nav class="eraNav" aria-label="Valitse erä">
 
@@ -422,7 +460,11 @@ $mustat = mysqli_query($mysqli, $sql);
                 </div>
                 <!-- Pelin lopettaminen. -->
                 <div class="LopetusNappiDiv">
-                    <?php if ($peliPaattynyt) { ?>
+                    <?php if ($jatkaminenEstetty) { ?>
+                        <div class="peliAloitusSisalto" role="status">
+                            <p><?= $jatkamisenEste ?></p>
+                        </div>
+                    <?php } elseif ($peliPaattynyt) { ?>
                         <form method="post" action="<?= htmlspecialchars($pelitilaUrl, ENT_QUOTES, 'UTF-8') ?>">
                             <input type="hidden" name="token"
                                 value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">

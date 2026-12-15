@@ -121,10 +121,16 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                             <span>Toiminnot</span>
                         </div>
                         <?php foreach ($settingsPlayers as $player): ?>
+                            <?php $hasGoals = (bool) $player['on_maaleja']; ?>
                             <div class="settings__list-row">
                                 <span><?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></span>
-                                <button type="button" data-settings-open="remove-<?= (int) $player['id'] ?>"
-                                    aria-label="Poista pelaaja <?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">Poista</button>
+                                <div class="settings__player-actions">
+                                    <button type="button"<?= $hasGoals ? ' disabled title="Pelaajalla on tallennettuja maaleja."' : '' ?>
+                                        data-settings-open="remove-<?= (int) $player['id'] ?>">Poista</button>
+                                    <?php if ($hasGoals): ?>
+                                        <button type="button" data-settings-open="remove-<?= (int) $player['id'] ?>">Anonymisoi</button>
+                                    <?php endif; ?>
+                                </div>
                             </div>
                         <?php endforeach; ?>
                     <?php endif; ?>
@@ -177,13 +183,18 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
             </dialog>
             <!-- poista pelaaja -dialogi -->
             <?php foreach ($settingsPlayers as $player): $id = (int) $player['id']; ?>
+                <?php $hasGoals = (bool) $player['on_maaleja']; ?>
                 <dialog class="settings__dialog" id="remove-<?= $id ?>" aria-labelledby="remove-title-<?= $id ?>">
-                    <div class="settings__dialog-header"><h2 id="remove-title-<?= $id ?>">Poista pelaaja</h2><button type="button" data-settings-close>Peruuta</button></div>
+                    <div class="settings__dialog-header"><h2 id="remove-title-<?= $id ?>"><?= $hasGoals ? 'Anonymisoi pelaaja' : 'Poista pelaaja' ?></h2><button type="button" data-settings-close>Peruuta</button></div>
                     <form method="post" class="settings__dialog-body">
                         <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['asetukset_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                         <input type="hidden" name="id" value="<?= $id ?>">
-                        <p><?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?> poistetaan pelipäivien joukkueista.</p>
-                        <button class="settings__primary" name="action" value="remove-player">Poista pelaaja</button>
+                        <?php if ($hasGoals): ?>
+                            <p>Pelaajan nimi korvataan nimellä Anonyymi pelaaja. Maalit säilyvät tilastoissa.</p>
+                        <?php else: ?>
+                            <p><?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?> poistetaan pelipäivien joukkueista.</p>
+                        <?php endif; ?>
+                        <button class="settings__primary" name="action" value="<?= $hasGoals ? 'anonymize-player' : 'remove-player' ?>"><?= $hasGoals ? 'Anonymisoi pelaaja' : 'Poista pelaaja' ?></button>
                     </form>
                 </dialog>
             <?php endforeach; ?>

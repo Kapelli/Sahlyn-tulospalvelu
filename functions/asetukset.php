@@ -44,8 +44,7 @@ function saveSettings(mysqli $db, array $input): void
             throw new DomainException('Anna pelaajan nimi (1–100 merkkiä).');
         }
         $db->execute_query('INSERT INTO pelaajat (nimi) VALUES (?)', [$name]);
-    } elseif ($action === 'remove-player') {
-        // Poistetaan pelaaja tietokannasta. Heittää poikkeuksen, jos syöte on virheellinen.
+    } elseif ($action === 'remove-player' || $action === 'anonymize-player') {
         $id = settingsInteger($input['id'] ?? null, 1, PHP_INT_MAX);
         $db->begin_transaction();
         try {
@@ -63,8 +62,16 @@ function saveSettings(mysqli $db, array $input): void
                 }
             }
 
-            $db->execute_query('DELETE FROM peli_tiimi WHERE pelaajat_id = ?', [$id]);
-            $db->execute_query('DELETE FROM pelaajat WHERE id = ?', [$id]);
+            if ($action === 'anonymize-player') {
+                $db->execute_query(
+                    "UPDATE pelaajat SET nimi = 'Anonyymi pelaaja', anonymisoitu = 1 WHERE id = ?",
+                    [$id]
+                );
+                $db->execute_query('UPDATE peli_tiimi SET kokoonpanossa = 0 WHERE pelaajat_id = ?', [$id]);
+            } else {
+                $db->execute_query('DELETE FROM peli_tiimi WHERE pelaajat_id = ?', [$id]);
+                $db->execute_query('DELETE FROM pelaajat WHERE id = ?', [$id]);
+            }
             $db->commit();
         } catch (Throwable $error) {
             $db->rollback();
@@ -134,7 +141,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $_SESSION['asetukset_notice'] = $error->getMessage();
     } catch (mysqli_sql_exception $error) {
         $_SESSION['asetukset_notice'] = $error->getCode() === 1451
-            ? 'Pelaajaa ei voi poistaa, koska hänellä on tallennettuja maaleja.'
+            ? 'Pelaajalla on tallennettuja maaleja. Valitse Anonymisoi.'
             : 'Muutoksia ei voitu tallentaa.';
     }
     header('Location: ' . ($assetBasePath ?? '../') . 'index.php?page=asetukset', true, 303);
@@ -153,7 +160,16 @@ try {
 $settingsReady = $gameSettings !== null;
 
 // hae pelaajat, jotta voidaan muokata ja poistaa
-$settingsPlayers = $settingsDb->query('SELECT id, nimi FROM pelaajat ORDER BY nimi, id')->fetch_all(MYSQLI_ASSOC);
+$settingsPlayers = $settingsDb->query(
+    'SELECT p.id, p.nimi, EXISTS (
+        SELECT 1 FROM peli_tiimi pt
+        JOIN maalit m ON m.peli_tiimi_id = pt.id
+        WHERE pt.pelaajat_id = p.id
+    ) AS on_maaleja
+    FROM pelaajat p
+    WHERE p.anonymisoitu = 0
+    ORDER BY p.nimi, p.id'
+)->fetch_all(MYSQLI_ASSOC);
 
 // hae käyttäjätilit, jotta voidaan muokata roolia ja salasanaa
 $settingsAccounts = $settingsDb->query('SELECT id, rooli FROM kayttajat ORDER BY id')->fetch_all(MYSQLI_ASSOC);
