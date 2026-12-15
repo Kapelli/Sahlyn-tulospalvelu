@@ -193,8 +193,7 @@ $stmt = $mysqli->prepare(
      WHERE YEAR(p.paivamaara) = ?
        AND p.status >= 2
      GROUP BY pl.id, pl.nimi
-     ORDER BY maaleja DESC, pl.nimi ASC
-     LIMIT 5"
+     ORDER BY maaleja DESC, pl.nimi ASC"
 );
 $stmt->bind_param("i", $kausiNro);
 $stmt->execute();

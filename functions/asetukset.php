@@ -49,6 +49,20 @@ function saveSettings(mysqli $db, array $input): void
         $id = settingsInteger($input['id'] ?? null, 1, PHP_INT_MAX);
         $db->begin_transaction();
         try {
+            $games = $db->execute_query(
+                'SELECT p.status
+                 FROM peli p
+                 JOIN peli_tiimi pt ON pt.peli_id = p.id
+                 WHERE pt.pelaajat_id = ? AND pt.kokoonpanossa = 1
+                 FOR UPDATE',
+                [$id]
+            );
+            while ($game = $games->fetch_assoc()) {
+                if ((int) $game['status'] === 1) {
+                    throw new DomainException('Pelaaja on mukana käynnissä olevassa pelissä. Muokkaa kokoonpanoa Pelaajat-sivulla.');
+                }
+            }
+
             $db->execute_query('DELETE FROM peli_tiimi WHERE pelaajat_id = ?', [$id]);
             $db->execute_query('DELETE FROM pelaajat WHERE id = ?', [$id]);
             $db->commit();
@@ -59,20 +73,44 @@ function saveSettings(mysqli $db, array $input): void
     } elseif ($action === 'edit-user') {
         // Muokataan käyttäjätilin roolia ja salasanaa. Heittää poikkeuksen, jos syöte on virheellinen.
         $id = settingsInteger($input['id'] ?? null, 1, PHP_INT_MAX);
-        $role = settingsInteger($input['role'] ?? null, 0, 1);
+        $role = array_key_exists('role', $input) ? settingsInteger($input['role'], 0, 1) : null;
         $password = $input['password'] ?? '';
         if (!is_string($password) || $password !== ($input['confirmation'] ?? '')) {
             throw new DomainException('Salasanat eivät täsmää.');
         }
-        if ($password === '') {
-            $db->execute_query('UPDATE kayttajat SET rooli = ? WHERE id = ?', [$role, $id]);
-        } else {
-            if (strlen($password) < 8 || strlen($password) > 72 || str_contains($password, "\0")) {
-                throw new DomainException('Salasanan pituuden on oltava 8–72 tavua.');
+        if (mb_strlen($password, 'UTF-8') < 8) {
+            throw new DomainException('Salasanassa on oltava vähintään 8 merkkiä.');
+        }
+        if (mb_strlen($password, 'UTF-8') > 32) {
+            throw new DomainException('Salasanassa saa olla enintään 32 merkkiä.');
+        }
+        if (strlen($password) > 72 || str_contains($password, "\0")) {
+            throw new DomainException('Salasanan enimmäispituus on 72 tavua, eikä se saa sisältää nollamerkkiä.');
+        }
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+
+        if ($role === null) {
+            $db->execute_query('UPDATE kayttajat SET salasana = ? WHERE id = ?', [$hash, $id]);
+            return;
+        }
+
+        $db->begin_transaction();
+        try {
+            if ($role === 1) {
+                // Tarkistus ja tallennus käyttävät samoja lukkoja, jotta yksi ylläpitäjä jää aina jäljelle.
+                $admins = $db->query(
+                    'SELECT id FROM kayttajat WHERE rooli = 0 ORDER BY id FOR UPDATE'
+                )->fetch_all(MYSQLI_ASSOC);
+                if (count($admins) === 1 && (int) $admins[0]['id'] === $id) {
+                    throw new DomainException('Viimeisen ylläpitäjän roolia ei voi muuttaa.');
+                }
             }
 
-            $hash = password_hash($password, PASSWORD_DEFAULT);
             $db->execute_query('UPDATE kayttajat SET rooli = ?, salasana = ? WHERE id = ?', [$role, $hash, $id]);
+            $db->commit();
+        } catch (Throwable $error) {
+            $db->rollback();
+            throw $error;
         }
     } else {
         throw new DomainException('Tuntematon toiminto.');
@@ -87,9 +125,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         http_response_code(403);
         exit('Toiminto ei ole sallittu.');
     }
+    unset($_SESSION['asetukset_notice_success']);
     try {
         saveSettings($settingsDb, $_POST);
         $_SESSION['asetukset_notice'] = 'Muutokset tallennettu.';
+        $_SESSION['asetukset_notice_success'] = true;
     } catch (DomainException $error) {
         $_SESSION['asetukset_notice'] = $error->getMessage();
     } catch (mysqli_sql_exception $error) {
@@ -103,7 +143,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
 // haetaan asetukset tietokannasta, jotta voidaan näyttää ne lomakkeessa
 $settingsNotice = $_SESSION['asetukset_notice'] ?? '';
-unset($_SESSION['asetukset_notice']);
+$settingsNoticeSuccess = $_SESSION['asetukset_notice_success'] ?? false;
+unset($_SESSION['asetukset_notice'], $_SESSION['asetukset_notice_success']);
 try {
     $gameSettings = $settingsDb->query('SELECT voittomaalit, pelipaivat_lista FROM peliasetukset WHERE id = 1')->fetch_assoc();
 } catch (mysqli_sql_exception $error) {

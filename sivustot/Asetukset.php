@@ -20,6 +20,7 @@ foreach ($dayNames as $index => $day) {
 }
 // Määritellään käyttäjäroolit
 $roles = ['Pääkäyttäjä','Peruskäyttäjä'];
+$adminCount = count(array_filter($settingsAccounts, static fn(array $account): bool => (int) $account['rooli'] === 0));
 // Määritellään erän voittomaalimäärä
 $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
 ?>
@@ -43,7 +44,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
         <!-- asetukset -->
         <main class="settings">
             <?php if ($settingsNotice !== ''): ?>
-                <p class="settings__notice" role="status"><?= htmlspecialchars($settingsNotice, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+                <p class="settings__notice <?= $settingsNoticeSuccess ? 'settings__notice--success' : 'settings__notice--error' ?>" role="status"><?= htmlspecialchars($settingsNotice, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
             <?php endif; ?>
             <?php if (!$settingsReady): ?>
                 <p class="settings__notice" role="status">Pelin asetuksia ei ole alustettu tietokantaan.</p>
@@ -77,7 +78,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
             <!-- käyttäjien hallinta -->
             <section class="settings__accounts" aria-labelledby="account-settings-title">
                 <h2 id="account-settings-title">Käyttäjien hallinta</h2>
-                <div class="settings__card settings__list">
+                <div class="settings__card settings__list settings__scroll-list" tabindex="0" role="region" aria-labelledby="account-settings-title">
                     <?php if (!$settingsAccounts): ?>
                         <p class="settings__empty">Ei käyttäjiä.</p>
                     <?php else: ?>
@@ -90,7 +91,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                         <?php foreach ($settingsAccounts as $account): ?>
                             <div class="settings__list-row">
                                 <div class="settings__account-identity"><strong><?= htmlspecialchars($roles[(int) $account['rooli']] ?? 'Tuntematon rooli', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></strong>
-                                    <small><?= $roles[(int) $account['rooli']] ?? 'Tuntematon rooli' ?></small>
+                                    <small><?= htmlspecialchars($roles[(int) $account['rooli']] ?? 'Tuntematon rooli', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></small>
                                 </div>
                                 <button type="button" class="settings__icon" data-settings-open="user-<?= (int) $account['id'] ?>"
                                     aria-label="Muokkaa käyttäjää <?= htmlspecialchars($account['rooli'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
@@ -111,7 +112,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                     </button>
                 </div>
                 <!-- pelaajien lista -->
-                <div class="settings__card settings__list">
+                <div class="settings__card settings__list settings__scroll-list" tabindex="0" role="region" aria-labelledby="players-settings-title">
                     <?php if (!$settingsPlayers): ?>
                         <p class="settings__empty">Ei pelaajia.</p>
                     <?php else: ?>
@@ -134,6 +135,8 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                 <dialog class="settings__dialog" id="game-rules" aria-labelledby="rules-title">
                     <div class="settings__dialog-header"><h2 id="rules-title">Erän voittomaalimäärä</h2><button type="button" data-settings-close>Sulje</button></div>
                     <form method="post" class="settings__dialog-body">
+                        <!-- Token on piilotettu kenttä, joka sisältää CSRF-tunnisteen. Tämä tunniste tarkistetaan palvelimella,
+                        kun lomake lähetetään, jotta varmistetaan, että pyyntö on peräisin luotettavasta lähteestä eikä ole haitallinen. -->
                         <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['asetukset_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                         <label>Erän voittomaalimäärä
                             <select name="goals">
@@ -188,19 +191,23 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
             <?php foreach ($settingsAccounts as $account): $id = (int) $account['id']; ?>
                 <dialog class="settings__dialog" id="user-<?= $id ?>" aria-labelledby="user-title-<?= $id ?>">
                     <div class="settings__dialog-header"><h2 id="user-title-<?= $id ?>">Muokkaa käyttäjää</h2><button type="button" data-settings-close>Peruuta</button></div>
-                    <form method="post" class="settings__dialog-body">
+                    <form method="post" class="settings__dialog-body" data-settings-reset-on-close>
                         <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['asetukset_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                         <input type="hidden" name="id" value="<?= $id ?>">
                         <p><?= htmlspecialchars($roles[(int) $account['rooli']] ?? 'Tuntematon rooli', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+                        <?php $roleLocked = $adminCount === 1 && (int) $account['rooli'] === 0; ?>
                         <label>Rooli
-                            <select name="role">
+                            <select name="role"<?php if ($roleLocked): ?> disabled aria-describedby="role-lock-<?= $id ?>"<?php endif; ?>>
                                 <?php foreach ($roles as $value => $role): ?>
                                     <option value="<?= $value ?>"<?= (int) $account['rooli'] === $value ? ' selected' : '' ?>><?= $role ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </label>
-                        <label>Uusi salasana <input type="password" name="password" autocomplete="new-password" minlength="8"></label>
-                        <label>Vahvista uusi salasana <input type="password" name="confirmation" autocomplete="new-password" minlength="8"></label>
+                        <?php if ($roleLocked): ?>
+                            <p id="role-lock-<?= $id ?>">Viimeisen ylläpitäjän roolia ei voi muuttaa.</p>
+                        <?php endif; ?>
+                        <label>Uusi salasana <input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="32" required></label>
+                        <label>Vahvista uusi salasana <input type="password" name="confirmation" autocomplete="new-password" minlength="8" maxlength="32" required></label>
                         <button class="settings__primary" name="action" value="edit-user">Tallenna</button>
                     </form>
                 </dialog>

@@ -163,6 +163,7 @@ body {
     color: var(--text-muted);
     font-size: 1rem;
     text-decoration: none;
+    cursor: pointer;
 }
 
 .paiva-nappi:hover,
@@ -257,11 +258,11 @@ body {
 /* ===== Otteluhistoria-taulukko ===== */
 .ottelu-kortti {
     min-height: 420px;
+    max-height: 420px;
     background: #fff;
     border: 1px solid #e1e3e9;
     border-radius: 20px;
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow: auto;
 }
 
 .ottelut {
@@ -270,6 +271,9 @@ body {
 }
 
 .ottelut th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     padding: 18px 24px;
     background: #f0f1f5;
     color: #565b69;
@@ -278,7 +282,7 @@ body {
 }
 
 .ottelut td {
-    padding: 18px 24px;
+  padding: 18px 24px;
     vertical-align: middle;
 }
 
@@ -315,6 +319,11 @@ body {
     color: var(--text);
 }
 
+.ottelut [data-js-match-details]:hover {
+  background-color: #F3F4F6;
+  cursor: pointer;
+}
+
 
 /* ===== Pelaajatilastot-taulukko ===== */
 .pelaajat {
@@ -334,6 +343,9 @@ body {
 }
 
 .pelaajat th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     padding: 18px 24px;
     background: #f0f1f5;
     color: #565b69;

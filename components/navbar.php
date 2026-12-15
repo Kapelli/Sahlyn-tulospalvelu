@@ -26,6 +26,7 @@
     <?php endif; ?>
         </div>
 
+    <?php if (in_array($_SESSION["rooli"] ?? null, ["admin", "pelaaja"], true)): ?>
     <div id="NavLogout">
             <form method="post" action="<?= htmlspecialchars($navbarBasePath . 'logout.php', ENT_QUOTES, 'UTF-8') ?>">
                 <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken("logout"), ENT_QUOTES, 'UTF-8') ?>">
@@ -35,6 +36,7 @@
                 </button>
             </form>
     </div>
+    <?php endif; ?>
 </div>
 
 

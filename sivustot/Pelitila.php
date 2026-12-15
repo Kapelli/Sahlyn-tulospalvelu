@@ -8,6 +8,7 @@ if (($_SESSION["rooli"] ?? "") !== "admin") {
     exit("Pääsy estetty.");
 }
 $mysqli = require __DIR__ . '/../database/db.php';
+$stylesBasePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
 
 // Haetaan URL-osoitteesta pelin ID.
 if (isset($_GET['id'])) {
@@ -30,13 +31,41 @@ if (isset($_GET['id'])) {
 
 // Tarkistetaan, löytyikö peli.
 if (!$peli) {
-    http_response_code(404);
-    exit('Peliä ei löytynyt tietokannasta.');
+    $tiettyPeliPuuttuu = isset($_GET['id']);
+    if ($tiettyPeliPuuttuu) {
+        http_response_code(404);
+    }
+
+    $navbarBasePath = $stylesBasePath;
+    ?>
+    <!doctype html>
+    <html lang="fi">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Pelitila</title>
+        <link rel="stylesheet" href="<?= $stylesBasePath ?>css/header.css">
+        <link rel="stylesheet" href="<?= $stylesBasePath ?>css/page-layout.css">
+        <link rel="stylesheet" href="<?= $stylesBasePath ?>css/pelitila.css?v=<?= filemtime(__DIR__ . '/../css/pelitila.css') ?>">
+    </head>
+    <body>
+        <div class="app-shell">
+            <?php include __DIR__ . '/../components/navbar.php'; ?>
+            <?php include __DIR__ . '/../components/header.php'; ?>
+            <main class="pelitila-tyhja">
+                <h2><?= $tiettyPeliPuuttuu ? 'Peliä ei löytynyt' : 'Peliä ei ole vielä aloitettu' ?></h2>
+                <a class="seuraavaEraNappi" href="<?= $stylesBasePath ?>index.php?page=pelaajat">Siirry Pelaajat-sivulle</a>
+            </main>
+        </div>
+    </body>
+    </html>
+    <?php
+    return;
 }
 
 $peliId = (int) $peli['id'];
 $peliStatus = (int) $peli['status'];
-$peliPaattynyt = $peliStatus === 3;
+$peliPaattynyt = $peliStatus === 2;
 $peliKaynnissa = $peliStatus === 1;
 $peliVainKatselu = !$peliKaynnissa;
 $peliTilaviesti = $peliPaattynyt
@@ -45,17 +74,17 @@ $peliTilaviesti = $peliPaattynyt
         ? 'Peliä ei ole aloitettu. Aloita peli Pelaajat sivulta.'
         : 'Peli ei ole käynnissä. Aloita peli Pelaajat sivulta.');
 
-$stylesBasePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES, 'UTF-8');
-
 // Muodostetaan sivujen osoitteet.
 $frontController = basename($_SERVER['SCRIPT_NAME']) === 'index.php';
 
 if ($frontController) {
     $pelitilaUrl = $_SERVER['SCRIPT_NAME'] . '?page=pelitila&id=' . $peliId;
     $tilastotUrl = $_SERVER['SCRIPT_NAME'] . '?page=tilastot&id=' . $peliId;
+    $pelaajatUrl = $_SERVER['SCRIPT_NAME'] . '?page=pelaajat';
 } else {
     $pelitilaUrl = 'Pelitila.php?id=' . $peliId;
     $tilastotUrl = 'Tilastot.php';
+    $pelaajatUrl = 'pelaajat.php';
 }
 
 // Lisätään pelin ID osoitteeseen, jos sitä ei vielä ole.
@@ -173,13 +202,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $action = $_POST['action'] ?? '';
 
-    // Vain käynnissä olevan pelin tuloksia voi muuttaa.
-    if ($peliVainKatselu) {
-        http_response_code(403);
-        exit($peliPaattynyt
-            ? 'Peli on päättynyt. Maaleja ei voi enää muuttaa.'
-            : 'Peli ei ole käynnissä. Maaleja ei voi muuttaa.');
+    // Päättyneen pelin voi jatkaa pelitilalta.
+    if ($action === 'resume_game') {
+        if (!$peliPaattynyt) {
+            http_response_code(400);
+            exit('Vain päättynyttä peliä voi jatkaa.');
+        }
+
+        $sql = "UPDATE peli SET status = 1 WHERE id = $peliId";
+        mysqli_query($mysqli, $sql);
+
+        header('Location: ' . $selectedEraUrl);
+        exit;
     }
+
 
     // Maalin lisääminen tai poistaminen.
     if ($action === 'add_goal' || $action === 'remove_goal') {
@@ -192,7 +228,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Tarkistetaan, että pelaaja kuuluu tähän peliin.
         $sql = "SELECT id FROM peli_tiimi
-                WHERE id = $peliTiimiId AND peli_id = $peliId";
+                WHERE id = $peliTiimiId AND peli_id = $peliId AND kokoonpanossa = 1";
         $result = mysqli_query($mysqli, $sql);
         $membership = mysqli_fetch_assoc($result);
 
@@ -261,7 +297,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     } elseif ($action === 'finish_game') {
         // Merkitään peli päättyneeksi.
-        $sql = "UPDATE peli SET status = 3 WHERE id = $peliId";
+        $sql = "UPDATE peli SET status = 2 WHERE id = $peliId";
         mysqli_query($mysqli, $sql);
 
         header('Location: ' . $tilastotUrl);
@@ -281,10 +317,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
+// Käynnissä olevan pelin pelaajalistoissa näytetään nykyinen kokoonpano.
+$kokoonpanoEhto = 'peli_tiimi.kokoonpanossa = 1';
+if ($peliPaattynyt) {
+    $kokoonpanoEhto .= ' OR EXISTS (
+        SELECT 1 FROM maalit WHERE maalit.peli_tiimi_id = peli_tiimi.id
+    )';
+}
+
 // Haetaan punaisten pelaajat ja heidän maalinsa.
 $sql = "SELECT peli_tiimi.id AS peli_tiimi_id, pelaajat.nimi,
-        (SELECT COUNT(*) FROM maalit
-         WHERE maalit.peli_tiimi_id = peli_tiimi.id) AS kokonaismaalit,
         (SELECT COUNT(*) FROM maalit
          WHERE maalit.peli_tiimi_id = peli_tiimi.id
          AND maalit.erat_id = $eraId) AS eranmaalit
@@ -292,6 +334,7 @@ $sql = "SELECT peli_tiimi.id AS peli_tiimi_id, pelaajat.nimi,
         JOIN pelaajat ON pelaajat.id = peli_tiimi.pelaajat_id
         WHERE peli_tiimi.peli_id = $peliId
         AND peli_tiimi.tiimit_id = 1
+        AND ($kokoonpanoEhto)
         ORDER BY pelaajat.id";
 
 $punaiset = mysqli_query($mysqli, $sql);
@@ -299,14 +342,13 @@ $punaiset = mysqli_query($mysqli, $sql);
 // Haetaan mustien pelaajat ja heidän maalinsa.
 $sql = "SELECT peli_tiimi.id AS peli_tiimi_id, pelaajat.nimi,
         (SELECT COUNT(*) FROM maalit
-         WHERE maalit.peli_tiimi_id = peli_tiimi.id) AS kokonaismaalit,
-        (SELECT COUNT(*) FROM maalit
          WHERE maalit.peli_tiimi_id = peli_tiimi.id
          AND maalit.erat_id = $eraId) AS eranmaalit
         FROM peli_tiimi
         JOIN pelaajat ON pelaajat.id = peli_tiimi.pelaajat_id
         WHERE peli_tiimi.peli_id = $peliId
         AND peli_tiimi.tiimit_id = 2
+        AND ($kokoonpanoEhto)
         ORDER BY pelaajat.id";
 
 $mustat = mysqli_query($mysqli, $sql);
@@ -314,6 +356,7 @@ $mustat = mysqli_query($mysqli, $sql);
 
 <!DOCTYPE html>
 <html lang="fi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -323,7 +366,7 @@ $mustat = mysqli_query($mysqli, $sql);
     <link rel="stylesheet" href="../css/header.css">
     <link rel="stylesheet" href="../css/page-layout.css">
     <link rel="stylesheet" href="../css/asetukset.css">
-    <link rel="stylesheet" href="../css/pelitila.css?v=<?= filemtime(__DIR__ . '/../css/pelitila.css') ?>">
+    <link rel="stylesheet" href="../css/pelitila.css">
     <link rel="icon" type="image/x-icon" href="../assets/favicon/favicon.ico">
 </head>
 
@@ -334,14 +377,14 @@ $mustat = mysqli_query($mysqli, $sql);
 
         <main>
             <!-- Erän valinta ja pistetaulu. -->
-            <div class="pelitaulu">
+            <div class="pelitaulu<?= $peliStatus === 0 ? ' pelitaulu--aloittamatta' : '' ?>">
                 <div class="eranumero">
                     <nav class="eraNav" aria-label="Valitse erä">
+
                         <?php foreach ($eras as $row) { ?>
                             <?php $availableEraNumber = (int) $row['eran_numero']; ?>
 
-                            <a
-                                class="eraNappi <?= $eraNumero === $availableEraNumber ? 'eraNappi--active' : '' ?>"
+                            <a class="eraNappi <?= $eraNumero === $availableEraNumber ? 'eraNappi--active' : '' ?>"
                                 href="<?= htmlspecialchars($pelitilaUrl . '&era=' . $availableEraNumber, ENT_QUOTES, 'UTF-8') ?>"
                                 <?= $eraNumero === $availableEraNumber ? 'aria-current="page"' : '' ?>>
                                 Erä <?= $availableEraNumber ?>
@@ -349,8 +392,10 @@ $mustat = mysqli_query($mysqli, $sql);
                         <?php } ?>
 
                         <?php if ($roundWinner !== null && $peliKaynnissa && $eraNumero === $latestEraNumero) { ?>
-                            <form method="post" class="eraNextForm" action="<?= htmlspecialchars($selectedEraUrl, ENT_QUOTES, 'UTF-8') ?>">
-                                <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
+                            <form method="post" class="eraNextForm"
+                                action="<?= htmlspecialchars($selectedEraUrl, ENT_QUOTES, 'UTF-8') ?>">
+                                <input type="hidden" name="token"
+                                    value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
                                 <button type="submit" name="action" value="next_round" class="seuraavaEraNappi">
                                     Seuraava erä
                                 </button>
@@ -359,20 +404,52 @@ $mustat = mysqli_query($mysqli, $sql);
                     </nav>
 
                     <?php if ($roundWinner !== null) { ?>
-                        <div class="eranVoittaja <?= $roundWinner === 1 ? 'eranVoittaja--punaiset' : 'eranVoittaja--mustat' ?>" role="status">
+                        <div class="eranVoittaja <?= $roundWinner === 1 ? 'eranVoittaja--punaiset' : 'eranVoittaja--mustat' ?>"
+                            role="status">
                             <span>
                                 <?= $roundWinner === 1 ? 'Punaiset' : 'Mustat' ?> voittivat erän <?= $eraNumero ?>
                             </span>
                         </div>
                     <?php } ?>
                 </div>
-<!-- pistetaulu-->
+                <!-- pistetaulu-->
                 <div class="pistetaulu">
                     <p class="pistetauluPunainen">PUNAISET</p>
                     <p class="pistetauluMaalitPunainen"><?= $teamScores[1] ?></p>
                     <p class="pistetauluMaalitViiva">-</p>
                     <p class="pistetauluMaalitMusta"><?= $teamScores[2] ?></p>
                     <p class="pistetauluMusta">MUSTAT</p>
+                </div>
+                <!-- Pelin lopettaminen. -->
+                <div class="LopetusNappiDiv">
+                    <?php if ($peliPaattynyt) { ?>
+                        <form method="post" action="<?= htmlspecialchars($pelitilaUrl, ENT_QUOTES, 'UTF-8') ?>">
+                            <input type="hidden" name="token"
+                                value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
+                            <button type="submit" name="action" value="resume_game" class="lopetusnappi">
+                                <p>Jatka peliä</p>
+                            </button>
+                        </form>
+                    <?php } elseif ($peliVainKatselu && $peliStatus === 0) { ?>
+                        <div class="peliAloitusSisalto" role="status">
+                            <p><?= $peliTilaviesti ?></p>
+                            <a class="peliAloitusLinkki" href="<?= htmlspecialchars($pelaajatUrl, ENT_QUOTES, 'UTF-8') ?>">
+                                <img src="../assets/lucide/play.svg" alt="">
+                                Pelaajat-sivulle
+                            </a>
+                        </div>
+                    <?php } elseif ($peliVainKatselu) { ?>
+                        <p role="status"><?= $peliTilaviesti ?></p>
+                    <?php } else { ?>
+                        <form method="post" action="<?= htmlspecialchars($pelitilaUrl, ENT_QUOTES, 'UTF-8') ?>"
+                            data-confirm-game-end>
+                            <input type="hidden" name="token"
+                                value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
+                            <button type="submit" name="action" value="finish_game" class="lopetusnappi">
+                                <p>Lopeta</p>
+                            </button>
+                        </form>
+                    <?php } ?>
                 </div>
             </div>
 
@@ -383,11 +460,11 @@ $mustat = mysqli_query($mysqli, $sql);
                         <span>PUNAISET</span>
 
                         <form method="post" class="MaalinForm">
-                            <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
+                            <input type="hidden" name="token"
+                                value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
                             <input type="hidden" name="action" value="reset_team">
                             <input type="hidden" name="team_id" value="1">
-                            <button class="JoukkueOtsikkoNappi" type="submit"
-                                aria-label="Nollaa punaisten maalit"
+                            <button class="JoukkueOtsikkoNappi" type="submit" aria-label="Nollaa punaisten maalit"
                                 <?= $peliVainKatselu ? 'disabled' : '' ?>>↺</button>
                         </form>
                     </div>
@@ -395,7 +472,7 @@ $mustat = mysqli_query($mysqli, $sql);
                     <div class="PelaajaLista">
                         <div class="PunainenPelaajaPisteet">
                             <p>PELAAJA</p>
-                            <p>Maalit</p>
+                            <p>Erä maalit</p>
                         </div>
 
                         <?php $playerNumber = 0; ?>
@@ -408,11 +485,12 @@ $mustat = mysqli_query($mysqli, $sql);
                                 <p class="PelaajaTeksti"><?= htmlspecialchars($row['nimi'], ENT_QUOTES, 'UTF-8') ?></p>
 
                                 <p class="PelaajanPisteet" data-round-goals="<?= (int) $row['eranmaalit'] ?>">
-                                    <?= (int) $row['kokonaismaalit'] ?>
+                                    <?= (int) $row['eranmaalit'] ?>
                                 </p>
 
-                                <form method="post" class="MaalinForm">
-                                    <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
+                                <form method="post" class="MaalinForm PelaajaMaalinForm">
+                                    <input type="hidden" name="token"
+                                        value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
                                     <input type="hidden" name="peli_tiimi_id" value="<?= (int) $row['peli_tiimi_id'] ?>">
 
                                     <button class="MaalinButton" type="submit" name="action" value="remove_goal"
@@ -435,11 +513,11 @@ $mustat = mysqli_query($mysqli, $sql);
                         <span>MUSTAT</span>
 
                         <form method="post" class="MaalinForm">
-                            <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
+                            <input type="hidden" name="token"
+                                value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
                             <input type="hidden" name="action" value="reset_team">
                             <input type="hidden" name="team_id" value="2">
-                            <button class="JoukkueOtsikkoNappi" type="submit"
-                                aria-label="Nollaa mustien maalit"
+                            <button class="JoukkueOtsikkoNappi" type="submit" aria-label="Nollaa mustien maalit"
                                 <?= $peliVainKatselu ? 'disabled' : '' ?>>↺</button>
                         </form>
                     </div>
@@ -447,7 +525,7 @@ $mustat = mysqli_query($mysqli, $sql);
                     <div class="PelaajaLista">
                         <div class="MustaPelaajaPisteet">
                             <p>PELAAJA</p>
-                            <p>Maalit</p>
+                            <p>Erä maalit</p>
                         </div>
 
                         <?php $playerNumber = 0; ?>
@@ -460,11 +538,12 @@ $mustat = mysqli_query($mysqli, $sql);
                                 <p class="PelaajaTeksti"><?= htmlspecialchars($row['nimi'], ENT_QUOTES, 'UTF-8') ?></p>
 
                                 <p class="PelaajanPisteet" data-round-goals="<?= (int) $row['eranmaalit'] ?>">
-                                    <?= (int) $row['kokonaismaalit'] ?>
+                                    <?= (int) $row['eranmaalit'] ?>
                                 </p>
 
-                                <form method="post" class="MaalinForm">
-                                    <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
+                                <form method="post" class="MaalinForm PelaajaMaalinForm">
+                                    <input type="hidden" name="token"
+                                        value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
                                     <input type="hidden" name="peli_tiimi_id" value="<?= (int) $row['peli_tiimi_id'] ?>">
 
                                     <button class="MaalinButton" type="submit" name="action" value="remove_goal"
@@ -482,24 +561,10 @@ $mustat = mysqli_query($mysqli, $sql);
                     </div>
                 </div>
             </div>
-
-            <!-- Pelin lopettaminen. -->
-            <div class="LopetusNappiDiv">
-                <?php if ($peliVainKatselu) { ?>
-                    <p role="status"><?= $peliTilaviesti ?></p>
-                <?php } else { ?>
-                    <form method="post" action="<?= htmlspecialchars($pelitilaUrl, ENT_QUOTES, 'UTF-8') ?>"
-                        onsubmit="return confirm('Haluatko varmasti lopettaa pelin?');">
-                        <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">
-                        <button type="submit" name="action" value="finish_game" class="lopetusnappi">
-                            <p>Lopeta</p>
-                        </button>
-                    </form>
-                <?php } ?>
-            </div>
         </main>
     </div>
 
-    <script src="../js/pelitila.js" defer></script>
+    <script src="../js/pelitila.js?v=<?= filemtime(__DIR__ . '/../js/pelitila.js') ?>" defer></script>
 </body>
+
 </html>

@@ -1,3 +1,5 @@
+@import url("button-press.css");
+
 :root {
     color-scheme: light;
     font-family: "Segoe UI", sans-serif;
@@ -13,28 +15,6 @@ body {
     display: flex;
     background: #f3f3f5;
     color: #20243a;
-}
-
-.sidebar {
-    width: 175px;
-    flex: 0 0 175px;
-    min-height: 100vh;
-    background: #262A33;
-    color: #f6f7fb;
-    display: flex;
-    justify-content: flex-start;
-    align-items: flex-start;
-    padding: 30px 24px 0;
-}
-
-.sidebar span {
-    margin: 0;
-    width: 127px;
-    height: 65px;
-    display: flex;
-    align-items: center;
-    font-size: 18px;
-    font-weight: 750;
 }
 
 .login-area {
@@ -126,8 +106,10 @@ input {
     padding: 0 18px;
 }
 
-input + input {
-    margin-top: 16px;
+.reset-password-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
 }
 
 input::placeholder {
@@ -170,34 +152,38 @@ button:hover {
     line-height: 1.5;
 }
 
-@media (max-width: 700px) {
+.notice {
+    margin: 14px 0 0;
+    text-align: center;
+    color: #4f7051;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.forgot-link {
+    display: block;
+    margin: 16px auto 0;
+    text-align: center;
+    color: #20243a;
+    font-size: 14px;
+}
+
+@media (max-width: 800px) {
     body {
         display: block;
     }
 
-    .sidebar {
-        width: 100%;
-        min-height: 64px;
-        height: 64px;
-        padding: 0 20px;
-    }
-
-    .sidebar span {
-        width: auto;
-        height: 64px;
-    }
-
     .login-area {
-        min-height: calc(100vh - 64px);
         padding: 48px 16px;
     }
 
-    .login-card, .brand-banner {
+    .login-card {
         width: 100%;
+        max-width: 505px;
     }
 
-    .brand-banner {
-        height: 116px;
+    .banner {
+        width: 100%;
     }
 
     form {
