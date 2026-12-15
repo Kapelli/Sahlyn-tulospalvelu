@@ -44,6 +44,7 @@ main {
     height: 290px;
     margin: 0 auto;
     position: relative;
+    overflow: hidden;
 }
 
 .eranumero {
@@ -329,12 +330,19 @@ main {
     display: contents;
 }
 
+.PelaajaMaalinForm {
+    display: grid;
+    grid-column: 4 / span 2;
+    grid-template-columns: repeat(2, 62px);
+    column-gap: 12px;
+}
+
 .PunainenPelaajaPisteet,
 .MustaPelaajaPisteet,
 .PunainenPelaaja,
 .MustaPelaaja {
     display: grid;
-    grid-template-columns: 20px minmax(0, 1fr) 32px 62px 62px;
+    grid-template-columns: 20px minmax(0, 1fr) 72px 62px 62px;
     column-gap: 12px;
     align-items: center;
     margin-left: 20px;
@@ -471,6 +479,7 @@ main {
 .MustaPelaajaPisteet p:last-child {
     grid-column: 3;
     text-align: center;
+    white-space: nowrap;
 }
 
 .PelaajaNumero {
@@ -561,7 +570,7 @@ main {
     .MustaPelaajaPisteet,
     .PunainenPelaaja,
     .MustaPelaaja {
-        grid-template-columns: 16px minmax(0, 1fr) 28px 48px 48px;
+        grid-template-columns: 16px minmax(0, 1fr) 68px 48px 48px;
         column-gap: 8px;
         margin-inline: 12px;
     }
@@ -569,6 +578,11 @@ main {
     .MaalinButton {
         width: 48px;
         height: 40px;
+    }
+
+    .PelaajaMaalinForm {
+        grid-template-columns: repeat(2, 48px);
+        column-gap: 8px;
     }
 }
 
