@@ -8,6 +8,7 @@ $navbarBasePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES | ENT_SUB
 $mysqli = require __DIR__ . '/../database/db.php';
 require_once __DIR__ . "/../Evaste/session.php";
 
+// Estää pääsyn sivulle, jos käyttäjä ei ole admin- tai pelaaja-roolissa. Jos käyttäjä ei ole admin tai pelaaja, palautetaan 403 -virhekoodi ja lopetetaan suoritus.
 if (!in_array($_SESSION["rooli"] ?? "", ["admin", "pelaaja"], true)) {
     http_response_code(403);
     exit("Pääsy estetty.");
@@ -19,7 +20,7 @@ if (!in_array($_SESSION["rooli"] ?? "", ["admin", "pelaaja"], true)) {
 
 // Haetaan kaikki kaudet ponnahdusvalikkoa varten (kausi = kalenterivuosi, uusin ensin)
 $result = $mysqli->query("SELECT DISTINCT kausi FROM kaudet ORDER BY kausi DESC");
-$kaudet = array_map('strval', array_column($result->fetch_all(MYSQLI_NUM), 0));
+$kaudet = array_column($result->fetch_all(MYSQLI_NUM), 0);
 
 // Oletuskausi: kuluva vuosi, jos se löytyy kausista, muuten uusin
 $oletus  = in_array((string) date('Y'), $kaudet, true) ? (string) date('Y') : ($kaudet[0] ?? '');
@@ -102,12 +103,14 @@ $tiimiBId = (int) $tiimiB['id'];
  */
 // Vain päättyneet pelit (status 2 tai suurempi)
 $sql = <<<SQL
-    SELECT p.paivamaara,
+    SELECT p.id,
+           p.paivamaara,
            SUM(era.a_maalit > era.b_maalit) AS a_erat,
            SUM(era.b_maalit > era.a_maalit) AS b_erat,
            SUM(era.a_maalit) AS a_maalit,
            SUM(era.b_maalit) AS b_maalit
     FROM peli p
+    JOIN kaudet k ON k.id = p.kausi_id
     JOIN (
         SELECT e.id AS era_id,
                e.peli_id,
@@ -118,7 +121,7 @@ $sql = <<<SQL
         LEFT JOIN peli_tiimi pt ON pt.id = m.peli_tiimi_id
         GROUP BY e.id, e.peli_id
     ) era ON era.peli_id = p.id
-    WHERE YEAR(p.paivamaara) = ?
+    WHERE k.kausi = ?
       AND p.status >= 2
     SQL;
 
@@ -190,10 +193,11 @@ $stmt = $mysqli->prepare(
      JOIN peli_tiimi pt ON pt.id = m.peli_tiimi_id
      JOIN pelaajat pl   ON pl.id = pt.pelaajat_id
      JOIN peli p        ON p.id = pt.peli_id
-     WHERE YEAR(p.paivamaara) = ?
-       AND p.status >= 2
+     JOIN kaudet k      ON k.id = p.kausi_id
+     WHERE k.kausi = ?
      GROUP BY pl.id, pl.nimi
-     ORDER BY maaleja DESC, pl.nimi ASC"
+     ORDER BY maaleja DESC, pl.nimi ASC
+     LIMIT 5"
 );
 $stmt->bind_param("i", $kausiNro);
 $stmt->execute();
@@ -202,6 +206,7 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 ?>
 <!DOCTYPE html>
 <html lang="fi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -215,197 +220,229 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
 <body>
 
-<div class="app-shell">
+    <div class="app-shell">
 
-    <?php include __DIR__ . '/../components/navbar.php'; ?>
-    <?php include __DIR__ . '/../components/header.php'; ?>
+        <?php include __DIR__ . '/../components/navbar.php'; ?>
+        <?php include __DIR__ . '/../components/header.php'; ?>
 
-    <main>
+        <main>
 
-        <!-- Yläkortti: kausivalinta ja pelipäivät -->
-        <div id="TilastotMain">
+            <!-- Yläkortti: kausivalinta ja pelipäivät -->
+            <div id="TilastotMain">
 
-            <!-- Kausivalinta -->
-            <div id="KaudetStyle">
+                <!-- Kausivalinta -->
+                <div id="KaudetStyle">
 
-                <h2 class="kausi-otsikko">Valitse kausi</h2>
+                    <h2 class="kausi-otsikko">Valitse kausi</h2>
 
-                <!-- Painike, joka avaa kausivalikon -->
-                <button type="button" class="kausi-nappi" id="avaaKausi">
-                    <span><?= htmlspecialchars($valittu) ?></span>
-                    <span>↓</span>
-                </button>
+                    <!-- Painike, joka avaa kausivalikon -->
+                    <button type="button" class="kausi-nappi" id="avaaKausi">
+                        <span><?= htmlspecialchars($valittu) ?></span>
+                        <span>↓</span>
+                    </button>
 
-                <!-- Kausivalikon ponnahdusikkuna (piilossa, kunnes avataan) -->
-                <div class="kausi-overlay" id="kausiOverlay" hidden>
-                    <div class="kausi-popup" role="dialog" aria-modal="true" aria-labelledby="kausiOtsikko">
+                    <!-- Kausivalikon ponnahdusikkuna (piilossa, kunnes avataan) -->
+                    <div class="kausi-overlay" id="kausiOverlay" hidden>
+                        <div class="kausi-popup" role="dialog" aria-modal="true" aria-labelledby="kausiOtsikko">
 
-                        <div class="kausi-popup-header">
-                            <span id="kausiOtsikko">Valitse kausi</span>
-                            <button type="button" id="suljeKausi">Sulje</button>
-                        </div>
-
-                        <!-- Kaudet tietokannasta; valittu päivä säilyy kautta vaihdettaessa -->
-                        <div class="kausi-popup-lista">
-                            <?php foreach ($kaudet as $kausi): ?>
-                                <a class="kausi-valinta <?= $kausi === $valittu ? 'valittu' : '' ?>"
-                                   href="?<?= http_build_query(['kausi' => $kausi, 'paiva' => $paiva]) ?>">
-                                    <?= htmlspecialchars($kausi) ?>
-                                </a>
-                            <?php endforeach; ?>
-                        </div>
-
-                    </div>
-                </div>
-
-            </div><!-- /KaudetStyle -->
-
-
-            <!-- Viikonpäiväsuodatin: vain asetuksissa valitut pelipäivät -->
-            <div id="PaivatStyle">
-
-                <h2>PELIPÄIVÄT</h2>
-
-                <div class="paiva-napit">
-                    <a class="paiva-nappi <?= $paiva === 'Kaikki' ? 'aktiivinen' : '' ?>"
-                       href="?<?= http_build_query(['kausi' => $valittu, 'paiva' => 'Kaikki']) ?>">
-                        Kaikki
-                    </a>
-
-                    <?php foreach (array_keys($paivaValinnat) as $nimi): ?>
-                        <a class="paiva-nappi <?= $paiva === $nimi ? 'aktiivinen' : '' ?>"
-                           href="?<?= http_build_query(['kausi' => $valittu, 'paiva' => $nimi]) ?>">
-                            <?= $nimi ?>
-                        </a>
-                    <?php endforeach; ?>
-                </div>
-
-            </div><!-- /PaivatStyle -->
-
-        </div><!-- /TilastotMain -->
-
-
-        <!-- Sisältöalue: otteluhistoria ja joukkue-/pelaajatilastot -->
-        <div class="tilastot-sisalto">
-
-            <!-- Otteluhistoria -->
-            <section>
-                <h2>Otteluhistoria</h2>
-                <p class="alaotsikko">Viimeisimmät pelipäivät</p>
-
-                <div class="ottelu-kortti">
-                    <table class="ottelut">
-                        <thead>
-                            <tr>
-                                <th>Päivämäärä</th>
-                                <th>Erävoitot</th>
-                                <th>Voittaja</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            <?php foreach ($pelit as $peli):
-                                $aika  = strtotime($peli['paivamaara']);
-                                $eratA = (int) $peli['a_erat'];
-                                $eratB = (int) $peli['b_erat'];
-
-                                [$voittaja, $luokka] = selvitaVoittaja($eratA, $eratB, $tiimiA['nimi'], $tiimiB['nimi']);
-                            ?>
-                                <tr>
-                                    <!-- Päivämäärä ja viikonpäivän nimi (date('N'): 1 = maanantai ... 7 = sunnuntai) -->
-                                    <td>
-                                        <strong><?= date('d.m.Y', $aika) ?></strong><br>
-                                        <small><?= $viikonpaivat[(int) date('N', $aika)] ?></small>
-                                    </td>
-
-                                    <!-- Erävoitot: ensimmäisen tiimin erät – toisen tiimin erät -->
-                                    <td class="tulos"><?= $eratA ?> – <?= $eratB ?></td>
-
-                                    <!-- Voittaja väritettynä (nimi tiimit-taulusta) -->
-                                    <td class="voittaja <?= $luokka ?>"><?= htmlspecialchars($voittaja) ?></td>
-                                </tr>
-                            <?php endforeach; ?>
-
-                            <!-- Ei yhtään pelipäivää valitulla kaudella / päivällä -->
-                            <?php if (empty($pelit)): ?>
-                                <tr>
-                                    <td colspan="3">Ei pelipäiviä tällä kaudella.</td>
-                                </tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-
-            <!-- Pelaajatilastot -->
-            <section>
-                <h2>Pelaajatilastot</h2>
-                <p class="alaotsikko">Eniten maaleja tällä kaudella</p>
-
-                <div class="ottelu-kortti">
-                    <table class="pelaajat">
-                        <thead>
-                            <tr>
-                                <th>Pelaaja</th>
-                                <th>Maalit</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            <?php foreach ($pelaajat as $i => $pelaaja): ?>
-                                <tr>
-                                    <!-- Sijoitus ja pelaajan nimi -->
-                                    <td>
-                                        <span class="sija"><?= $i + 1 ?></span>
-                                        <span class="nimi"><?= htmlspecialchars($pelaaja['nimi']) ?></span>
-                                    </td>
-
-                                    <!-- Maalien määrä -->
-                                    <td class="maalit"><?= (int) $pelaaja['maaleja'] ?></td>
-                                </tr>
-                            <?php endforeach; ?>
-
-                            <!-- Ei tilastoja valitulla kaudella -->
-                            <?php if (empty($pelaajat)): ?>
-                                <tr>
-                                    <td colspan="2">Ei tilastoja tällä kaudella.</td>
-                                </tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- Joukkueiden kokonaistilastot valitun kauden ja pelipäivän mukaan -->
-            <section class="joukkue-tilastot">
-                <h2>Joukkueiden tilastot</h2>
-                <p class="alaotsikko">Maalit ja otteluvoitot valituissa otteluissa</p>
-
-                <div class="joukkue-kortit">
-                    <?php foreach ($joukkueTilastot as $joukkue): ?>
-                        <article class="joukkue-kortti">
-                            <h3 class="<?= $joukkue['luokka'] ?>"><?= htmlspecialchars($joukkue['nimi']) ?></h3>
-                            <div class="joukkue-mittarit">
-                                <div>
-                                    <span>Maalit</span>
-                                    <strong><?= $joukkue['maalit'] ?></strong>
-                                </div>
-                                <div>
-                                    <span>Otteluvoitot</span>
-                                    <strong><?= $joukkue['voitot'] ?></strong>
-                                </div>
+                            <div class="kausi-popup-header">
+                                <span id="kausiOtsikko">Valitse kausi</span>
+                                <button type="button" id="suljeKausi">Sulje</button>
                             </div>
-                        </article>
-                    <?php endforeach; ?>
-                </div>
-            </section>
 
-        </div><!-- /tilastot-sisalto -->
+                            <!-- Kaudet tietokannasta; valittu päivä säilyy kautta vaihdettaessa -->
+                            <div class="kausi-popup-lista">
+                                <?php foreach ($kaudet as $kausi): ?>
+                                    <a class="kausi-valinta <?= $kausi === $valittu ? 'valittu' : '' ?>"
+                                        href="?<?= http_build_query(['kausi' => $kausi, 'paiva' => $paiva]) ?>">
+                                        <?= htmlspecialchars($kausi) ?>
+                                    </a>
+                                <?php endforeach; ?>
+                            </div>
 
-    </main>
+                        </div>
+                    </div>
 
-</div><!-- /app-shell -->
+                </div><!-- /KaudetStyle -->
+
+
+                <!-- Viikonpäiväsuodatin: vain asetuksissa valitut pelipäivät -->
+                <div id="PaivatStyle">
+
+                    <h2>PELIPÄIVÄT</h2>
+
+                    <div class="paiva-napit">
+                        <a class="paiva-nappi <?= $paiva === 'Kaikki' ? 'aktiivinen' : '' ?>"
+                            href="?<?= http_build_query(['kausi' => $valittu, 'paiva' => 'Kaikki']) ?>">
+                            Kaikki
+                        </a>
+
+                        <?php foreach (array_keys($paivaValinnat) as $nimi): ?>
+                            <a class="paiva-nappi <?= $paiva === $nimi ? 'aktiivinen' : '' ?>"
+                                href="?<?= http_build_query(['kausi' => $valittu, 'paiva' => $nimi]) ?>">
+                                <?= $nimi ?>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+
+                </div><!-- /PaivatStyle -->
+
+            </div><!-- /TilastotMain -->
+
+
+            <!-- Sisältöalue: otteluhistoria ja joukkue-/pelaajatilastot -->
+            <div class="tilastot-sisalto">
+
+                <!-- Otteluhistoria -->
+                <section>
+                    <h2>Otteluhistoria</h2>
+                    <p class="alaotsikko">Viimeisimmät pelipäivät</p>
+
+                    <div class="ottelu-kortti">
+                        <table class="ottelut">
+                            <thead>
+                                <tr>
+                                    <th>Päivämäärä</th>
+                                    <th>Erävoitot</th>
+                                    <th>Voittaja</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <?php foreach ($pelit as $peli):
+                                    $aika  = strtotime($peli['paivamaara']);
+                                    $eratA = (int) $peli['a_erat'];
+                                    $eratB = (int) $peli['b_erat'];
+
+                                    [$voittaja, $luokka] = selvitaVoittaja($eratA, $eratB, $tiimiA['nimi'], $tiimiB['nimi']);
+                                ?>
+                                    <tr data-js-match-details data-match-id="<?= (int) $peli['id'] ?>">
+                                        <!-- Päivämäärä ja viikonpäivän nimi (date('N'): 1 = maanantai ... 7 = sunnuntai) -->
+                                        <td>
+                                            <strong><?= date('d.m.Y', $aika) ?></strong><br>
+                                            <small><?= $viikonpaivat[(int) date('N', $aika)] ?></small>
+                                        </td>
+
+                                        <!-- Erävoitot: ensimmäisen tiimin erät – toisen tiimin erät -->
+                                        <td class="tulos"><?= $eratA ?> – <?= $eratB ?></td>
+
+                                        <!-- Voittaja väritettynä (nimi tiimit-taulusta) -->
+                                        <td class="voittaja <?= $luokka ?>"><?= htmlspecialchars($voittaja) ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+
+                                <!-- Ei yhtään pelipäivää valitulla kaudella / päivällä -->
+                                <?php if (empty($pelit)): ?>
+                                    <tr>
+                                        <td colspan="3">Ei pelipäiviä tällä kaudella.</td>
+                                    </tr>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <?php
+                    // Ponnahdusikkuna (ottelun lisätietoja)
+                    $dialogId = 'match-details-dialog';
+                    $dialogTitle = 'Ottelun lisätiedot';
+                    $dialogCloseLabel = 'Sulje';
+                    $dialogContent = '<div class="settings__dialog-body">Ladataan...</div>';
+
+                    require __DIR__ . '/../components/dialog.php';
+                    ?>
+
+                    <template id="matchDetailsTemplate">
+
+                        <!-- FIXME: add class -->
+                        <h2 data-js-match-header>Maalitilasto <span data-js-match-date></span></h2>
+
+                        <div class="paiva-napit" data-js-match-filter></div>
+
+
+                        <table class="ottelut">
+                            <thead>
+                                <tr>
+                                    <th>Pelaaja</th>
+                                    <th>Maalit</th>
+                                    <th>Joukkue</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </template>
+
+                </section>
+
+
+                <!-- Pelaajatilastot -->
+                <section>
+                    <h2>Pelaajatilastot</h2>
+                    <p class="alaotsikko">Eniten maaleja tällä kaudella</p>
+
+                    <div class="ottelu-kortti">
+                        <table class="pelaajat">
+                            <thead>
+                                <tr>
+                                    <th>Pelaaja</th>
+                                    <th>Maalit</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <?php foreach ($pelaajat as $i => $pelaaja): ?>
+                                    <tr>
+                                        <!-- Sijoitus ja pelaajan nimi -->
+                                        <td>
+                                            <span class="sija"><?= $i + 1 ?></span>
+                                            <span class="nimi"><?= htmlspecialchars($pelaaja['nimi']) ?></span>
+                                        </td>
+
+                                        <!-- Maalien määrä -->
+                                        <td class="maalit"><?= (int) $pelaaja['maaleja'] ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+
+                                <!-- Ei tilastoja valitulla kaudella -->
+                                <?php if (empty($pelaajat)): ?>
+                                    <tr>
+                                        <td colspan="2">Ei tilastoja tällä kaudella.</td>
+                                    </tr>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Joukkueiden kokonaistilastot valitun kauden ja pelipäivän mukaan -->
+                <section class="joukkue-tilastot">
+                    <h2>Joukkueiden tilastot</h2>
+                    <p class="alaotsikko">Maalit ja otteluvoitot valituissa otteluissa</p>
+
+                    <div class="joukkue-kortit">
+                        <?php foreach ($joukkueTilastot as $joukkue): ?>
+                            <article class="joukkue-kortti">
+                                <h3 class="<?= $joukkue['luokka'] ?>"><?= htmlspecialchars($joukkue['nimi']) ?></h3>
+                                <div class="joukkue-mittarit">
+                                    <div>
+                                        <span>Maalit</span>
+                                        <strong><?= $joukkue['maalit'] ?></strong>
+                                    </div>
+                                    <div>
+                                        <span>Otteluvoitot</span>
+                                        <strong><?= $joukkue['voitot'] ?></strong>
+                                    </div>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                </section>
+
+            </div><!-- /tilastot-sisalto -->
+
+        </main>
+
+    </div><!-- /app-shell -->
 
 <!-- Sivun JavaScript (kausivalikon avaaminen ja sulkeminen) -->
 <script src="<?= $navbarBasePath ?>js/script.js"></script>
