@@ -215,6 +215,7 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     <link rel="stylesheet" href="<?= $navbarBasePath ?>css/header.css">
     <link rel="stylesheet" href="<?= $navbarBasePath ?>css/page-layout.css">
     <link rel="stylesheet" href="<?= $navbarBasePath ?>css/Tilastot.css">
+    <link rel="stylesheet" href="<?= $navbarBasePath ?>css/asetukset.css">
     <link rel="icon" type="image/x-icon" href="<?= $navbarBasePath ?>assets/favicon/favicon.ico">
 </head>
 
@@ -444,8 +445,8 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
     </div><!-- /app-shell -->
 
-<!-- Sivun JavaScript (kausivalikon avaaminen ja sulkeminen) -->
-<script src="<?= $navbarBasePath ?>js/script.js"></script>
+    <!-- Sivun JavaScript (kausivalikon avaaminen ja sulkeminen) -->
+    <script src="<?= $navbarBasePath ?>js/script.js"></script>
 
 </body>
 
