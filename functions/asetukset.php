@@ -98,7 +98,7 @@ function saveSettings(mysqli $db, array $input): void
         if (!is_string($password) || $password !== ($input['confirmation'] ?? '')) {
             throw new DomainException('Salasanat eivät täsmää.');
         }
-        if (mb_strlen($password, 'UTF-8') < 8) {
+        if ($password !== '' && mb_strlen($password, 'UTF-8') < 8) {
             throw new DomainException('Salasanassa on oltava vähintään 8 merkkiä.');
         }
         if (mb_strlen($password, 'UTF-8') > 32) {
@@ -107,9 +107,12 @@ function saveSettings(mysqli $db, array $input): void
         if (strlen($password) > 72 || str_contains($password, "\0")) {
             throw new DomainException('Salasanan enimmäispituus on 72 tavua, eikä se saa sisältää nollamerkkiä.');
         }
-        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $hash = $password === '' ? null : password_hash($password, PASSWORD_DEFAULT);
 
         if ($role === null) {
+            if ($hash === null) {
+                throw new DomainException('Anna uusi salasana.');
+            }
             $db->execute_query('UPDATE kayttajat SET salasana = ? WHERE id = ?', [$hash, $id]);
             return;
         }
@@ -126,7 +129,17 @@ function saveSettings(mysqli $db, array $input): void
                 }
             }
 
-            $db->execute_query('UPDATE kayttajat SET rooli = ?, salasana = ? WHERE id = ?', [$role, $hash, $id]);
+            if ($hash === null) {
+                $db->execute_query(
+                    'UPDATE kayttajat SET rooli = ? WHERE id = ? AND rooli <> ?',
+                    [$role, $id, $role]
+                );
+                if ($db->affected_rows === 0) {
+                    throw new DomainException('Valitse uusi rooli tai anna uusi salasana.');
+                }
+            } else {
+                $db->execute_query('UPDATE kayttajat SET rooli = ?, salasana = ? WHERE id = ?', [$role, $hash, $id]);
+            }
             $db->commit();
         } catch (Throwable $error) {
             $db->rollback();
