@@ -11,6 +11,7 @@ main {
 
 .pelitila-tyhja {
     display: grid;
+    align-content: start;
     justify-items: center;
     gap: 16px;
     padding-block: clamp(32px, 8vw, 72px);
@@ -365,17 +366,17 @@ main {
     transform: translateX(-50%);
 }
 
-.pelitaulu.pelitaulu--aloittamatta {
+.pelitaulu.pelitaulu--tilaviesti {
     box-sizing: border-box;
     height: auto;
     padding-bottom: 16px;
 }
 
-.pelitaulu--aloittamatta .pistetaulu {
+.pelitaulu--tilaviesti .pistetaulu {
     padding-bottom: 0;
 }
 
-.pelitaulu--aloittamatta .LopetusNappiDiv {
+.pelitaulu--tilaviesti .LopetusNappiDiv {
     position: static;
     transform: none;
     padding-inline: 12px;
@@ -601,7 +602,7 @@ main {
         overflow: hidden;
     }
 
-    main {
+    main:not(.pelitila-tyhja) {
         display: flex;
         flex-direction: column;
         height: calc(100dvh - 113px);

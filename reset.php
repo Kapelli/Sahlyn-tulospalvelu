@@ -171,6 +171,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         if (!is_string($password) || $password !== $confirmation) {
             $error = "Salasanat eivät täsmää.";
+        } elseif (preg_match('/[\p{Z}\s]/u', $password) !== 0) {
+            $error = "Salasana ei saa sisältää välilyöntejä tai muita tyhjemerkkejä.";
         } elseif (strlen($password) < 8 || strlen($password) > 72 || str_contains($password, "\0")) {
             $error = "Salasanan pituuden on oltava 8–72 tavua.";
         } else {

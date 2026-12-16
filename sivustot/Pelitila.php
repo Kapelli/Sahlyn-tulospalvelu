@@ -40,14 +40,17 @@ if (!$peli) {
     ?>
     <!doctype html>
     <html lang="fi">
+
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Pelitila</title>
         <link rel="stylesheet" href="<?= $stylesBasePath ?>css/header.css">
         <link rel="stylesheet" href="<?= $stylesBasePath ?>css/page-layout.css">
-        <link rel="stylesheet" href="<?= $stylesBasePath ?>css/pelitila.css?v=<?= filemtime(__DIR__ . '/../css/pelitila.css') ?>">
+        <link rel="stylesheet"
+            href="<?= $stylesBasePath ?>css/pelitila.css?v=<?= filemtime(__DIR__ . '/../css/pelitila.css') ?>">
     </head>
+
     <body>
         <div class="app-shell">
             <?php include __DIR__ . '/../components/navbar.php'; ?>
@@ -58,6 +61,7 @@ if (!$peli) {
             </main>
         </div>
     </body>
+
     </html>
     <?php
     return;
@@ -132,7 +136,35 @@ if (isset($_GET['era'])) {
 
 if ($eraNumero === false || $eraNumero < 1) {
     http_response_code(400);
-    exit('Virheellinen erän numero.');
+    $navbarBasePath = $stylesBasePath;
+    ?>
+        <!doctype html>
+        <html lang="fi">
+
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Pelitila</title>
+            <link rel="stylesheet" href="<?= $stylesBasePath ?>css/header.css">
+            <link rel="stylesheet" href="<?= $stylesBasePath ?>css/page-layout.css">
+            <link rel="stylesheet"
+                href="<?= $stylesBasePath ?>css/pelitila.css?v=<?= filemtime(__DIR__ . '/../css/pelitila.css') ?>">
+        </head>
+
+        <body>
+            <div class="app-shell">
+                <?php include __DIR__ . '/../components/navbar.php'; ?>
+                <?php include __DIR__ . '/../components/header.php'; ?>
+                <main class="pelitila-tyhja">
+                    <h2>Erää ei löytynyt</h2>
+                    <a class="seuraavaEraNappi" href="<?= $stylesBasePath ?>index.php?page=pelaajat">Siirry Pelaajat-sivulle</a>
+                </main>
+            </div>
+        </body>
+
+        </html>
+        <?php
+        return;
 }
 
 // Etsitään valittu erä.
@@ -147,8 +179,38 @@ foreach ($eras as $row) {
 
 if (!$era) {
     http_response_code(404);
-    exit('Erää ei löytynyt tästä pelistä.');
+
+    $navbarBasePath = $stylesBasePath;
+    ?>
+    <!doctype html>
+    <html lang="fi">
+
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Pelitila</title>
+        <link rel="stylesheet" href="<?= $stylesBasePath ?>css/header.css">
+        <link rel="stylesheet" href="<?= $stylesBasePath ?>css/page-layout.css">
+        <link rel="stylesheet"
+            href="<?= $stylesBasePath ?>css/pelitila.css?v=<?= filemtime(__DIR__ . '/../css/pelitila.css') ?>">
+    </head>
+
+    <body>
+        <div class="app-shell">
+            <?php include __DIR__ . '/../components/navbar.php'; ?>
+            <?php include __DIR__ . '/../components/header.php'; ?>
+            <main class="pelitila-tyhja">
+                <h2>Erää ei löytynyt</h2>
+                <a class="seuraavaEraNappi" href="<?= $stylesBasePath ?>index.php?page=pelaajat">Siirry Pelaajat-sivulle</a>
+            </main>
+        </div>
+    </body>
+
+    </html>
+    <?php
+    return;
 }
+
 
 $eraId = (int) $era['id'];
 $eraNumero = (int) $era['eran_numero'];
@@ -193,6 +255,20 @@ if ($teamScores[1] >= $winningGoals || $teamScores[2] >= $winningGoals) {
     }
 }
 
+function canResumeWithLineup(mysqli $db, int $gameId): bool
+{
+    $result = $db->execute_query(
+        'SELECT COUNT(DISTINCT tiimit_id)
+         FROM peli_tiimi
+         WHERE peli_id = ? AND kokoonpanossa = 1 AND tiimit_id IN (1, 2)',
+        [$gameId]
+    );
+
+    return (int) $result->fetch_row()[0] === 2;
+}
+
+$jatkamisenEste = 'Peliä ei voi jatkaa, koska toisesta joukkueesta puuttuu pelaaja.';
+
 // Käsitellään lomakkeiden lähettämät toiminnot.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrfIsValid('pelitila', $_POST['token'] ?? null)) {
@@ -209,8 +285,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit('Vain päättynyttä peliä voi jatkaa.');
         }
 
-        $sql = "UPDATE peli SET status = 1 WHERE id = $peliId";
-        mysqli_query($mysqli, $sql);
+        $mysqli->begin_transaction();
+        try {
+            $currentGame = $mysqli->execute_query(
+                'SELECT status FROM peli WHERE id = ? FOR UPDATE',
+                [$peliId]
+            )->fetch_assoc();
+
+            if (!$currentGame || !in_array((int) $currentGame['status'], [2, 3], true)) {
+                throw new DomainException('Vain päättynyttä peliä voi jatkaa.');
+            }
+            if (!canResumeWithLineup($mysqli, $peliId)) {
+                throw new DomainException($jatkamisenEste);
+            }
+
+            $mysqli->execute_query('UPDATE peli SET status = 1 WHERE id = ?', [$peliId]);
+            $mysqli->commit();
+        } catch (DomainException $error) {
+            $mysqli->rollback();
+            http_response_code(409);
+            exit($error->getMessage());
+        } catch (Throwable $error) {
+            $mysqli->rollback();
+            throw $error;
+        }
 
         header('Location: ' . $selectedEraUrl);
         exit;
@@ -317,6 +415,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
+$jatkaminenEstetty = $peliPaattynyt && !canResumeWithLineup($mysqli, $peliId);
+
 // Käynnissä olevan pelin pelaajalistoissa näytetään nykyinen kokoonpano.
 $kokoonpanoEhto = 'peli_tiimi.kokoonpanossa = 1';
 if ($peliPaattynyt) {
@@ -326,7 +426,8 @@ if ($peliPaattynyt) {
 }
 
 // Haetaan punaisten pelaajat ja heidän maalinsa.
-$sql = "SELECT peli_tiimi.id AS peli_tiimi_id, pelaajat.nimi,
+$sql = "SELECT peli_tiimi.id AS peli_tiimi_id,
+        IF(pelaajat.anonymisoitu = 1, 'Anonyymi pelaaja', pelaajat.nimi) AS nimi,
         (SELECT COUNT(*) FROM maalit
          WHERE maalit.peli_tiimi_id = peli_tiimi.id) AS kokonaismaalit,
         (SELECT COUNT(*) FROM maalit
@@ -342,7 +443,8 @@ $sql = "SELECT peli_tiimi.id AS peli_tiimi_id, pelaajat.nimi,
 $punaiset = mysqli_query($mysqli, $sql);
 
 // Haetaan mustien pelaajat ja heidän maalinsa.
-$sql = "SELECT peli_tiimi.id AS peli_tiimi_id, pelaajat.nimi,
+$sql = "SELECT peli_tiimi.id AS peli_tiimi_id,
+        IF(pelaajat.anonymisoitu = 1, 'Anonyymi pelaaja', pelaajat.nimi) AS nimi,
         (SELECT COUNT(*) FROM maalit
          WHERE maalit.peli_tiimi_id = peli_tiimi.id) AS kokonaismaalit,
         (SELECT COUNT(*) FROM maalit
@@ -381,7 +483,7 @@ $mustat = mysqli_query($mysqli, $sql);
 
         <main>
             <!-- Erän valinta ja pistetaulu. -->
-            <div class="pelitaulu<?= $peliStatus === 0 ? ' pelitaulu--aloittamatta' : '' ?>">
+            <div class="pelitaulu<?= $peliStatus === 0 || $jatkaminenEstetty ? ' pelitaulu--tilaviesti' : '' ?>">
                 <div class="eranumero">
                     <nav class="eraNav" aria-label="Valitse erä">
 
@@ -426,7 +528,11 @@ $mustat = mysqli_query($mysqli, $sql);
                 </div>
                 <!-- Pelin lopettaminen. -->
                 <div class="LopetusNappiDiv">
-                    <?php if ($peliPaattynyt) { ?>
+                    <?php if ($jatkaminenEstetty) { ?>
+                        <div class="peliAloitusSisalto" role="status">
+                            <p><?= $jatkamisenEste ?></p>
+                        </div>
+                    <?php } elseif ($peliPaattynyt) { ?>
                         <form method="post" action="<?= htmlspecialchars($pelitilaUrl, ENT_QUOTES, 'UTF-8') ?>">
                             <input type="hidden" name="token"
                                 value="<?= htmlspecialchars(csrfToken('pelitila'), ENT_QUOTES, 'UTF-8') ?>">

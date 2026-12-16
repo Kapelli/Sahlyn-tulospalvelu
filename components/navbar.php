@@ -24,19 +24,18 @@
                 <img class="app-icon" src="<?= $navbarBasePath ?>assets/lucide/sliders-horizontal.svg" alt=""><span> Asetukset </span>
             </button>
     <?php endif; ?>
-        </div>
-
     <?php if (in_array($_SESSION["rooli"] ?? null, ["admin", "pelaaja"], true)): ?>
-    <div id="NavLogout">
-            <form method="post" action="<?= htmlspecialchars($navbarBasePath . 'logout.php', ENT_QUOTES, 'UTF-8') ?>">
-                <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken("logout"), ENT_QUOTES, 'UTF-8') ?>">
-                <button id="Uloskirjautuminen" type="submit">
-                    <img class="app-icon" src="<?= $navbarBasePath ?>assets/lucide/log-out.svg" alt="">
-                    Kirjaudu ulos
-                </button>
-            </form>
-    </div>
+            <div id="NavLogout">
+                <form method="post" action="<?= htmlspecialchars($navbarBasePath . 'logout.php', ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" name="token" value="<?= htmlspecialchars(csrfToken("logout"), ENT_QUOTES, 'UTF-8') ?>">
+                    <button id="Uloskirjautuminen" type="submit">
+                        <img class="app-icon" src="<?= $navbarBasePath ?>assets/lucide/log-out.svg" alt="">
+                        <span>Kirjaudu ulos</span>
+                    </button>
+                </form>
+            </div>
     <?php endif; ?>
+        </div>
 </div>
 
 

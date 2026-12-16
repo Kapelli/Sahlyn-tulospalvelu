@@ -121,7 +121,7 @@ $sql = <<<SQL
         LEFT JOIN peli_tiimi pt ON pt.id = m.peli_tiimi_id
         GROUP BY e.id, e.peli_id
     ) era ON era.peli_id = p.id
-    WHERE k.kausi = ?
+    WHERE YEAR(p.paivamaara) = ?
       AND p.status >= 2
     SQL;
 
@@ -188,16 +188,16 @@ foreach ($pelit as $peli) {
 
 // Valitun kauden eniten maaleja tehneet pelaajat (tasatilanteessa aakkosjärjestys)
 $stmt = $mysqli->prepare(
-    "SELECT pl.nimi, COUNT(m.id) AS maaleja
+    "SELECT IF(pl.anonymisoitu = 1, 'Anonyymi pelaaja', pl.nimi) AS nimi, COUNT(m.id) AS maaleja
      FROM maalit m
      JOIN peli_tiimi pt ON pt.id = m.peli_tiimi_id
      JOIN pelaajat pl   ON pl.id = pt.pelaajat_id
      JOIN peli p        ON p.id = pt.peli_id
      JOIN kaudet k      ON k.id = p.kausi_id
-     WHERE k.kausi = ?
+     WHERE YEAR(p.paivamaara) = ?
+       AND p.status >= 2
      GROUP BY pl.id, pl.nimi
-     ORDER BY maaleja DESC, pl.nimi ASC
-     LIMIT 5"
+     ORDER BY maaleja DESC, pl.nimi ASC"
 );
 $stmt->bind_param("i", $kausiNro);
 $stmt->execute();
@@ -214,8 +214,8 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
     <link rel="stylesheet" href="<?= $navbarBasePath ?>css/header.css">
     <link rel="stylesheet" href="<?= $navbarBasePath ?>css/page-layout.css">
-    <link rel="stylesheet" href="<?= $navbarBasePath ?>css/Tilastot.css">
     <link rel="stylesheet" href="<?= $navbarBasePath ?>css/asetukset.css">
+    <link rel="stylesheet" href="<?= $navbarBasePath ?>css/Tilastot.css">
     <link rel="icon" type="image/x-icon" href="<?= $navbarBasePath ?>assets/favicon/favicon.ico">
 </head>
 
@@ -295,7 +295,7 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
             <div class="tilastot-sisalto">
 
                 <!-- Otteluhistoria -->
-                <section>
+                <section class="ottelu-historia">
                     <h2>Otteluhistoria</h2>
                     <p class="alaotsikko">Viimeisimmät pelipäivät</p>
 
@@ -377,11 +377,11 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
 
                 <!-- Pelaajatilastot -->
-                <section>
+                <section class="pelaaja-tilastot">
                     <h2>Pelaajatilastot</h2>
                     <p class="alaotsikko">Eniten maaleja tällä kaudella</p>
 
-                    <div class="ottelu-kortti">
+                    <div class="ottelu-kortti pelaaja-tilastot-kortti">
                         <table class="pelaajat">
                             <thead>
                                 <tr>
@@ -395,8 +395,10 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                                     <tr>
                                         <!-- Sijoitus ja pelaajan nimi -->
                                         <td>
-                                            <span class="sija"><?= $i + 1 ?></span>
-                                            <span class="nimi"><?= htmlspecialchars($pelaaja['nimi']) ?></span>
+                                            <div class="pelaaja-nimi-rivi">
+                                                <span class="sija"><?= $i + 1 ?></span>
+                                                <span class="nimi"><?= htmlspecialchars($pelaaja['nimi']) ?></span>
+                                            </div>
                                         </td>
 
                                         <!-- Maalien määrä -->
@@ -445,9 +447,10 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
     </div><!-- /app-shell -->
 
-    <!-- Sivun JavaScript (kausivalikon avaaminen ja sulkeminen) -->
-    <script src="<?= $navbarBasePath ?>js/script.js"></script>
+<!-- Sivun JavaScript (kausivalikon avaaminen ja sulkeminen) -->
+<script src="<?= $navbarBasePath ?>js/script.js"></script>
+
+<!-- moi -->
 
 </body>
-
 </html>
