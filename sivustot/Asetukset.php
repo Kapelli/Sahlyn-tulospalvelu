@@ -28,7 +28,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
 <html lang="fi">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></title>
     <base href="<?= htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>sivustot/">
     <link rel="stylesheet" href="../css/header.css">
@@ -38,9 +38,9 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
     <script src="../js/asetukset.js" defer></script>
 </head>
 <body>
-    <div class="app-shell settings-shell">
-        <?php include __DIR__ . '/../components/navbar.php'; ?>
+    <div class="app-shell">
         <?php include __DIR__ . '/../components/header.php'; ?>
+        <?php include __DIR__ . '/../components/navbar.php'; ?>
         <!-- asetukset -->
         <main class="settings">
             <?php if ($settingsNotice !== ''): ?>
@@ -131,19 +131,18 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                                     <?php endif; ?>
                                 </span>
                                 <div class="settings__player-actions">
+                                    <button type="button"<?= $player['anonymisoitu'] || $hasGoals ? ' disabled' : '' ?>
+                                        data-settings-open="remove-<?= (int) $player['id'] ?>">Poista</button>
                                     <?php if ($player['anonymisoitu']): ?>
                                         <?php if ($player['nimi'] === 'Anonyymi pelaaja'): ?>
-                                            <small>Alkuperäinen nimi ei ole tallessa.</small>
+                                            <button type="button" class="settings__restore-name" disabled
+                                                title="Alkuperäinen nimi ei ole tallessa.">Palauta nimi</button>
                                         <?php else: ?>
-                                            <button type="button" data-settings-open="remove-<?= (int) $player['id'] ?>">Palauta nimi</button>
+                                            <button type="button" class="settings__restore-name" data-settings-open="remove-<?= (int) $player['id'] ?>">Palauta nimi</button>
                                         <?php endif; ?>
                                     <?php else: ?>
-                                        <button type="button"<?= $hasGoals ? ' disabled title="Pelaajalla on tallennettuja maaleja."' : '' ?>
-                                            data-settings-open="remove-<?= (int) $player['id'] ?>">Poista</button>
-                                        <?php if ($hasGoals): ?>
-                                            <button type="button"<?= $inTodaysGame ? ' disabled' : '' ?>
-                                                data-settings-open="remove-<?= (int) $player['id'] ?>">Piilota nimi</button>
-                                        <?php endif; ?>
+                                        <button type="button"<?= !$hasGoals || $inTodaysGame ? ' disabled' : '' ?>
+                                            data-settings-open="remove-<?= (int) $player['id'] ?>">Piilota nimi</button>
                                     <?php endif; ?>
                                 </div>
                             </div>

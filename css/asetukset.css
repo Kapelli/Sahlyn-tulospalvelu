@@ -1,26 +1,29 @@
 /* Sivun asettelu */
-.settings-shell {
-  display: flex;
-  flex-direction: column;
+.app-shell:has(> .settings) {
+  block-size: 100dvh;
+}
+
+.app-shell > main.settings {
+  flex: 1 1 auto;
+  min-block-size: 0;
 }
 
 .settings {
-  flex: 1;
-  display: grid;
-  align-content: start;
-  gap: 20px;
-  padding: 20px 16px 32px;
-  background: #f2f4f7;
+  display: flex;
+  flex-direction: column;
+  gap: var(--content-gap);
   color: #181b23;
-  font:
-    16px/1.45 Inter,
-    system-ui,
-    sans-serif;
+}
+
+.settings > :not(dialog) {
+  width: 100%;
+  max-width: var(--content-width);
+  align-self: center;
 }
 
 .settings h2 {
   margin: 0 0 16px;
-  font-size: 22px;
+  font-size: var(--section-title-size);
 }
 
 .settings p {
@@ -31,7 +34,7 @@
 .settings__card {
   padding: 16px;
   border: 1px solid #d9dfe8;
-  border-radius: 12px;
+  border-radius: var(--card-radius);
   background: #fff;
 }
 
@@ -59,7 +62,7 @@
 .settings button {
   padding: 6px 12px;
   border: 1px solid #d9dfe8;
-  border-radius: 7px;
+  border-radius: var(--control-radius);
   background: #fff;
   color: #181b23;
   cursor: pointer;
@@ -90,16 +93,21 @@
 }
 
 .settings .settings__icon {
-  flex: 0 0 44px;
+  flex: none;
   display: grid;
   place-items: center;
-  min-height: 44px;
+  inline-size: var(--touch-target);
+  block-size: var(--touch-target);
   padding: 0;
+}
+
+.settings__accounts :is(.settings__icon, .settings__list-heading > :last-child) {
+  justify-self: end;
 }
 
 .settings .settings__primary {
   width: 100%;
-  min-height: 44px;
+  min-height: var(--touch-target);
   border: 0;
   background: #ca0b33;
   color: #fff;
@@ -130,6 +138,7 @@
 }
 
 .settings__section-heading {
+  flex-wrap: wrap;
   margin-bottom: 16px;
 }
 
@@ -139,15 +148,35 @@
 
 .settings__section-heading .settings__primary {
   width: auto;
-  white-space: nowrap;
 }
 
 .settings__scroll-list {
-    --settings-list-height: clamp(12rem, 40vh, 22rem);
-
-    max-block-size: var(--settings-list-height);
+    max-block-size: clamp(12rem, 40vh, 22rem);
     overflow-y: auto;
     scroll-padding-block-start: 42px;
+}
+
+.settings__players {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.settings__players .settings__scroll-list {
+  flex: 0 1 auto;
+  min-block-size: 0;
+  max-block-size: none;
+}
+
+@media (max-width: 599px), (max-height: 850px) and (orientation: landscape) {
+  .app-shell:has(> .settings) {
+    block-size: auto;
+  }
+
+  .settings__players .settings__scroll-list {
+    max-block-size: clamp(12rem, 40vh, 22rem);
+  }
 }
 
 .settings__scroll-list:focus-visible {
@@ -162,14 +191,29 @@
 }
 
 .settings__players .settings__list-row {
-  grid-template-columns: minmax(0, 1fr) minmax(80px, auto);
+  grid-template-columns: minmax(0, 1fr) min(58%, 10rem);
 }
 
 .settings__player-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   gap: 6px;
+}
+
+.settings .settings__player-actions button {
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding-inline: 5px;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.settings__player-actions small {
+  grid-column: 1 / -1;
+}
+
+.settings__player-actions .settings__restore-name {
+  grid-column: 2;
 }
 
 .settings__desktop-role {
@@ -204,9 +248,12 @@
 .settings__dialog {
   width: 440px;
   max-width: calc(100% - 32px);
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
   padding: 0;
   border: 1px solid #d9dfe8;
-  border-radius: 12px;
+  border-radius: var(--card-radius);
   color: #181b23;
 }
 
@@ -221,6 +268,9 @@
 
 /* Dialogin otsikko ja lomake */
 .settings__dialog-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -236,6 +286,8 @@
 }
 
 .settings__dialog-header button {
+  min-width: 44px;
+  min-height: var(--touch-target);
   border: 0;
   background: transparent;
   color: white;
@@ -254,7 +306,7 @@
 .settings__dialog-body select {
   display: block;
   width: 100%;
-  min-height: 44px;
+  min-height: var(--touch-target);
   margin-top: 4px;
   padding: 8px 12px;
   border: 1px solid #d9dfe8;
@@ -288,19 +340,7 @@
   background: #f2f4f7;
   accent-color: #ca0b33;
 }
-/* mobile */
-@media (min-width: 768px) {
-  .settings {
-    gap: 28px;
-    padding: 36px clamp(24px, 3vw, 48px);
-  }
-
-  .settings > :not(dialog) {
-    width: 100%;
-    max-width: 1360px;
-    justify-self: center;
-  }
-
+@container page-content (min-width: 570px) {
   .settings__game {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 32px;

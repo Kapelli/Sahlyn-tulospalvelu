@@ -14,7 +14,7 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES | ENT_SUBSTITUT
 <html lang="fi">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></title>
 
@@ -27,11 +27,11 @@ $basePath = htmlspecialchars($assetBasePath ?? '../', ENT_QUOTES | ENT_SUBSTITUT
     <script src="<?= $basePath ?>js/asetukset.js" defer></script>
 </head>
 <body>
-    <div class="app-shell players-shell">
+    <div class="app-shell">
 
         <?php $navbarBasePath = $basePath; ?>
-        <?php include __DIR__ . '/../components/navbar.php'; ?>
         <?php include __DIR__ . '/../components/header.php'; ?>
+        <?php include __DIR__ . '/../components/navbar.php'; ?>
 
         <main class="players">
 

@@ -48,22 +48,8 @@ document.addEventListener("click", (e) => {
   // Muilla sivuilla näitä elementtejä ei ole, silloin ei tehdä mitään
   if (!overlay || !avaaNappi || !suljeNappi) return;
 
-  avaaNappi.addEventListener("click", () => {
-    overlay.hidden = false;
-  });
-  suljeNappi.addEventListener("click", () => {
-    overlay.hidden = true;
-  });
-
-  // Klikkaus tummaan taustaan sulkee ikkunan
-  overlay.addEventListener("click", (e) => {
-    if (e.target === overlay) overlay.hidden = true;
-  });
-
-  // Escape sulkee ikkunan
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") overlay.hidden = true;
-  });
+  avaaNappi.addEventListener("click", () => overlay.showModal());
+  suljeNappi.addEventListener("click", () => overlay.close());
 })();
 
 // NAVBAR
@@ -199,7 +185,7 @@ document.addEventListener("click", (e) => {
 
     try {
       const response = await fetch(
-        `../components/match_details.php?${params.toString()}`,
+        `${template.dataset.url}?${params.toString()}`,
         { signal: currentController.signal },
       );
 
@@ -220,7 +206,11 @@ document.addEventListener("click", (e) => {
   }
 
   // Open dialog when clicking a match row
-  document.addEventListener("click", (event) => {
+  document.querySelectorAll("[data-js-match-details]").forEach((matchRow) => {
+    matchRow.addEventListener("click", openMatchDetails);
+  });
+
+  function openMatchDetails(event) {
     const row = event.target.closest("[data-js-match-details]");
 
     if (!row) return;
@@ -232,7 +222,7 @@ document.addEventListener("click", (e) => {
 
     dialog.showModal();
     loadMatchDetails(matchId);
-  });
+  }
 
   // Handle period filter buttons
   content.addEventListener("click", (event) => {

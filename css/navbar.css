@@ -1,90 +1,185 @@
-* {
-    box-sizing: border-box;
-}
- 
-html {
-    scroll-behavior: smooth;
-}
- 
-body {
-    margin: 0;
-    padding: 0;
-    user-select: none;
-    -webkit-user-select: none;
-}
-
 #navbar {
-    background-color: #111318;
-    color: white;
-    display: flex;
-    justify-self: left;
-    flex-direction: column;
-    height: 100%;
-    width: 250px;
     position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    width: calc(var(--sidebar-width) + var(--sidebar-inset));
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 4px
+        calc(6px + env(safe-area-inset-bottom, 0px)) calc(4px + var(--sidebar-inset));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #111318;
+    color: #fff;
+    font: 600 0.875rem/1.2 "Segoe UI", sans-serif;
 }
 
-#NavButtons button {
-    background-color: #111318;
-    color: white;
-    border: none;
-    font-size: 14px;
-    padding: 15px;
-    border-radius: 5px;
-    font-family: "segoe UI", sans-serif;
-    text-align: left;
-    cursor: pointer;
-}
-#NavButtons span {
-    margin-left: 20px;
+.navbar-brand {
+    display: none;
 }
 
-#NavButtons button:hover{
-    background-color: #C22137;
-}
-
-#navbar h1 {
-    font-family: "Segoe UI", sans-serif;
-    box-shadow: #2B303A 0px 2px;
-    padding: 15px;
-    text-align: center;
-    height: 70px;
-    width: 85%;
-    margin-left: 15px;
-    font-size: 24px;
-    font-weight: 700;
+.nav-backdrop {
+    display: none;
 }
 
 #NavButtons {
     display: flex;
+    flex: 1 0 auto;
     flex-direction: column;
-    gap: 2px;
-    margin-top: 15px;
-    width: 85%;
-    margin-left: 15px;
+    gap: 4px;
+}
+
+#NavButtons a,
+#NavButtons button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    min-height: 52px;
+    padding: 4px 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: clamp(0.6875rem, 1.6vw, 0.875rem);
+    overflow-wrap: anywhere;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#NavButtons a[aria-current="page"],
+#NavButtons :is(a, button):hover {
+    background: #c22137;
+}
+
+#NavButtons span {
+    min-width: 0;
+    text-wrap: balance;
+}
+
+#NavButtons :is(a, button):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -3px;
+}
+
+#navbar .app-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    filter: invert(1);
 }
 
 #NavLogout {
-    margin-top: 200%;
+    display: flex;
+    min-width: 0;
+    margin: auto 0 0;
 }
 
 #NavLogout button {
-    background-color: #2B303A;
-    color: white;
-    border: none;
-    padding: 25px;
-    width: 80%;
-    margin-left: 22px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-family: "segoe UI", sans-serif;
-    font-size: 14px;
+    background-color: #2b303a;
 }
 
-#NavOtsikko1 {
-    text-anchor: middle;
-    font-family: "Segoe UI", sans-serif;
-    font-size: 34px;
-    font-weight: 700;
-    fill: #fff;
+@media (min-width: 768px) and (min-height: 481px), (min-width: 960px), (min-width: 600px) and (orientation: portrait) {
+    #navbar {
+        padding: env(safe-area-inset-top, 0px) 0
+            calc(16px + env(safe-area-inset-bottom, 0px)) var(--sidebar-inset);
+        font-weight: 400;
+    }
+
+    .navbar-brand {
+        display: block;
+        width: 85%;
+        min-height: 70px;
+        margin: 0.67em 0 0.67em 15px;
+        padding: 15px 6px;
+        box-shadow: #2b303a 0 2px;
+        font-size: 22px;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    #navbar .app-icon {
+        width: 1em;
+        height: 1em;
+    }
+
+    #NavButtons {
+        gap: 2px;
+        width: 85%;
+        margin: 15px 0 0 15px;
+    }
+
+    #NavButtons a {
+        flex-direction: row;
+        justify-content: flex-start;
+        min-height: 0;
+        padding: 15px;
+        border-radius: 5px;
+        font-weight: 400;
+        text-align: left;
+    }
+
+    #NavButtons a + a {
+        margin-top: 21px;
+    }
+
+    #NavButtons a[aria-current="page"]:not(:hover) {
+        background: transparent;
+    }
+
+    #NavLogout button {
+        flex-direction: row;
+        width: 80%;
+        min-height: 44px;
+        margin-left: 22px;
+        padding: 10px 8px;
+        border-radius: 10px;
+        font-weight: 400;
+    }
+}
+
+@media (max-width: 599px), (max-width: 959px) and (max-height: 480px) and (orientation: landscape) {
+    #navbar {
+        position: sticky;
+        inset: auto 0 0;
+        order: 1;
+        width: auto;
+        padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+        overflow: visible;
+    }
+
+    #NavButtons {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+    }
+
+    #NavLogout {
+        margin: 0;
+    }
+}
+
+@media (min-width: 600px) and (max-width: 1200px) and (orientation: portrait) {
+    .has-nav-toggle #navbar {
+        inset-block-start: var(--portrait-header-height);
+        width: calc(210px + var(--sidebar-inset));
+    }
+
+    .has-nav-toggle:not([data-nav-open]) #navbar {
+        display: none;
+    }
+
+    .has-nav-toggle[data-nav-open] .nav-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 9;
+        width: 100%;
+        border: 0;
+        background: rgb(17 19 24 / 50%);
+    }
 }

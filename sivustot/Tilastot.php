@@ -209,7 +209,7 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Salibandy - Tilastot</title>
 
     <link rel="stylesheet" href="<?= $navbarBasePath ?>css/header.css">
@@ -223,8 +223,8 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
     <div class="app-shell">
 
-        <?php include __DIR__ . '/../components/navbar.php'; ?>
         <?php include __DIR__ . '/../components/header.php'; ?>
+        <?php include __DIR__ . '/../components/navbar.php'; ?>
 
         <main>
 
@@ -239,12 +239,11 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                     <!-- Painike, joka avaa kausivalikon -->
                     <button type="button" class="kausi-nappi" id="avaaKausi">
                         <span><?= htmlspecialchars($valittu) ?></span>
-                        <span>↓</span>
+                        <span class="kausi-nappi__chevron" aria-hidden="true"></span>
                     </button>
 
                     <!-- Kausivalikon ponnahdusikkuna (piilossa, kunnes avataan) -->
-                    <div class="kausi-overlay" id="kausiOverlay" hidden>
-                        <div class="kausi-popup" role="dialog" aria-modal="true" aria-labelledby="kausiOtsikko">
+                    <dialog class="kausi-popup" id="kausiOverlay" aria-labelledby="kausiOtsikko">
 
                             <div class="kausi-popup-header">
                                 <span id="kausiOtsikko">Valitse kausi</span>
@@ -261,8 +260,7 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                                 <?php endforeach; ?>
                             </div>
 
-                        </div>
-                    </div>
+                    </dialog>
 
                 </div><!-- /KaudetStyle -->
 
@@ -270,7 +268,7 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                 <!-- Viikonpäiväsuodatin: vain asetuksissa valitut pelipäivät -->
                 <div id="PaivatStyle">
 
-                    <h2>PELIPÄIVÄT</h2>
+                    <h2>Pelipäivät</h2>
 
                     <div class="paiva-napit">
                         <a class="paiva-nappi <?= $paiva === 'Kaikki' ? 'aktiivinen' : '' ?>"
@@ -294,10 +292,33 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
             <!-- Sisältöalue: otteluhistoria ja joukkue-/pelaajatilastot -->
             <div class="tilastot-sisalto">
 
+                <!-- Joukkueiden kokonaistilastot valitun kauden ja pelipäivän mukaan -->
+                <section class="joukkue-tilastot">
+                    <h2>Joukkueiden tilastot</h2>
+                    <p class="joukkue-tilastot__description">Maalit ja otteluvoitot valituissa otteluissa</p>
+
+                    <div class="joukkue-kortit">
+                        <?php foreach ($joukkueTilastot as $joukkue): ?>
+                            <article class="joukkue-kortti">
+                                <h3 class="<?= $joukkue['luokka'] ?>"><?= htmlspecialchars($joukkue['nimi']) ?></h3>
+                                <div class="joukkue-mittarit">
+                                    <div>
+                                        <span>Maalit</span>
+                                        <strong><?= $joukkue['maalit'] ?></strong>
+                                    </div>
+                                    <div>
+                                        <span>Otteluvoitot</span>
+                                        <strong><?= $joukkue['voitot'] ?></strong>
+                                    </div>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                </section>
+
                 <!-- Otteluhistoria -->
                 <section class="ottelu-historia">
                     <h2>Otteluhistoria</h2>
-                    <p class="alaotsikko">Viimeisimmät pelipäivät</p>
 
                     <div class="ottelu-kortti">
                         <table class="ottelut">
@@ -321,8 +342,7 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                                     <tr data-js-match-details data-match-id="<?= (int) $peli['id'] ?>">
                                         <!-- Päivämäärä ja viikonpäivän nimi (date('N'): 1 = maanantai ... 7 = sunnuntai) -->
                                         <td>
-                                            <strong><?= date('d.m.Y', $aika) ?></strong><br>
-                                            <small><?= $viikonpaivat[(int) date('N', $aika)] ?></small>
+                                            <button class="match-details-trigger" type="button" aria-haspopup="dialog" aria-label="<?= date('d.m.Y', $aika) ?>, <?= $viikonpaivat[(int) date('N', $aika)] ?>"><?= date('d.m.Y', $aika) ?></button>
                                         </td>
 
                                         <!-- Erävoitot: ensimmäisen tiimin erät – toisen tiimin erät -->
@@ -353,7 +373,7 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                     require __DIR__ . '/../components/dialog.php';
                     ?>
 
-                    <template id="matchDetailsTemplate">
+                    <template id="matchDetailsTemplate" data-url="<?= $navbarBasePath ?>components/match_details.php">
 
                         <!-- FIXME: add class -->
                         <h2 data-js-match-header>Maalitilasto <span data-js-match-date></span></h2>
@@ -379,7 +399,6 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                 <!-- Pelaajatilastot -->
                 <section class="pelaaja-tilastot">
                     <h2>Pelaajatilastot</h2>
-                    <p class="alaotsikko">Eniten maaleja tällä kaudella</p>
 
                     <div class="ottelu-kortti pelaaja-tilastot-kortti">
                         <table class="pelaajat">
@@ -414,30 +433,6 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                                 <?php endif; ?>
                             </tbody>
                         </table>
-                    </div>
-                </section>
-
-                <!-- Joukkueiden kokonaistilastot valitun kauden ja pelipäivän mukaan -->
-                <section class="joukkue-tilastot">
-                    <h2>Joukkueiden tilastot</h2>
-                    <p class="alaotsikko">Maalit ja otteluvoitot valituissa otteluissa</p>
-
-                    <div class="joukkue-kortit">
-                        <?php foreach ($joukkueTilastot as $joukkue): ?>
-                            <article class="joukkue-kortti">
-                                <h3 class="<?= $joukkue['luokka'] ?>"><?= htmlspecialchars($joukkue['nimi']) ?></h3>
-                                <div class="joukkue-mittarit">
-                                    <div>
-                                        <span>Maalit</span>
-                                        <strong><?= $joukkue['maalit'] ?></strong>
-                                    </div>
-                                    <div>
-                                        <span>Otteluvoitot</span>
-                                        <strong><?= $joukkue['voitot'] ?></strong>
-                                    </div>
-                                </div>
-                            </article>
-                        <?php endforeach; ?>
                     </div>
                 </section>
 
