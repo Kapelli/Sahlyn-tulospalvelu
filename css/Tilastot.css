@@ -163,6 +163,7 @@ body {
     color: var(--text-muted);
     font-size: 1rem;
     text-decoration: none;
+    cursor: pointer;
 }
 
 .paiva-nappi:hover,
@@ -256,12 +257,12 @@ body {
 
 /* ===== Otteluhistoria-taulukko ===== */
 .ottelu-kortti {
-    min-height: 420px;
+    max-height: 420px;
     background: #fff;
     border: 1px solid #e1e3e9;
     border-radius: 20px;
     overflow-x: auto;
-    overflow-y: hidden;
+    overflow-y: scroll;
 }
 
 .ottelut {
@@ -278,7 +279,7 @@ body {
 }
 
 .ottelut td {
-    padding: 18px 24px;
+  padding: 18px 24px;
     vertical-align: middle;
 }
 
@@ -313,6 +314,11 @@ body {
 
 .voittaja.musta {
     color: var(--text);
+}
+
+.ottelut [data-js-match-details]:hover {
+  background-color: #F3F4F6;
+  cursor: pointer;
 }
 
 
@@ -375,7 +381,7 @@ body {
     font-weight: 700;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1400px) {
     .tilastot-sisalto {
         grid-template-columns: minmax(0, 1fr);
     }

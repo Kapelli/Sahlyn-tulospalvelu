@@ -1,0 +1,18 @@
+@media (prefers-reduced-motion: no-preference) {
+    :where(
+        button:enabled,
+        input:is([type="button"], [type="submit"], [type="reset"], [type="image"]):enabled,
+        a:is(.eraNappi, .seuraavaEraNappi, .peliAloitusLinkki, .players__start, .paiva-nappi, .kausi-valinta, .privacy-back-bottom)[href]
+    ):not([aria-disabled="true"]) {
+        transition: scale 120ms ease-out;
+    }
+
+    :where(
+        button:enabled,
+        input:is([type="button"], [type="submit"], [type="reset"], [type="image"]):enabled,
+        a:is(.eraNappi, .seuraavaEraNappi, .peliAloitusLinkki, .players__start, .paiva-nappi, .kausi-valinta, .privacy-back-bottom)[href]
+    ):not([aria-disabled="true"]):active {
+        scale: 0.96;
+        transition-duration: 70ms;
+    }
+}

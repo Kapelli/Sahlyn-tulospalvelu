@@ -44,7 +44,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
         <!-- asetukset -->
         <main class="settings">
             <?php if ($settingsNotice !== ''): ?>
-                <p class="settings__notice<?= $settingsNoticeSuccess ? ' settings__notice--success' : '' ?>" role="status"><?= htmlspecialchars($settingsNotice, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+                <p class="settings__notice <?= $settingsNoticeSuccess ? 'settings__notice--success' : 'settings__notice--error' ?>" role="status"><?= htmlspecialchars($settingsNotice, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
             <?php endif; ?>
             <?php if (!$settingsReady): ?>
                 <p class="settings__notice" role="status">Pelin asetuksia ei ole alustettu tietokantaan.</p>
@@ -121,10 +121,31 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                             <span>Toiminnot</span>
                         </div>
                         <?php foreach ($settingsPlayers as $player): ?>
+                            <?php $hasGoals = (bool) $player['on_maaleja']; ?>
+                            <?php $inTodaysGame = (bool) $player['pelissa_tanaan']; ?>
                             <div class="settings__list-row">
-                                <span><?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></span>
-                                <button type="button" data-settings-open="remove-<?= (int) $player['id'] ?>"
-                                    aria-label="Poista pelaaja <?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">Poista</button>
+                                <span>
+                                    <?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
+                                    <?php if ($hasGoals && $inTodaysGame && !$player['anonymisoitu']): ?>
+                                        <br><small>Nimen voi piilottaa aikaisintaan huomenna.</small>
+                                    <?php endif; ?>
+                                </span>
+                                <div class="settings__player-actions">
+                                    <?php if ($player['anonymisoitu']): ?>
+                                        <?php if ($player['nimi'] === 'Anonyymi pelaaja'): ?>
+                                            <small>Alkuperäinen nimi ei ole tallessa.</small>
+                                        <?php else: ?>
+                                            <button type="button" data-settings-open="remove-<?= (int) $player['id'] ?>">Palauta nimi</button>
+                                        <?php endif; ?>
+                                    <?php else: ?>
+                                        <button type="button"<?= $hasGoals ? ' disabled title="Pelaajalla on tallennettuja maaleja."' : '' ?>
+                                            data-settings-open="remove-<?= (int) $player['id'] ?>">Poista</button>
+                                        <?php if ($hasGoals): ?>
+                                            <button type="button"<?= $inTodaysGame ? ' disabled' : '' ?>
+                                                data-settings-open="remove-<?= (int) $player['id'] ?>">Piilota nimi</button>
+                                        <?php endif; ?>
+                                    <?php endif; ?>
+                                </div>
                             </div>
                         <?php endforeach; ?>
                     <?php endif; ?>
@@ -175,15 +196,34 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                     <button class="settings__primary" name="action" value="add-player">Tallenna</button>
                 </form>
             </dialog>
-            <!-- poista pelaaja -dialogi -->
+            <!-- Pelaajan tietojen vahvistusdialogi -->
             <?php foreach ($settingsPlayers as $player): $id = (int) $player['id']; ?>
+                <?php
+                $isHidden = (bool) $player['anonymisoitu'];
+                if ($isHidden && $player['nimi'] === 'Anonyymi pelaaja') {
+                    continue;
+                }
+                $hasGoals = (bool) $player['on_maaleja'];
+                $action = $isHidden ? 'restore-player-name' : ($hasGoals ? 'anonymize-player' : 'remove-player');
+                $actionTitle = match ($action) {
+                    'restore-player-name' => 'Palauta pelaajan nimi',
+                    'anonymize-player' => 'Piilota pelaajan nimi',
+                    'remove-player' => 'Poista pelaaja',
+                };
+                ?>
                 <dialog class="settings__dialog" id="remove-<?= $id ?>" aria-labelledby="remove-title-<?= $id ?>">
-                    <div class="settings__dialog-header"><h2 id="remove-title-<?= $id ?>">Poista pelaaja</h2><button type="button" data-settings-close>Peruuta</button></div>
+                    <div class="settings__dialog-header"><h2 id="remove-title-<?= $id ?>"><?= $actionTitle ?></h2><button type="button" data-settings-close>Peruuta</button></div>
                     <form method="post" class="settings__dialog-body">
                         <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['asetukset_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                         <input type="hidden" name="id" value="<?= $id ?>">
-                        <p><?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?> poistetaan pelipäivien joukkueista.</p>
-                        <button class="settings__primary" name="action" value="remove-player">Poista pelaaja</button>
+                        <?php if ($isHidden): ?>
+                            <p>Pelaajan nimi näkyy taas Pelitilassa ja tilastoissa.</p>
+                        <?php elseif ($hasGoals): ?>
+                            <p>Pelitilassa ja tilastoissa näytetään Anonyymi pelaaja. Voit palauttaa nimen Asetuksissa.</p>
+                        <?php else: ?>
+                            <p><?= htmlspecialchars($player['nimi'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?> poistetaan pelipäivien joukkueista.</p>
+                        <?php endif; ?>
+                        <button type="submit" class="settings__primary" name="action" value="<?= $action ?>"><?= $actionTitle ?></button>
                     </form>
                 </dialog>
             <?php endforeach; ?>
@@ -191,7 +231,7 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
             <?php foreach ($settingsAccounts as $account): $id = (int) $account['id']; ?>
                 <dialog class="settings__dialog" id="user-<?= $id ?>" aria-labelledby="user-title-<?= $id ?>">
                     <div class="settings__dialog-header"><h2 id="user-title-<?= $id ?>">Muokkaa käyttäjää</h2><button type="button" data-settings-close>Peruuta</button></div>
-                    <form method="post" class="settings__dialog-body">
+                    <form method="post" class="settings__dialog-body" data-settings-reset-on-close>
                         <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['asetukset_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                         <input type="hidden" name="id" value="<?= $id ?>">
                         <p><?= htmlspecialchars($roles[(int) $account['rooli']] ?? 'Tuntematon rooli', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
@@ -206,8 +246,8 @@ $winningGoals = (int) ($gameSettings['voittomaalit'] ?? 0);
                         <?php if ($roleLocked): ?>
                             <p id="role-lock-<?= $id ?>">Viimeisen ylläpitäjän roolia ei voi muuttaa.</p>
                         <?php endif; ?>
-                        <label>Uusi salasana <input type="password" name="password" autocomplete="new-password" minlength="8"></label>
-                        <label>Vahvista uusi salasana <input type="password" name="confirmation" autocomplete="new-password" minlength="8"></label>
+                        <label>Uusi salasana <input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="32" required></label>
+                        <label>Vahvista uusi salasana <input type="password" name="confirmation" autocomplete="new-password" minlength="8" maxlength="32" required></label>
                         <button class="settings__primary" name="action" value="edit-user">Tallenna</button>
                     </form>
                 </dialog>

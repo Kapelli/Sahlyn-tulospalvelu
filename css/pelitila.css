@@ -11,6 +11,7 @@ main {
 
 .pelitila-tyhja {
     display: grid;
+    align-content: start;
     justify-items: center;
     gap: 16px;
     padding-block: clamp(32px, 8vw, 72px);
@@ -365,19 +366,36 @@ main {
     transform: translateX(-50%);
 }
 
+.pelitaulu.pelitaulu--tilaviesti {
+    box-sizing: border-box;
+    height: auto;
+    padding-bottom: 16px;
+}
+
+.pelitaulu--tilaviesti .pistetaulu {
+    padding-bottom: 0;
+}
+
+.pelitaulu--tilaviesti .LopetusNappiDiv {
+    position: static;
+    transform: none;
+    padding-inline: 12px;
+}
+
 .peliAloitusSisalto {
-    transform: translateY(25px);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
+    gap: 10px;
     width: fit-content;
     max-width: 100%;
+    box-sizing: border-box;
     margin: 0 auto;
     padding: 10px 12px;
     border-radius: 12px;
     background: #252A33;
     color: #FFF;
+    font-family: "Segoe UI", sans-serif;
     text-align: center;
 }
 
@@ -394,7 +412,7 @@ main {
     justify-content: center;
     gap: 8px;
     width: fit-content;
-    padding: 14px 38px;
+    padding: 12px 20px;
     border: 0;
     border-radius: 8px;
     background: #CA0B33;
@@ -584,7 +602,7 @@ main {
         overflow: hidden;
     }
 
-    main {
+    main:not(.pelitila-tyhja) {
         display: flex;
         flex-direction: column;
         height: calc(100dvh - 113px);

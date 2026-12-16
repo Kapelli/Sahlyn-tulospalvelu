@@ -1,7 +1,7 @@
 -- MySQL 8.4 / phpMyAdmin
--- Uuden sahlyn_tulospalvelu-tietokannan asennus.
--- Jos vanhasta tietokannasta puuttuu peli_tiimi.kokoonpanossa,
--- käytä tiedostoa paivitys_peli_tiimi_kokoonpano.sql.
+-- Uuden sahlyn_tulospalvelu-tietokannan asennus, mukaan lukien pelaajanimen piilotus.
+-- Jos olemassa olevasta tietokannasta puuttuu pelaajat.anonymisoitu,
+-- käytä tiedostoa paivitys_pelaajan_anonymisointi.sql.
 SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS `sahlyn_tulospalvelu` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `sahlyn_tulospalvelu`;
@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS `password_reset_tokens` (
 CREATE TABLE `pelaajat` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `nimi` VARCHAR(100) NOT NULL,
+  `anonymisoitu` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '0 = nimi näkyvissä, 1 = nimi piilotettu',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB;
 
