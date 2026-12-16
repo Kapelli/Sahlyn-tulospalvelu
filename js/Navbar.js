@@ -7,3 +7,11 @@ document.querySelectorAll(".nav-nappi").forEach(function (button) {
         location.href = href + "?otsikko=" + otsikko;
     });
 });
+
+document.querySelectorAll("#NavLogout form").forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+        if (!window.confirm("Haluatko varmasti kirjautua ulos?")) {
+            event.preventDefault();
+        }
+    });
+});

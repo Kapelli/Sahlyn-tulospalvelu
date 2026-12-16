@@ -98,6 +98,9 @@ function saveSettings(mysqli $db, array $input): void
         if (!is_string($password) || $password !== ($input['confirmation'] ?? '')) {
             throw new DomainException('Salasanat eivät täsmää.');
         }
+        if ($password !== '' && preg_match('/[\p{Z}\s]/u', $password) !== 0) {
+            throw new DomainException('Salasana ei saa sisältää välilyöntejä tai muita tyhjemerkkejä.');
+        }
         if ($password !== '' && mb_strlen($password, 'UTF-8') < 8) {
             throw new DomainException('Salasanassa on oltava vähintään 8 merkkiä.');
         }
