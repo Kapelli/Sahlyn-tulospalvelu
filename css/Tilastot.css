@@ -274,6 +274,9 @@ body {
     color: #565b69;
     font-size: 1.1rem;
     text-align: left;
+    position: sticky;
+    top: 0;
+    z-index: 1;
 }
 
 .ottelut td {
@@ -359,6 +362,9 @@ body {
     color: #565b69;
     font-size: 1.1rem;
     text-align: left;
+    position: sticky;
+    top: 0;
+    z-index: 1;
 }
 
 .pelaajat td {
@@ -402,8 +408,8 @@ body {
     .tilastot-sisalto {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-areas:
-            "joukkue joukkue"
-            "ottelut pelaajat";
+            "ottelut pelaajat"
+            "joukkue joukkue";
     }
 
     .ottelu-historia {
@@ -460,6 +466,7 @@ body {
     }
 
     .joukkue-kortit {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
     }
 
@@ -486,9 +493,9 @@ body {
     .tilastot-sisalto {
         grid-template-columns: minmax(0, 1fr);
         grid-template-areas:
-            "joukkue"
             "ottelut"
-            "pelaajat";
+            "pelaajat"
+            "joukkue";
     }
 }
 
