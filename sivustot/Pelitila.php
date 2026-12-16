@@ -40,14 +40,17 @@ if (!$peli) {
     ?>
     <!doctype html>
     <html lang="fi">
+
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Pelitila</title>
         <link rel="stylesheet" href="<?= $stylesBasePath ?>css/header.css">
         <link rel="stylesheet" href="<?= $stylesBasePath ?>css/page-layout.css">
-        <link rel="stylesheet" href="<?= $stylesBasePath ?>css/pelitila.css?v=<?= filemtime(__DIR__ . '/../css/pelitila.css') ?>">
+        <link rel="stylesheet"
+            href="<?= $stylesBasePath ?>css/pelitila.css?v=<?= filemtime(__DIR__ . '/../css/pelitila.css') ?>">
     </head>
+
     <body>
         <div class="app-shell">
             <?php include __DIR__ . '/../components/navbar.php'; ?>
@@ -58,6 +61,7 @@ if (!$peli) {
             </main>
         </div>
     </body>
+
     </html>
     <?php
     return;
@@ -132,7 +136,35 @@ if (isset($_GET['era'])) {
 
 if ($eraNumero === false || $eraNumero < 1) {
     http_response_code(400);
-    exit('Virheellinen erän numero.');
+    $navbarBasePath = $stylesBasePath;
+    ?>
+        <!doctype html>
+        <html lang="fi">
+
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Pelitila</title>
+            <link rel="stylesheet" href="<?= $stylesBasePath ?>css/header.css">
+            <link rel="stylesheet" href="<?= $stylesBasePath ?>css/page-layout.css">
+            <link rel="stylesheet"
+                href="<?= $stylesBasePath ?>css/pelitila.css?v=<?= filemtime(__DIR__ . '/../css/pelitila.css') ?>">
+        </head>
+
+        <body>
+            <div class="app-shell">
+                <?php include __DIR__ . '/../components/navbar.php'; ?>
+                <?php include __DIR__ . '/../components/header.php'; ?>
+                <main class="pelitila-tyhja">
+                    <h2>Erää ei löytynyt</h2>
+                    <a class="seuraavaEraNappi" href="<?= $stylesBasePath ?>index.php?page=pelaajat">Siirry Pelaajat-sivulle</a>
+                </main>
+            </div>
+        </body>
+
+        </html>
+        <?php
+        return;
 }
 
 // Etsitään valittu erä.
@@ -147,8 +179,38 @@ foreach ($eras as $row) {
 
 if (!$era) {
     http_response_code(404);
-    exit('Erää ei löytynyt tästä pelistä.');
+
+    $navbarBasePath = $stylesBasePath;
+    ?>
+    <!doctype html>
+    <html lang="fi">
+
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Pelitila</title>
+        <link rel="stylesheet" href="<?= $stylesBasePath ?>css/header.css">
+        <link rel="stylesheet" href="<?= $stylesBasePath ?>css/page-layout.css">
+        <link rel="stylesheet"
+            href="<?= $stylesBasePath ?>css/pelitila.css?v=<?= filemtime(__DIR__ . '/../css/pelitila.css') ?>">
+    </head>
+
+    <body>
+        <div class="app-shell">
+            <?php include __DIR__ . '/../components/navbar.php'; ?>
+            <?php include __DIR__ . '/../components/header.php'; ?>
+            <main class="pelitila-tyhja">
+                <h2>Erää ei löytynyt</h2>
+                <a class="seuraavaEraNappi" href="<?= $stylesBasePath ?>index.php?page=pelaajat">Siirry Pelaajat-sivulle</a>
+            </main>
+        </div>
+    </body>
+
+    </html>
+    <?php
+    return;
 }
+
 
 $eraId = (int) $era['id'];
 $eraNumero = (int) $era['eran_numero'];

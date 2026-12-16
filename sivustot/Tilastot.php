@@ -295,7 +295,7 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
             <div class="tilastot-sisalto">
 
                 <!-- Otteluhistoria -->
-                <section>
+                <section class="ottelu-historia">
                     <h2>Otteluhistoria</h2>
                     <p class="alaotsikko">Viimeisimmät pelipäivät</p>
 
@@ -377,11 +377,11 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
 
                 <!-- Pelaajatilastot -->
-                <section>
+                <section class="pelaaja-tilastot">
                     <h2>Pelaajatilastot</h2>
                     <p class="alaotsikko">Eniten maaleja tällä kaudella</p>
 
-                    <div class="ottelu-kortti">
+                    <div class="ottelu-kortti pelaaja-tilastot-kortti">
                         <table class="pelaajat">
                             <thead>
                                 <tr>
@@ -395,8 +395,10 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                                     <tr>
                                         <!-- Sijoitus ja pelaajan nimi -->
                                         <td>
-                                            <span class="sija"><?= $i + 1 ?></span>
-                                            <span class="nimi"><?= htmlspecialchars($pelaaja['nimi']) ?></span>
+                                            <div class="pelaaja-nimi-rivi">
+                                                <span class="sija"><?= $i + 1 ?></span>
+                                                <span class="nimi"><?= htmlspecialchars($pelaaja['nimi']) ?></span>
+                                            </div>
                                         </td>
 
                                         <!-- Maalien määrä -->
