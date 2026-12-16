@@ -381,7 +381,7 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                     <h2>Pelaajatilastot</h2>
                     <p class="alaotsikko">Eniten maaleja tällä kaudella</p>
 
-                    <div class="ottelu-kortti">
+                    <div class="ottelu-kortti pelaaja-tilastot-kortti">
                         <table class="pelaajat">
                             <thead>
                                 <tr>

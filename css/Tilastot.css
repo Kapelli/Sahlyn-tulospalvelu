@@ -26,16 +26,14 @@ body {
     flex-wrap: wrap;
     align-items: flex-start;
     gap: 24px clamp(24px, 5vw, 64px);
-    justify-self: center;
     width: 90%;
     min-height: 150px;
-    margin-top: 30px;
+    margin: 30px auto 0;
     padding: 20px 32px 24px;
     box-sizing: border-box;
     background: #fff;
     border-radius: 20px;
-    outline: auto;
-    outline-color: #9ea2ac7e;
+    border: 1px solid #9ea2ac7e;
 }
 
 #KaudetStyle,
@@ -323,6 +321,10 @@ body {
 
 
 /* ===== Pelaajatilastot-taulukko ===== */
+.pelaaja-tilastot-kortti {
+    overflow-x: hidden;
+}
+
 .pelaajat {
     width: 100%;
     border-collapse: collapse;
@@ -371,9 +373,9 @@ body {
     width: calc(100% - 44px);
     overflow: hidden;
     font-weight: 700;
-    text-overflow: ellipsis;
+    text-overflow: clip;
     vertical-align: middle;
-    white-space: nowrap;
+    white-space: normal;
 }
 
 .pelaajat .maalit {
@@ -381,7 +383,7 @@ body {
     font-weight: 700;
 }
 
-@media (max-width: 1400px) {
+@media (max-width: 1350px) {
     .tilastot-sisalto {
         grid-template-columns: minmax(0, 1fr);
     }
