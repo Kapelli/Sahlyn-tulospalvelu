@@ -492,6 +492,49 @@ body {
     }
 }
 
+@media (min-width: 768px) and (max-width: 1000px) and (orientation: landscape) {
+    .ottelut {
+        table-layout: fixed;
+    }
+
+    .ottelut th,
+    .ottelut td {
+        padding-inline: 6px;
+    }
+
+    .ottelut th:first-child,
+    .ottelut td:first-child {
+        width: 42%;
+    }
+
+    .ottelut th:nth-child(2),
+    .ottelut td:nth-child(2) {
+        width: 28%;
+    }
+
+    .ottelut th:nth-child(3),
+    .ottelut td:nth-child(3) {
+        width: 30%;
+    }
+
+    .ottelut th {
+        font-size: 0.85rem;
+    }
+
+    .ottelut td strong {
+        font-size: 1rem;
+    }
+
+    .ottelut .tulos {
+        font-size: 1.15rem;
+    }
+
+    .ottelut .voittaja {
+        overflow-wrap: break-word;
+        font-size: 0.8rem;
+    }
+}
+
 @media (max-width: 767px) {
     .tilastot-sisalto {
         grid-template-columns: minmax(0, 1fr);
