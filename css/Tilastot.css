@@ -175,7 +175,7 @@ body {
 /* ===== Sisältöalue ===== */
 .tilastot-sisalto {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.45fr) minmax(0, 1fr);
     gap: clamp(20px, 3vw, 40px);
     width: 90%;
     margin: 30px auto;
@@ -372,22 +372,25 @@ body {
     text-align: center;
 }
 
+.pelaaja-nimi-rivi {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
 .pelaajat .sija {
-    display: inline-block;
+    flex: 0 0 36px;
     width: 36px;
     color: var(--red);
     font-weight: 700;
-    vertical-align: middle;
 }
 
 .pelaajat .nimi {
-    display: inline-block;
-    width: calc(100% - 44px);
-    overflow: hidden;
+    flex: 1 1 auto;
+    min-width: 0;
     font-weight: 700;
-    text-overflow: clip;
-    vertical-align: middle;
     white-space: normal;
+    overflow-wrap: break-word;
 }
 
 .pelaajat .maalit {
@@ -395,13 +398,103 @@ body {
     font-weight: 700;
 }
 
-@media (max-width: 1350px) {
+@media (min-width: 768px) and (max-width: 1350px) {
     .tilastot-sisalto {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas:
+            "joukkue joukkue"
+            "ottelut pelaajat";
+    }
+
+    .ottelu-historia {
+        grid-area: ottelut;
+    }
+
+    .pelaaja-tilastot {
+        grid-area: pelaajat;
+    }
+
+    .joukkue-tilastot {
+        grid-area: joukkue;
     }
 
     .ottelu-kortti {
         min-height: 0;
+    }
+
+    .tilastot-sisalto h2 {
+        font-size: clamp(1.25rem, 2vw, 1.5rem);
+    }
+
+    .ottelut th,
+    .ottelut td,
+    .pelaajat th,
+    .pelaajat td {
+        padding: 12px 10px;
+    }
+
+    .ottelut th,
+    .pelaajat th {
+        font-size: 0.95rem;
+    }
+
+    .ottelut td,
+    .pelaajat td {
+        font-size: 0.9rem;
+    }
+
+    .ottelut td strong {
+        font-size: 1.15rem;
+    }
+
+    .ottelut small {
+        font-size: 0.875rem;
+    }
+
+    .ottelut .tulos {
+        font-size: 1.35rem;
+    }
+
+    .pelaajat .maalit {
+        font-size: 1.2rem;
+    }
+
+    .joukkue-kortit {
+        gap: 12px;
+    }
+
+    .joukkue-kortti h3 {
+        padding: 12px 16px;
+        font-size: 0.95rem;
+    }
+
+    .joukkue-mittarit {
+        gap: 8px;
+        padding: 12px 16px;
+    }
+
+    .joukkue-mittarit span {
+        font-size: 0.875rem;
+    }
+
+    .joukkue-mittarit strong {
+        font-size: 1.5rem;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1350px) and (orientation: portrait) {
+    .tilastot-sisalto {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "joukkue"
+            "ottelut"
+            "pelaajat";
+    }
+}
+
+@media (max-width: 767px) {
+    .tilastot-sisalto {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .joukkue-tilastot {
