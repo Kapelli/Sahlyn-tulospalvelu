@@ -333,12 +333,24 @@ body {
 
 .pelaajat th:first-child,
 .pelaajat td:first-child {
-    width: 75%;
+    width: 70%;
 }
 
 .pelaajat th:last-child,
 .pelaajat td:last-child {
-    width: 25%;
+    width: 30%;
+}
+
+@media (max-width: 1600px) {
+    .pelaajat th:first-child,
+    .pelaajat td:first-child {
+        width: 60%;
+    }
+
+    .pelaajat th:last-child,
+    .pelaajat td:last-child {
+        width: 40%;
+    }
 }
 
 .pelaajat th {
@@ -354,10 +366,10 @@ body {
     vertical-align: middle;
 }
 
-/* Maalit-sarake oikeaan reunaan */
+/* Maalit-sarake keskelle */
 .pelaajat th:last-child,
 .pelaajat td:last-child {
-    text-align: left;
+    text-align: center;
 }
 
 .pelaajat .sija {
