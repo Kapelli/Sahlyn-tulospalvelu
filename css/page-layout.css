@@ -37,6 +37,10 @@ html {
     background-color: #c22137;
 }
 
+.app-shell #NavButtons {
+    flex: 1;
+}
+
 .app-shell #NavLogout {
     margin-top: auto;
 }
@@ -60,12 +64,15 @@ html {
 @media (width < 768px) {
     .app-shell {
         padding-inline-start: 0;
-        padding-bottom: var(--navbar-mobile-height);
+    }
+
+    .app-shell > main {
+        padding-bottom: calc(var(--navbar-mobile-height) + 16px);
     }
 
     .app-shell #navbar {
         inset: auto 0 0;
-        z-index: 1;
+        z-index: 10;
         width: 100%;
         height: auto;
         min-height: var(--navbar-mobile-height);
@@ -73,29 +80,41 @@ html {
     }
 
     .app-shell #navbar h1,
-    .app-shell #NavLogout,
     .app-shell #NavButtons br {
         display: none;
     }
 
     .app-shell #NavButtons {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 4px;
         width: auto;
         margin: 0;
+        flex: none;
     }
 
-    .app-shell #NavButtons a {
-        display: grid;
-        place-items: center;
+    .app-shell #NavButtons button,
+    .app-shell #NavLogout button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        width: 100%;
         min-height: 52px;
         padding: 6px 2px;
-        font-size: 11px;
+        margin: 0;
+        font-size: 10px;
         text-align: center;
     }
 
     .app-shell #NavButtons span {
         margin-left: 0;
+    }
+
+    .app-shell #NavLogout {
+        display: block;
+        grid-column: -2 / -1;
+        margin: 0;
     }
 }
