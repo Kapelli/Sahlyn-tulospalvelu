@@ -96,18 +96,30 @@
 
 .match-details-trigger {
     display: inline-flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
     min-height: var(--touch-target);
     padding: 0;
     border: 0;
     background: transparent;
     color: inherit;
     font: inherit;
+    cursor: pointer;
+}
+
+.match-details-trigger > span {
     text-decoration: underline;
     text-decoration-color: var(--border);
     text-underline-offset: 3px;
-    cursor: pointer;
 }
+
+.match-details-trigger small {
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
 .kausi-popup-header {
     flex: none;
     display: flex;

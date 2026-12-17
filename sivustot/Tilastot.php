@@ -342,7 +342,10 @@ $pelaajat = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                                     <tr data-js-match-details data-match-id="<?= (int) $peli['id'] ?>">
                                         <!-- Päivämäärä ja viikonpäivän nimi (date('N'): 1 = maanantai ... 7 = sunnuntai) -->
                                         <td>
-                                            <button class="match-details-trigger" type="button" aria-haspopup="dialog" aria-label="<?= date('d.m.Y', $aika) ?>, <?= $viikonpaivat[(int) date('N', $aika)] ?>"><?= date('d.m.Y', $aika) ?></button>
+                                            <button class="match-details-trigger" type="button" aria-haspopup="dialog">
+                                                <span><?= date('d.m.Y', $aika) ?></span>
+                                                <small><?= $viikonpaivat[(int) date('N', $aika)] ?></small>
+                                            </button>
                                         </td>
 
                                         <!-- Erävoitot: ensimmäisen tiimin erät – toisen tiimin erät -->
