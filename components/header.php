@@ -7,11 +7,14 @@ $otsikot = [
     'asetukset.php' => 'Asetukset',
 ];
 
-$nykyinenSivu = strtolower(basename($_SERVER['PHP_SELF']));
+$nykyinenSivu = isset($page) ? $page . '.php' : strtolower(basename($_SERVER['SCRIPT_NAME']));
 $sivunOtsikko = $otsikot[$nykyinenSivu] ?? 'Salibandy';
 ?>
 
 <header class="site-header">
-    <h1 class="site-header__title" id="NavOtsikko"><?= htmlspecialchars($sivunOtsikko, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></h1>
+    <div class="site-header__leading">
+        <button class="site-header__menu" type="button" aria-label="Päävalikko" aria-controls="navbar" aria-expanded="false"></button>
+        <h1 class="site-header__title" id="NavOtsikko"><?= htmlspecialchars($sivunOtsikko, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></h1>
+    </div>
     <span class="site-header__brand">SALIBANDY</span>
 </header>
