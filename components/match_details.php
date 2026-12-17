@@ -1,5 +1,16 @@
 <?php
 
+// Käyttäjän autentikointi
+
+require_once __DIR__ . "/../Evaste/session.php";
+
+if (!in_array($_SESSION["rooli"] ?? "", ["admin", "pelaaja"], true)) {
+    http_response_code(403);
+    exit("Pääsy estetty.");
+}
+
+// Init
+
 header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../database/db.php';
@@ -7,7 +18,7 @@ require_once __DIR__ . '/../database/db.php';
 $matchId = filter_input(INPUT_GET, 'matchId', FILTER_VALIDATE_INT);
 $matchPeriod = filter_input(INPUT_GET, 'period', FILTER_VALIDATE_INT);
 
-// DB queries
+// DB käsittely
 
 $sql = [
     "match_date" =>
@@ -82,17 +93,6 @@ if (!$matchInfo) {
     exit;
 }
 
-// DB käsittely
-
-// FIXME: do we need this ?
-// Tarkista erä-parametri
-
-// if ($matchPeriod !== null && $matchPeriod < 1) {
-//     http_response_code(400);
-//     echo json_encode(['error' => 'Virheellinen erä']);
-//     exit;
-// }
-
 // Hae ottelun kaikki erät
 
 $stmt = $conn->prepare($sql['all_periods']);
@@ -122,6 +122,8 @@ $result = $stmt->get_result();
 $matchGoals = $result->fetch_all(MYSQLI_ASSOC);
 
 $stmt->close();
+
+// Palauta JSON tiedosto
 
 echo json_encode([
     'date' => $matchInfo['paivamaara'],
