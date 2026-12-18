@@ -44,9 +44,9 @@ require_once __DIR__ . "/../Evaste/session.php";
 
             <section id="rekisterinpitäjä">
                 <h2>1. Rekisterinpitäjä</h2>
-                <p>Rekisterinpitäjä: <strong>[Sählykerhon tai toiminnasta vastaavan tahon nimi]</strong></p>
-                <p>Yhteyshenkilö: <strong>[Nimi]</strong></p>
-                <p>Sähköpostiosoite: <strong>[Sähköpostiosoite]</strong></p>
+                <p>Rekisterinpitäjä: <strong>Sählykerho</strong></p>
+                <p>Yhteyshenkilö: <strong>Jukka Pesonen</strong></p>
+                <p>Sähköpostiosoite: <strong>salibandykerhopalautus@gmail.com</strong></p>
             </section>
 
             <section id="rekisterin-nimi">
