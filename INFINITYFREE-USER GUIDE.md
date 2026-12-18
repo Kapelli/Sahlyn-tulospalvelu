@@ -13,8 +13,8 @@ This guide explains how to use the InfinityFree hosting service and where to fin
 
 | Information | Value |
 |---|---|
-| Username | `KÄYTTÄJÄTUNNUS` |
-| Password | `SALASANA` |
+| Username | `LOGIN` |
+| Password | `PASSWORD` |
 
 > **Note!** Your login credentials and access details for your InfinityFree hosting account are personal. Do not share them with third parties or publish them online. Keep this guide in a safe place.
 
@@ -83,6 +83,7 @@ Create backups regularly and **always** before making major changes. Make sure t
 
 ## 8. 🔗 Useful Links
 
+- Your website address [http://sahlytulos.infinityfree.io](http://sahlytulos.infinityfree.io)
 - [InfinityFree – Login](https://dash.infinityfree.com/)
 - [InfinityFree – Service Status](https://status.infinityfree.com/)
 - [InfinityFree – Documentation and General Support](https://forum.infinityfree.com/c/documentation/11)

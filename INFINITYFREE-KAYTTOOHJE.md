@@ -83,6 +83,7 @@ Tee varmuuskopio säännöllisesti ja **aina** ennen suuria muutoksia. Varmista,
 
 ## 8. 🔗 Hyödylliset linkit
 
+- Sivustosi osoite [http://sahlytulos.infinityfree.io](http://sahlytulos.infinityfree.io)
 - [InfinityFree – kirjautuminen](https://dash.infinityfree.com/)
 - [InfinityFree - palvelun tila](https://status.infinityfree.com/)
 - [InfinityFree - ohjeet ja yleistuki](https://forum.infinityfree.com/c/documentation/11)
