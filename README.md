@@ -66,7 +66,7 @@ Sahlyn-tulospalvelu/
 ├── functions/                  # Player and settings operations
 │   ├── asetukset.php
 │   └── pelaajat.php
-├── js/                         # Vanilla JavaScript
+├── js/                         # JS functions-helpers
 ├── sivustot/                   # Application pages
 │   ├── Asetukset.php
 │   ├── pelaajat.php
@@ -74,7 +74,7 @@ Sahlyn-tulospalvelu/
 │   ├── tieto.php
 │   └── Tilastot.php
 ├── vendor/                     # Composer dependencies (PHPMailer)
-├── index.php                   # Authenticated application entry point/router
+├── index.php                   # Application entry point/router
 ├── login.php
 ├── logout.php
 ├── reset.php                   # Administrator password-reset flow
@@ -112,7 +112,7 @@ return [
 
 The `app_base_url` value must point to the application root and must not contain a query string or fragment. It is used to construct password-reset links.
 
-> **Important:** The SQL file does not create an administrator account. Provision the initial administrator account through the project's approved setup process before making the application available. Do not use a publicly accessible, hard-coded default password.
+> **Important:** The SQL file does not create an user accounts. Provision the initial user accounts through the project's approved setup process before making the application available. Do not use a publicly accessible, hard-coded default password.
 
 ### Composer and email configuration
 
@@ -128,7 +128,18 @@ To enable administrator password-reset emails:
 2. Enter the SMTP account details and sender information in `config/mail.php`.
 3. Ensure that `config/mail.php` is not committed to version control and is readable by the PHP application.
 
-The example file is configured for Gmail SMTP. The application expects a Gmail app password and sends through `smtp.gmail.com` using STARTTLS on port `587`. Do not put real credentials in the example file or commit them to the repository.
+The example file is configured for Gmail SMTP. The application expects a Gmail app password and sends through `smtp.gmail.com` using `STARTTLS` on port `587`. Do not put real credentials in the example file or commit them to the repository.
+
+Example configuration:
+
+```php
+return [
+    "username" => "your_email@gmail.com",
+    "app_password" => "app_password",
+    "from_email" => "your_email@gmail.com",
+    "from_name" => "Salibandy tulospalvelu"
+];
+```
 
 If email is not configured, the rest of the application can still be used, but password-reset emails will not be sent.
 
@@ -142,7 +153,7 @@ If email is not configured, the rest of the application can still be used, but p
 6. (Optional) Configure `config/mail.php` if password-reset email functionality is required.
 7. Open the application through the web server, for example:
 
-   `http://localhost/sahlyn-tulospalvelu/login.php`
+   `http://localhost/sahlyn-tulospalvelu`
 
 For local development, a PHP-enabled stack such as XAMPP or WAMP can be used. The application should be served through a web server; opening the PHP files directly from the filesystem will not work.
 
@@ -151,11 +162,11 @@ For local development, a PHP-enabled stack such as XAMPP or WAMP can be used. Th
 1. The administrator adds players in **Settings**.
 2. In **Players**, the administrator assigns players to the two teams for the current match.
 3. The administrator starts the match. The application creates the first period.
-4. In **Game**, the administrator records goals, corrects mistakes and moves between periods.
+4. In **Game**, the administrator records goals, corrects them and moves between periods.
 5. The administrator finishes the match.
 6. Completed matches become available in **Statistics**, where users can filter by season and weekday and inspect match and player statistics.
 
-The game settings define the period-winning goal target and the weekdays shown as filters. The supplied database defaults are five goals per period and Tuesday, Thursday and Friday as playing days.
+The game settings define the period-winning goal target and the weekdays shown as filters. *The supplied database defaults are five goals per period and Tuesday, Thursday and Friday as playing days*.
 
 ## 🗃️ Database overview
 
@@ -183,7 +194,7 @@ Match status values are defined in the schema as `0` (being prepared), `1` (in p
 - Keep database and SMTP credentials out of version control.
 - Restrict direct web access to configuration files and other non-public project files at the web-server level. The `config/` directory includes an `.htaccess` rule for Apache, but equivalent restrictions should be configured if another server is used.
 - Keep PHP, MySQL and Composer dependencies updated.
-- Back up the database regularly.
+- Back up the database and site data regularly.
 - Review the privacy notice in `sivustot/tieto.php` and replace its placeholder controller/contact details before real-world use.
 
 ## 📝 Notes

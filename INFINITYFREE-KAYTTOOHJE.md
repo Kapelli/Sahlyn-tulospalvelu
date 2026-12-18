@@ -6,10 +6,17 @@ Tämä ohje kertoo, miten voit käyttää InfinityFree-hostingpalvelua ja mistä
 
 1. Avaa [InfinityFree-sivu](https://www.infinityfree.com/).
 2. Klikkaa **Login** painike.
-3. Kirjaudu sisään käytetyllä sähköpostiosoitteella ja salasanalla.
+3. Kirjaudu sisään alla olevilla tunnuksilla.
 4. Valitse oma hosting-tilisi. [Suoralinkki](https://dash.infinityfree.com/accounts/if0_43701574/domains/test-sahly-stats.infinityfree.io) tiliin.
 
-> **Huom!** Älä jaa tunnuksesi InfinityFree hosting- tiliin muille.
+### Kirjautumistiedot
+
+| Tieto | Arvo |
+|---|---|
+| Käyttäjätunnus (Username) | `KÄYTTÄJÄTUNNUS` |
+| Salasana (Password) | `SALASANA` |
+
+> **Huom!** Kirjautumistiedot sekä tunnuksesi InfinityFree hosting- tiliin ovat henkilökohtaisia. Älä jaa niitä ulkopuolisille tai julkaise niitä verkossa. Säilytä tämä ohje turvallisessa paikassa.
 
 ## 2. 🖥️ Hallintasivun tärkeimmät osat
 

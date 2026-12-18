@@ -1,6 +1,6 @@
-# Sählykerhon tulospalvelu
+# 🥅 Sählykerhon tulospalvelu
 
-Kevyt verkkosovellus salibandyotteluiden kirjaamiseen ja ottelu- sekä pelaajatilastojen tarkasteluun. Sovellus on toteutettu ilman PHP- tai JavaScript-frameworkia: backend käyttää PHP:tä ja MySQL-tietokantaa, frontend puhdasta JavaScriptiä, HTML:ää ja CSS:ää.
+Kevyt verkkosovellus salibandyotteluiden kirjaamiseen ja ottelu- sekä pelaajatilastojen tarkasteluun. Sovellus on toteutettu ilman PHP- tai JavaScript-frameworkia. Backend käyttää PHP:tä ja MySQL-tietokantaa, Frontend puhdasta JavaScriptiä, HTML:ää ja CSS:ää.
 
 Sovellus on tarkoitettu kerholle tai ryhmälle, jossa pelataan kahden joukkueen välisiä otteluita. Ylläpitäjä hallinnoi pelaajia, kokoonpanoja ja pelitapahtumia. Peruskäyttäjät voivat tarkastella tilastoja.
 
@@ -66,7 +66,7 @@ Sahlyn-tulospalvelu/
 ├── functions/                  # Pelaajien ja asetusten käsittely
 │   ├── asetukset.php
 │   └── pelaajat.php
-├── js/                         # Puhdas JavaScript
+├── js/                         # JS- apufunktiot
 ├── sivustot/                   # Sovelluksen sivut
 │   ├── Asetukset.php
 │   ├── pelaajat.php
@@ -74,7 +74,7 @@ Sahlyn-tulospalvelu/
 │   ├── tieto.php
 │   └── Tilastot.php
 ├── vendor/                     # Composer-riippuvuudet (PHPMailer)
-├── index.php                   # Kirjautuneen käyttäjän sovelluksen sisäänkäynti/reititin
+├── index.php                   # Sovelluksen sisäänkäynti/reititin
 ├── login.php
 ├── logout.php
 ├── reset.php                   # Ylläpitäjän salasanan palautus
@@ -96,7 +96,7 @@ Sahlyn-tulospalvelu/
 
 1. Luo tietokanta tuomalla `database/sahlyn_tulospalvelu.sql` phpMyAdminilla tai MySQL-komentoriviltä.
 2. SQL-tiedosto luo `sahlyn_tulospalvelu`-tietokannan ja sen taulut sekä lisää kaksi oletusjoukkuetta (`Punaiset` ja `Mustat`) ja peliasetusrivin.
-3. Muokkaa `config/config.php`-tiedostoon tietokantayhteyden tiedot ja sovelluksen julkinen perusosoite.
+3. Muokkaa `config/config.php`-tiedoston tietokantayhteyden tiedot ja sovelluksen julkinen perusosoite.
 
 Esimerkki asetuksista:
 
@@ -112,7 +112,7 @@ return [
 
 `app_base_url`-arvon tulee osoittaa sovelluksen juureen. Osoitteessa ei saa olla kyselyparametreja eikä fragmenttia. Arvoa käytetään salasanan palautuslinkkien muodostamiseen.
 
-> **Tärkeää:** SQL-tiedosto ei luo ylläpitäjätiliä. Luo ensimmäinen ylläpitäjätili projektin hyväksytyn käyttöönottotavan mukaisesti ennen sovelluksen avaamista käyttäjille. Älä käytä julkisesti tunnettua tai kovakoodattua oletussalasanaa.
+> **Tärkeää:** SQL-tiedosto ei luo käyttäjätiliä. Luo käyttäjätilit projektin hyväksytyn käyttöönottotavan mukaisesti ennen sovelluksen avaamista käyttäjille. Älä käytä julkisesti tunnettua tai kovakoodattua oletussalasanaa.
 
 ### Composer ja sähköpostiasetukset
 
@@ -128,7 +128,18 @@ Ota ylläpitäjän salasanan palautussähköpostit käyttöön seuraavasti:
 2. Lisää `config/mail.php`-tiedostoon SMTP-tilin tiedot ja lähettäjän tiedot.
 3. Varmista, ettei `config/mail.php` päädy versionhallintaan ja että PHP-sovellus pystyy lukemaan tiedoston.
 
-Esimerkkitiedosto on määritetty Gmail SMTP:tä varten. Sovellus käyttää Gmailin sovellussalasanaa ja lähettää viestit `smtp.gmail.com`-palvelimen kautta STARTTLS-suojauksella portissa `587`. Älä lisää oikeita tunnuksia esimerkkitiedostoon tai versionhallintaan.
+Esimerkkitiedosto on määritetty Gmail SMTP:tä varten. Sovellus käyttää Gmailin sovellussalasanaa ja lähettää viestit `smtp.gmail.com`-palvelimen kautta `STARTTLS`-suojauksella portissa `587`. Älä lisää oikeita tunnuksia esimerkkitiedostoon tai versionhallintaan.
+
+Esimerkki asetuksista:
+
+```php
+return [
+    "username" => "your_email@gmail.com",
+    "app_password" => "app_password",
+    "from_email" => "your_email@gmail.com",
+    "from_name" => "Salibandy tulospalvelu"
+];
+```
 
 Jos sähköpostia ei ole määritetty, sovelluksen muut toiminnot ovat edelleen käytettävissä, mutta salasanan palautusviestejä ei lähetetä.
 
@@ -142,7 +153,7 @@ Jos sähköpostia ei ole määritetty, sovelluksen muut toiminnot ovat edelleen 
 6. (Valinnainen) Määritä `config/mail.php`, jos salasanan palautus sähköpostitse halutaan käyttöön.
 7. Avaa sovellus web-palvelimen kautta, esimerkiksi:
 
-   `http://localhost/sahlyn-tulospalvelu/login.php`
+   `http://localhost/sahlyn-tulospalvelu`
 
 Paikalliseen kehitykseen sopii esimerkiksi XAMPP- tai WAMP-ympäristö. Sovellusta tulee käyttää web-palvelimen kautta; PHP-tiedostojen avaaminen suoraan tiedostojärjestelmästä ei toimi.
 
@@ -151,11 +162,11 @@ Paikalliseen kehitykseen sopii esimerkiksi XAMPP- tai WAMP-ympäristö. Sovellus
 1. Ylläpitäjä lisää pelaajat **Asetukset**-sivulla.
 2. **Pelaajat**-sivulla ylläpitäjä jakaa pelaajat kahteen joukkueeseen kyseistä ottelua varten.
 3. Ylläpitäjä aloittaa ottelun. Sovellus luo ensimmäisen erän.
-4. **Pelitila**-sivulla ylläpitäjä kirjaa maalit, korjaa virheet ja siirtyy erästä seuraavaan.
+4. **Pelitila**-sivulla ylläpitäjä kirjaa maalit, korjaa niitä tarvittaessa ja siirtyy erästä seuraavaan.
 5. Ylläpitäjä päättää ottelun.
 6. Päättyneet ottelut näkyvät **Tilastot**-sivulla. Käyttäjä voi suodattaa niitä kauden ja viikonpäivän mukaan sekä tarkastella ottelu- ja pelaajatilastoja.
 
-Peliasetuksissa määritetään erän voittoon vaadittava maalimäärä sekä tilastoissa näytettävät pelipäivät. Tietokannan oletusarvot ovat viisi maalia erän voittoon sekä tiistai, torstai ja perjantai pelipäiviksi.
+Peliasetuksissa määritetään erän voittoon vaadittava maalimäärä sekä tilastoissa näytettävät pelipäivät. *Tietokannan oletusarvot ovat viisi maalia erän voittoon sekä tiistai, torstai ja perjantai pelipäiviksi*.
 
 ## 🗃️ Tietokannan yleiskuvaus
 
@@ -183,7 +194,7 @@ Ottelun tilat on määritelty tietokannassa seuraavasti: `0` (valmistelussa), `1
 - Älä tallenna tietokanta- tai SMTP-tunnuksia versionhallintaan.
 - Rajoita palvelintasolla suora verkkopääsy asetustiedostoihin ja muihin ei-julkisiin projektitiedostoihin. `config/`-hakemistossa on Apachea varten `.htaccess`-sääntö, mutta muilla palvelimilla vastaavat rajoitukset tulee määrittää erikseen.
 - Pidä PHP, MySQL ja Composer-riippuvuudet ajan tasalla.
-- Ota tietokannasta säännölliset varmuuskopiot.
+- Ota tietokannasta ja sivuston tiedostoista säännölliset varmuuskopiot.
 - Tarkista `sivustot/tieto.php`-tiedoston tietosuojaseloste ja korvaa siinä olevat rekisterinpitäjän ja yhteyshenkilön paikkamerkit oikeilla tiedoilla ennen todellista käyttöönottoa.
 
 ## 📝 Huomioita
