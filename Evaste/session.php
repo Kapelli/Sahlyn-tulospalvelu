@@ -9,6 +9,22 @@ ini_set('session.cookie_httponly', '1');
 ini_set('session.cookie_samesite', 'Lax');
 ini_set('session.use_trans_sid', '0');
 
+// Käyttää HTTPS-yhteyttä, jos se on käytettävissä. Jos käyttäjä yrittää käyttää HTTP-yhteyttä, hänet ohjataan automaattisesti HTTPS-yhteyteen.
+$forwardedProto = strtolower(trim((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')));
+$isHttps = (
+    (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || $forwardedProto === 'https'
+);
+// Tarkistaa, onko käyttäjä localhostissa. Jos käyttäjä on localhostissa, hän voi käyttää HTTP-yhteyttä.
+$host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+$hostName = strtolower(trim(explode(':', $host)[0], '[]'));
+$isLocalHost = in_array($hostName, ['localhost', '127.0.0.1', '::1'], true);
+// Jos käyttäjä käyttää HTTP-yhteyttä, ohjataan hänet automaattisesti HTTPS-yhteyteen, paitsi jos hän käyttää localhostia.
+if (!$isHttps && !$isLocalHost && !headers_sent()) {
+    header('Location: https://' . $host . ($_SERVER['REQUEST_URI'] ?? '/'), true, 301);
+    exit;
+}
+
 // lifetime = 0 tarkoittaa, että istunto on evästekohtainen.
 // path = '/' tarkoittaa, että eväste on käytettävissä koko verkkosivustolla.
 // secure = true tarkoittaa, että eväste lähetetään vain HTTPS-yhteyden kautta.
@@ -20,7 +36,7 @@ ini_set('session.use_trans_sid', '0');
 session_set_cookie_params([
     'lifetime' => 0,
     'path' => '/',
-    'secure' => !empty( $_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    'secure' => $isHttps,
     'httponly' => true,
     'samesite' => 'Lax',
 ]);
